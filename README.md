@@ -32,6 +32,18 @@ docker compose --profile app up --build -d
 
 As credenciais em `.env.example` e as contas do realm são exclusivamente de demonstração local. As contas `comprador`, `vendedor` e `operador` usam a password `muvi-demo-2026`. O operador tem acesso ao painel em `/operacoes`. O perfil `local` cria seis ofertas e uma procura na base de dados.
 
+Os papéis são **comprador**, **vendedor** e **gestor** e podem ser acumulados. O vendedor actua individualmente ou por uma empresa; o gestor administra as operações da plataforma em `/operacoes`. A conta de demonstração `operador` tem o papel de gestor. Compras novas continuam associadas à conta autenticada; as permissões de empresa e de pedidos existentes são preservadas.
+
+Num Keycloak já existente, configure os papéis sem recriar contas:
+
+```sh
+python3 scripts/configure-keycloak-roles.py
+# Para acrescentar papéis a uma conta existente:
+python3 scripts/configure-keycloak-roles.py --user nome-do-utilizador --roles comprador vendedor
+```
+
+Novos registos recebem comprador por omissão. Os restantes papéis são atribuídos pelo administrador no Keycloak ou pelo script local. As atribuições existentes são preservadas; `operator` continua compatível com gestor. Volte a entrar após alterar papéis. Consulte [as regras dos papéis](docs/mvp-implementacao.md#papéis-da-plataforma).
+
 O Keycloak usa o [tema Muvi](infra/keycloak/themes/muvi/README.md), com a identidade visual da aplicação e português por omissão. Para actualizar uma instalação existente, execute `docker compose up -d --no-deps keycloak` e, depois do arranque, `python3 scripts/configure-keycloak-theme.py`. As contas e configurações existentes são preservadas. Configure `MUVI_APP_ORIGIN` em `.env` com a origem pública da app para os links de regresso ao mercado; use `http://localhost:8088` quando essa for a porta em utilização.
 
 ## Desenvolver nos dois projectos
@@ -54,6 +66,26 @@ pnpm dev
 ```
 
 Não sobrescreva ficheiros de configuração local existentes. O script da API carrega as variáveis de `.env`; o Spring Boot, isoladamente, não lê esse ficheiro. Os READMEs dos projectos descrevem as alternativas e os testes.
+
+### Manter o frontend activo fora do terminal
+
+Em Linux com systemd do utilizador, execute na raiz do workspace, com Node.js 24 no `PATH`:
+
+```sh
+systemd-run --user --unit=muvi-web-local --collect \
+  --property=WorkingDirectory="$PWD/muvi" \
+  --property=Restart=on-failure --property=RestartSec=3 \
+  --property=StandardOutput=null --property=StandardError=journal \
+  --setenv=PATH="$PATH" \
+  "$(command -v node)" "$PWD/muvi/node_modules/next/dist/bin/next" dev --webpack --port 8088
+
+systemctl --user status muvi-web-local.service
+systemctl --user restart muvi-web-local.service
+# Para parar:
+systemctl --user stop muvi-web-local.service
+```
+
+Abra http://localhost:8088. O serviço é independente da sessão do terminal e reinicia o processo em caso de falha; não está configurado para arrancar automaticamente após reiniciar o computador. O Webpack evita a falha local do Turbopack ao criar o processo de compilação de CSS. O `PATH` é necessário também para os processos filhos do Node. A saída normal é descartada para não guardar URLs de callbacks de autenticação; os erros ficam no journal do utilizador. Pare o serviço antes de o criar novamente com opções diferentes. A API e os serviços de infraestrutura precisam de continuar activos.
 
 ## Percurso de demonstração
 

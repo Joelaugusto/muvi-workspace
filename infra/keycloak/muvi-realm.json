@@ -4,7 +4,9 @@
   "displayName": "Muvi",
   "loginTheme": "muvi",
   "internationalizationEnabled": true,
-  "supportedLocales": ["pt"],
+  "supportedLocales": [
+    "pt"
+  ],
   "defaultLocale": "pt",
   "registrationAllowed": true,
   "resetPasswordAllowed": true,
@@ -12,7 +14,20 @@
   "roles": {
     "realm": [
       {
-        "name": "operator"
+        "name": "comprador",
+        "description": "Iniciar compras e publicar procuras"
+      },
+      {
+        "name": "vendedor",
+        "description": "Vender individualmente ou por uma empresa"
+      },
+      {
+        "name": "gestor",
+        "description": "Administrar as operações da plataforma"
+      },
+      {
+        "name": "operator",
+        "description": "Compatibilidade com o papel anterior de gestor"
       }
     ]
   },
@@ -67,7 +82,9 @@
       "lastName": "Muvi",
       "email": "vendedor@example.test",
       "emailVerified": true,
-      "realmRoles": [],
+      "realmRoles": [
+        "vendedor"
+      ],
       "credentials": [
         {
           "type": "password",
@@ -84,7 +101,9 @@
       "lastName": "Muvi",
       "email": "comprador@example.test",
       "emailVerified": true,
-      "realmRoles": [],
+      "realmRoles": [
+        "comprador"
+      ],
       "credentials": [
         {
           "type": "password",
@@ -102,6 +121,7 @@
       "email": "operador@example.test",
       "emailVerified": true,
       "realmRoles": [
+        "gestor",
         "operator"
       ],
       "credentials": [
@@ -112,5 +132,8 @@
         }
       ]
     }
+  ],
+  "defaultRoles": [
+    "comprador"
   ]
 }

@@ -87,6 +87,16 @@ A outbox persiste tarefas na mesma transacção da alteração comercial. O work
 
 ## Autenticação e ficheiros
 
+### Papéis da plataforma
+
+A conta pode acumular `comprador`, `vendedor` e `gestor`, atribuídos no Keycloak. Novos registos recebem `comprador` por omissão. `comprador` permite iniciar compras, publicar procuras e aceitar propostas; `vendedor` permite publicar produtos, ofertas e propostas, alterar ofertas e gerir stock. O vendedor pode actuar individualmente ou por uma empresa: ambos seguem as mesmas regras de venda. As permissões OWNER/TRADER/VIEWER da empresa continuam obrigatórias e não substituem o papel de vendedor.
+
+`gestor` administra as operações da plataforma: consulta pedidos e comprovativos de todos os participantes, resolve disputas, reconcilia pagamentos e recupera tarefas com motivo auditado. O papel antigo `operator` permanece compatível como gestor. A gestão não permite agir como comprador ou vendedor de outra conta, nem dispensar confirmação de recepção ou autorização financeira do comprador. Para negociar na própria conta, o gestor precisa também do respectivo papel comercial.
+
+As restrições de papel comercial aplicam-se ao início de novos negócios. A leitura e o processamento de pedidos e negociações existentes conservam as permissões dos participantes, mesmo após retirar um papel. Nenhum papel permite escolher outro comprador. `/api/accounts/me` devolve `roles`, `canBuy`, `canSell` e `manager`; `operator` continua disponível por compatibilidade. Menus e formulários reflectem os papéis, mas a API verifica sempre a autorização.
+
+O realm versionado configura os papéis e as contas de demonstração. Para um realm existente, utilize `scripts/configure-keycloak-roles.py`, que actualiza os papéis sem recriar contas, passwords ou dados comerciais. Atribuições adicionais são feitas explicitamente pelo administrador no Keycloak ou pelo argumento `--user`/`--roles` do script; a aplicação não permite promoção pelo próprio utilizador. Volte a entrar após alterar papéis para obter um token actualizado.
+
 O Next.js utiliza Authorization Code com PKCE, state e cookies HttpOnly. O BFF só encaminha recursos permitidos, valida Origin nas mutações e mantém tokens no servidor. A API valida assinatura, issuer, audience `muvi-api`, subject e expiração.
 
 O realm local inclui os scopes básicos de identidade e roles. Num cliente já existente, associe-os pelos endpoints de default client scopes da [Admin REST API do Keycloak](https://www.keycloak.org/docs-api/26.7.4/rest-api/index.html); alterar a representação do cliente não substitui essa associação.
@@ -106,6 +116,8 @@ As pipelines GitLab dos projectos verificam lint/tipos/testes/build e testes Pos
 Os testes cobrem regras do domínio, fronteiras arquitecturais, validação JWT, precisão e arredondamento, permissões de organizações, acesso privado, idempotência, reservas simultâneas, expiração, corrida entre disputa e libertação, comissões, cobrança e transferência pendentes, reconciliação e imutabilidade do journal em PostgreSQL.
 
 Os testes Playwright executam com Keycloak, PostgreSQL e MinIO reais: pesquisa/filtros/layout móvel; compra com timeout, entrega, transferência e avaliação; publicação com imagem S3 e atributos; acesso e reconciliação do operador. Os dados de demonstração são persistidos pela API; os testes não substituem o backend por respostas fictícias.
+
+A implementação dos papéis acrescentou nove testes de autorização na API e quatro cenários de navegador. Os 77 testes passaram em PostgreSQL isolado; `./mvnw verify` passou com três verificações exclusivas de PostgreSQL omitidas em H2. Os 24 cenários de navegador foram validados, incluindo a actualização da mensagem de acesso de operador para gestor. Passaram também os seis testes unitários, lint, TypeScript, build Webpack e validação do Compose. A conta e a navegação foram inspeccionadas em desktop e telemóvel. A reaplicação do script do Keycloak confirmou as atribuições e o papel por omissão sem recriar contas.
 
 Execute as verificações dos READMEs. As instruções imperativas de validação encontram-se em `agents.md`.
 

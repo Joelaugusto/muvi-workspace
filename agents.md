@@ -109,8 +109,12 @@
 - Mantenha permissões comerciais no Muvi e verifique-as em cada recurso.
 - Permita OWNER gerir membros e negociar, TRADER negociar e VIEWER consultar.
 - Impeça VIEWER de criar pedidos, cobrar, confirmar operações simuladas ou autorizar transferências.
-- Reserve as decisões de disputa e o painel operacional à realm role `operator`.
+- Use os papéis acumuláveis `comprador`, `vendedor` e `gestor` do Keycloak. Exija comprador para iniciar compras/procuras e aceitar propostas; exija vendedor para publicar produtos/ofertas/propostas, alterar ofertas e gerir stock. Preserve o processamento dos pedidos e negociações existentes pelas permissões dos participantes.
+- Trate pessoas e empresas como vendedores sob as mesmas regras; mantenha também as permissões OWNER/TRADER/VIEWER da empresa.
+- Reserve as decisões de disputa e o painel operacional a `gestor`, preservando `operator` como compatibilidade. A gestão não permite representar outro comprador ou ignorar decisões financeiras explícitas.
+- Devolva os papéis e capacidades em `/api/accounts/me`, adapte menus/formulários e impeça promoção de papéis pelo próprio utilizador. Use `scripts/configure-keycloak-roles.py` para configurar o realm existente sem recriar contas.
 - Mantenha Authorization Code com PKCE, state e cookies HttpOnly no frontend.
+- Encaminhe o login concluído com sucesso para a página inicial (`/`); o perfil e a gestão da conta são abertos explicitamente pelo utilizador.
 - Faça o navegador utilizar o BFF; não exponha access tokens ou refresh tokens ao JavaScript do cliente.
 - Valide Origin nas mutações do BFF e limite as rotas encaminhadas.
 - Mantenha os scopes básicos de identidade e roles associados ao cliente Keycloak.
@@ -131,6 +135,7 @@
 - Mantenha textos em português de Moçambique, moeda MZN/MT e datas no fuso Africa/Maputo.
 - Preserve navegação móvel, labels, foco visível, estados de carregamento e mensagens de erro.
 - Preserve a grelha compacta do mercado, com até seis colunas em ecrãs grandes e duas no telemóvel. Mantenha preços completos, imagem sem corte e favoritos como controlo independente do link do cartão.
+- Na rolagem infinita do mercado, acrescente páginas sem duplicar ofertas, preserve filtros submetidos e ignore respostas antigas ao mudar a pesquisa. Mantenha continuação manual, opção de desactivar carregamento automático e nova tentativa explícita após falhas.
 - Carregue dados comerciais da API; mostre indisponibilidade sem inventar ofertas, saldos ou estados.
 - Guarde chaves de idempotência durante reintentos do mesmo envio.
 - Preserve valores monetários como strings e formate-os sem conversão para `Number`.
@@ -150,4 +155,5 @@
 - Execute `git diff --check` em cada repositório.
 - Preserve uma cópia estável do JAR em execução enquanto produzir novos builds.
 - Relate verificações realizadas, decisões adoptadas e limitações concretas da entrega.
+- Ao deixar o frontend local em execução para o utilizador, prefira o serviço `muvi-web-local.service` do systemd do utilizador descrito no README, independente do terminal. Preserve Node.js 24 no PATH, use Webpack se o Turbopack falhar e confirme HTTP 200 na aplicação e nas ofertas através do BFF.
 - Actualize documentação e estas instruções quando alterar contratos, regras ou comandos de execução.

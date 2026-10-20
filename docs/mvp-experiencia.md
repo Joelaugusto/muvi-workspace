@@ -36,11 +36,15 @@ Esta etapa acrescenta favoritos e comparação, endereços por participante, aco
 
 A interface conserva a paleta dos logótipos, os decimais exactos, labels acessíveis, erros e navegação móvel. A comparação e as tabelas de relatórios deslocam-se horizontalmente dentro do painel no telemóvel.
 
-A grelha do mercado segue a apresentação compacta de marketplaces como o [Alibaba](https://www.alibaba.com/): aproveita até 1680 px de largura, com seis colunas a partir de 1600 px, cinco a partir de 1280 px, quatro a partir de 1000 px, três a partir de 700 px e duas abaixo desse limite. A imagem quadrada mostra o produto completo; o título ocupa até duas linhas e o preço mantém destaque. Categoria, mínimo, disponibilidade, vendedor e localização continuam visíveis. O cartão é um link único para a oferta, com favoritos como controlo separado. A paginação e os dados da API mantêm o contrato existente.
+A grelha do mercado segue a apresentação compacta de marketplaces como o [Alibaba](https://www.alibaba.com/): aproveita até 1680 px de largura, com seis colunas a partir de 1600 px, cinco a partir de 1280 px, quatro a partir de 1000 px, três a partir de 700 px e duas abaixo desse limite. A imagem quadrada mostra o produto completo; o título ocupa até duas linhas e o preço mantém destaque. Categoria, mínimo, disponibilidade, vendedor e localização continuam visíveis. O cartão é um link único para a oferta, com favoritos como controlo separado.
+
+O mercado carrega a página seguinte automaticamente ao aproximar-se do fim dos cartões e acrescenta as ofertas à lista sem repetir IDs ou deslocar o utilizador para o início. A API mantém a paginação de 12 ofertas. Cada carregamento conserva a pesquisa submetida, categoria, localização e ordenação; escrever no campo sem pesquisar não altera as páginas seguintes. Mudar filtros reinicia a lista e cancela/ignora respostas antigas. Existe um único pedido de continuação em curso. Uma falha mantém os cartões e exige nova tentativa explícita, sem reintentos automáticos contínuos. O progresso e o fim da lista são anunciados; pode desactivar o carregamento automático para alcançar o rodapé ou usar “Carregar mais ofertas”, incluindo em navegadores sem IntersectionObserver.
 
 A conta apresenta uma secção de cada vez: perfil em `/conta`, endereços em `/conta/enderecos`, organizações e membros em `/conta/organizacoes` e avisos em `/conta/notificacoes`. A navegação é lateral em desktop e compacta no telemóvel. O identificador da conta e o formulário de criação de organização expandem-se apenas quando solicitados. Os links antigos para `/conta#enderecos` continuam a abrir os endereços.
 
 As páginas de autenticação do Keycloak usam o tema Muvi: logótipos originais, paleta da aplicação, português e apresentação adaptada ao telemóvel. Login, registo, recuperação e erros conservam os formulários nativos; o fluxo continua Authorization Code com PKCE e cookies HttpOnly. O tema e as instruções de activação estão em `infra/keycloak/themes/muvi/README.md`. O envio de emails de recuperação depende da configuração SMTP existente.
+
+Depois de concluir o login, o utilizador regressa à página inicial do mercado (`/`). Consultar ou gerir o perfil requer abrir “A minha conta”.
 
 O perfil abre em modo de consulta. “Editar perfil” apresenta os campos; “Cancelar” descarta as alterações locais e “Guardar perfil” regressa à consulta após guardar. Uma falha ao guardar mantém o formulário e os dados introduzidos.
 
@@ -80,6 +84,8 @@ Mutações de endereços bloqueiam o participante; mutações logísticas bloque
 Relatórios utilizam uma transacção `REPEATABLE_READ` para manter o resumo e os detalhes na mesma visão dos dados. A exportação recusa mais de 5.000 pedidos em vez de entregar um ficheiro incompleto. Todos os campos são delimitados e as células com início de fórmula recebem protecção. Nenhum endereço privado é incluído no CSV.
 
 ## Validação realizada
+
+A rolagem infinita acrescenta seis testes de navegador: desktop e telemóvel, deduplicação/fim da lista, erro com nova tentativa explícita e pausa, alteração de filtros durante carregamento, continuação sem IntersectionObserver e preservação da posição junto ao rodapé. Os 20 percursos de navegador passaram, assim como `pnpm check`, os seis testes unitários e `pnpm build:webpack`. Verificou-se também a continuação com ofertas reais da API. O backend e o contrato de paginação não foram alterados nesta etapa.
 
 - Escreveram-se primeiro oito testes de comportamento; a execução inicial registou sete falhas nas funcionalidades ainda ausentes. Depois da implementação, os oito passaram.
 - A suite completa contém agora 62 testes: todos passaram no PostgreSQL isolado, incluindo as protecções de V10 e os testes anteriores de concorrência e transições financeiras.
