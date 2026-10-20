@@ -23,16 +23,18 @@ Esta etapa acrescenta favoritos e comparação, endereços por participante, aco
 
 ## Interface entregue
 
+As rotas da interface usam inglês, incluindo `/offers/[id]`, `/sell`, `/demands`, `/orders`, `/dashboard`, `/favorites`, `/reports`, `/my-offers`, `/operations`, `/how-it-works` e `/account` com `addresses`, `organizations` e `notifications`. Os textos continuam em português. As rotas anteriores recebem redireccionamentos permanentes (308), preservando IDs e query. Os links novos usam `order`, `offer`, `repurchase` e `quantity`; a leitura dos parâmetros antigos conserva pedidos, gestão de ofertas e recompra nos links guardados.
+
 | Percurso | Comportamento |
 | --- | --- |
 | Mercado e detalhe da oferta | Coração para guardar/remover favoritos da conta autenticada |
-| `/favoritos` | Pesquisa, ofertas actuais e comparação de até quatro opções |
-| `/conta/enderecos` | Criar, editar, definir principal e arquivar endereços pessoais ou da empresa |
+| `/favorites` | Pesquisa, ofertas actuais e comparação de até quatro opções |
+| `/account/addresses` | Criar, editar, definir principal e arquivar endereços pessoais ou da empresa |
 | Compra e aceitação de proposta | Escolher endereço guardado, rever e conservar uma cópia no pedido |
-| `/pedidos` | “Comprar novamente” abre a oferta actual; logística apresenta janela, transportador, referência e cronologia |
-| `/relatorios` | Escolher participante e período, consultar totais e páginas de pedidos, descarregar CSV |
-| `/painel` | Acesso aos relatórios comerciais |
-| `/operacoes` | Consultar o agendamento e os eventos logísticos no caso do pedido |
+| `/orders` | “Comprar novamente” abre a oferta actual; logística apresenta janela, transportador, referência e cronologia |
+| `/reports` | Escolher participante e período, consultar totais e páginas de pedidos, descarregar CSV |
+| `/dashboard` | Acesso aos relatórios comerciais |
+| `/operations` | Consultar o agendamento e os eventos logísticos no caso do pedido |
 
 A interface conserva a paleta dos logótipos, os decimais exactos, labels acessíveis, erros e navegação móvel. A comparação e as tabelas de relatórios deslocam-se horizontalmente dentro do painel no telemóvel.
 
@@ -40,7 +42,7 @@ A grelha do mercado segue a apresentação compacta de marketplaces como o [Alib
 
 O mercado carrega a página seguinte automaticamente ao aproximar-se do fim dos cartões e acrescenta as ofertas à lista sem repetir IDs ou deslocar o utilizador para o início. A API mantém a paginação de 12 ofertas. Cada carregamento conserva a pesquisa submetida, categoria, localização e ordenação; escrever no campo sem pesquisar não altera as páginas seguintes. Mudar filtros reinicia a lista e cancela/ignora respostas antigas. Existe um único pedido de continuação em curso. Uma falha mantém os cartões e exige nova tentativa explícita, sem reintentos automáticos contínuos. O progresso e o fim da lista são anunciados; pode desactivar o carregamento automático para alcançar o rodapé ou usar “Carregar mais ofertas”, incluindo em navegadores sem IntersectionObserver.
 
-A conta apresenta uma secção de cada vez: perfil em `/conta`, endereços em `/conta/enderecos`, organizações e membros em `/conta/organizacoes` e avisos em `/conta/notificacoes`. A navegação é lateral em desktop e compacta no telemóvel. O identificador da conta e o formulário de criação de organização expandem-se apenas quando solicitados. Os links antigos para `/conta#enderecos` continuam a abrir os endereços.
+A conta apresenta uma secção de cada vez: perfil em `/account`, endereços em `/account/addresses`, organizações e membros em `/account/organizations` e avisos em `/account/notifications`. A navegação é lateral em desktop e compacta no telemóvel. O identificador da conta e o formulário de criação de organização expandem-se apenas quando solicitados. Os links antigos para `/conta#enderecos` continuam a abrir os endereços.
 
 A barra de pesquisa mantém a posição original na apresentação inicial do mercado. Quando desaparece ao rolar, o formulário passa para dentro da navbar, na mesma linha do logótipo; regressa à posição original quando esta volta a ficar visível. Existe um único campo, que conserva o texto e o foco e submete uma nova pesquisa com a categoria, localização e ordenação actuais. O espaço original é preservado para evitar saltos da página. Escrever na navbar mantém a posição da página; submeter por Enter ou pelo botão alinha os resultados abaixo da navbar. Enquanto a pesquisa ocupa a navbar, os links ficam disponíveis pelo menu; conta e publicação continuam acessíveis também no telemóvel. Ao sair do mercado, a navbar regressa à apresentação normal.
 

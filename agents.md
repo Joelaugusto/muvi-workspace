@@ -133,6 +133,7 @@
 - Utilize os logótipos de `assets/` e as cópias em `muvi/public/brand/`.
 - Use os tokens de `app/globals.css` baseados em navy `#052551`, blue `#009FFD`, cyan `#00BDF0`, green `#8FE835` e teal `#008D80`.
 - Mantenha textos em português de Moçambique, moeda MZN/MT e datas no fuso Africa/Maputo.
+- Use rotas e parâmetros de navegação em inglês; mantenha os textos da interface em português. Actualize os links, callbacks, testes e documentação ao mudar percursos; preserve links antigos por redireccionamentos permanentes e leitura dos parâmetros anteriores.
 - Preserve navegação móvel, labels, foco visível, estados de carregamento e mensagens de erro.
 - Preserve a grelha compacta do mercado, com até seis colunas em ecrãs grandes e duas no telemóvel. Mantenha preços completos, imagem sem corte e favoritos como controlo independente do link do cartão.
 - Na rolagem infinita do mercado, acrescente páginas sem duplicar ofertas, preserve filtros submetidos e ignore respostas antigas ao mudar a pesquisa. Mantenha continuação manual, opção de desactivar carregamento automático e nova tentativa explícita após falhas.

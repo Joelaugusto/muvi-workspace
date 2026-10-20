@@ -39,11 +39,11 @@ A evolução mantém o monólito modular, Clean Architecture, DDD, JPA, TDD, aut
 
 ## Percursos disponíveis
 
-- Abra `/painel` para consultar totais de compras e vendas, fundos ainda retidos, prioridades e procuras do participante escolhido.
-- Abra `/minhas-ofertas` para pesquisar ofertas activas ou pausadas, editar condições, adicionar lotes e corrigir contagens com justificação.
-- Abra `/procura` e escolha “As minhas procuras” para consultar também necessidades encerradas. Envie uma proposta com preço e condições próprios, negocie e aceite o acordo para criar o pedido.
-- Abra os detalhes em `/pedidos` para filtrar compras/vendas, consultar transições e enviar mensagens com imagens ou PDF privados.
-- Abra `/operacoes` com a role `operator` para consultar pedidos, comprovativos e conversas, decidir disputas e repetir tarefas com falha.
+- Abra `/dashboard` para consultar totais de compras e vendas, fundos ainda retidos, prioridades e procuras do participante escolhido.
+- Abra `/my-offers` para pesquisar ofertas activas ou pausadas, editar condições, adicionar lotes e corrigir contagens com justificação.
+- Abra `/demands` e escolha “As minhas procuras” para consultar também necessidades encerradas. Envie uma proposta com preço e condições próprios, negocie e aceite o acordo para criar o pedido.
+- Abra os detalhes em `/orders` para filtrar compras/vendas, consultar transições e enviar mensagens com imagens ou PDF privados.
+- Abra `/operations` com a role `operator` para consultar pedidos, comprovativos e conversas, decidir disputas e repetir tarefas com falha.
 
 ## Contratos HTTP acrescentados
 

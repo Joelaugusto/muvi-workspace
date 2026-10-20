@@ -30,9 +30,9 @@ docker compose --profile app up --build -d
 | MinIO | http://localhost:9001 |
 | PostgreSQL | localhost:5434 |
 
-As credenciais em `.env.example` e as contas do realm são exclusivamente de demonstração local. As contas `comprador`, `vendedor` e `operador` usam a password `muvi-demo-2026`. O operador tem acesso ao painel em `/operacoes`. O perfil `local` cria seis ofertas e uma procura na base de dados.
+As credenciais em `.env.example` e as contas do realm são exclusivamente de demonstração local. As contas `comprador`, `vendedor` e `operador` usam a password `muvi-demo-2026`. O operador tem acesso ao painel em `/operations`. O perfil `local` cria seis ofertas e uma procura na base de dados.
 
-Os papéis são **comprador**, **vendedor** e **gestor** e podem ser acumulados. O vendedor actua individualmente ou por uma empresa; o gestor administra as operações da plataforma em `/operacoes`. A conta de demonstração `operador` tem o papel de gestor. Compras novas continuam associadas à conta autenticada; as permissões de empresa e de pedidos existentes são preservadas.
+Os papéis são **comprador**, **vendedor** e **gestor** e podem ser acumulados. O vendedor actua individualmente ou por uma empresa; o gestor administra as operações da plataforma em `/operations`. A conta de demonstração `operador` tem o papel de gestor. Compras novas continuam associadas à conta autenticada; as permissões de empresa e de pedidos existentes são preservadas.
 
 Num Keycloak já existente, configure os papéis sem recriar contas:
 
@@ -95,9 +95,9 @@ Abra http://localhost:8088. O serviço é independente da sessão do terminal e 
 4. Confirme a recepção como comprador e autorize a transferência.
 5. Avalie o vendedor depois da conclusão.
 
-Experimente também `/painel` para acompanhar resultados e prioridades, e `/minhas-ofertas` para gerir preços, pausa, lotes e correcções de stock. Em `/procura`, negocie preço e condições antes de aceitar uma proposta. Nos detalhes de `/pedidos`, consulte a cronologia e converse com o outro participante usando anexos privados. O operador consulta comprovativos e recupera tarefas com falha mediante motivo registado.
+Experimente também `/dashboard` para acompanhar resultados e prioridades, e `/my-offers` para gerir preços, pausa, lotes e correcções de stock. Em `/demands`, negocie preço e condições antes de aceitar uma proposta. Nos detalhes de `/orders`, consulte a cronologia e converse com o outro participante usando anexos privados. O operador consulta comprovativos e recupera tarefas com falha mediante motivo registado.
 
-Guarde ofertas em `/favoritos` e compare até quatro opções. A conta separa perfil, organizações, notificações e endereços; em `/conta/enderecos`, mantenha endereços pessoais ou da empresa e reutilize-os no checkout. O vendedor agenda a entrega e regista o percurso nos detalhes do pedido. Consulte `/relatorios` para filtrar o período e exportar CSV; “Comprar novamente” abre uma nova confirmação com as condições actuais.
+Guarde ofertas em `/favorites` e compare até quatro opções. A conta separa perfil, organizações, notificações e endereços; em `/account/addresses`, mantenha endereços pessoais ou da empresa e reutilize-os no checkout. O vendedor agenda a entrega e regista o percurso nos detalhes do pedido. Consulte `/reports` para filtrar o período e exportar CSV; “Comprar novamente” abre uma nova confirmação com as condições actuais.
 
 Para testar reembolso, abra uma disputa enquanto os fundos estão retidos e a transferência não foi autorizada; resolva-a como `operador`. A decisão e o seu autor ficam registados.
 
