@@ -136,6 +136,7 @@
 - Preserve navegação móvel, labels, foco visível, estados de carregamento e mensagens de erro.
 - Preserve a grelha compacta do mercado, com até seis colunas em ecrãs grandes e duas no telemóvel. Mantenha preços completos, imagem sem corte e favoritos como controlo independente do link do cartão.
 - Na rolagem infinita do mercado, acrescente páginas sem duplicar ofertas, preserve filtros submetidos e ignore respostas antigas ao mudar a pesquisa. Mantenha continuação manual, opção de desactivar carregamento automático e nova tentativa explícita após falhas.
+- Preserve a posição original da pesquisa ao entrar no mercado. Quando desaparecer ao rolar, integre o formulário dentro da navbar e reponha-o ao voltar acima. Preserve o espaço original, o texto, o foco e os filtros, em desktop e telemóvel; escrever não deve deslocar a página, e submeter por Enter ou pelo botão deve alinhar os resultados abaixo da navbar. Mantenha navegação, conta e publicação acessíveis pelo menu e reponha a navbar ao sair do mercado.
 - Carregue dados comerciais da API; mostre indisponibilidade sem inventar ofertas, saldos ou estados.
 - Guarde chaves de idempotência durante reintentos do mesmo envio.
 - Preserve valores monetários como strings e formate-os sem conversão para `Number`.
