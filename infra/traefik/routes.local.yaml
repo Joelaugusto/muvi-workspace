@@ -1,0 +1,11 @@
+http:
+  routers:
+    muvi:
+      rule: Host(`localhost`)
+      entryPoints: [web]
+      service: muvi
+  services:
+    muvi:
+      loadBalancer:
+        servers:
+          - url: http://web:3000

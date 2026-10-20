@@ -1,0 +1,85 @@
+# Evolução funcional do MVP
+
+## Critérios e funcionalidades desta etapa
+
+A evolução mantém o monólito modular, Clean Architecture, DDD, JPA, TDD, autorização por participante, precisão monetária, snapshots e pagamentos simulados. A implementação anterior concentrava-se no primeiro percurso de compra; esta etapa amplia as ferramentas usadas diariamente.
+
+| Critério existente | Evolução |
+| --- | --- |
+| Anúncios, preços e condições | Gestão das próprias ofertas, edição com controlo de versão, pausa e reactivação |
+| Disponibilidade, lotes e reservas | Lotes com código, localização e validade, reposição, ajustes justificados e movimentos auditáveis |
+| Propostas e negociação | Preço e condições próprios, contraproposta do comprador, acordo do vendedor, rejeição e retirada |
+| Condições acordadas | Pedido criado com o preço e as condições da proposta aceite |
+| Entrega e comprovativos | Histórico persistente das transições e conversa privada com anexos por pedido |
+| Várias categorias e JSONB validado | Campos específicos por categoria e validação de formato dos atributos |
+| Operação e tarefas persistentes | Inspecção de tarefas falhadas e reactivação auditada pelo operador |
+| Pessoas e organizações | Painel comercial com compras, vendas, prioridades e acesso por organização |
+
+## Regras adoptadas
+
+- Preserve um vendedor e uma oferta por pedido.
+- Faça a proposta satisfazer a quantidade integral da procura. Negocie preço e condições, mantendo categoria e unidade.
+- Copie as condições da proposta para o pedido; alterações posteriores da oferta não alteram esse acordo.
+- Exija confirmação do vendedor para aceitar uma contraproposta feita pelo comprador.
+- Encerre propostas concorrentes quando uma proposta for aceite e não aceite propostas rejeitadas ou retiradas.
+- Permita fechar uma procura própria sem apagar propostas ou pedidos existentes.
+- Reserve lotes com validade mais próxima primeiro; use data de criação e ID para desempatar.
+- Considere a validade até ao fim do dia indicado em Africa/Maputo; exclua lotes expirados de novas reservas.
+- Preserve uma reserva existente mesmo que o lote expire durante uma cobrança pendente.
+- Impeça ajustes que reduzam o stock abaixo das reservas existentes.
+- Exija razão e actor nos ajustes manuais, mantendo um histórico de movimentos.
+- Preserve as reservas existentes ao migrar do saldo agregado para lotes.
+- Pause apenas novas compras e propostas; preserve o processamento dos pedidos existentes.
+- Verifique versão ao editar condições de uma oferta para impedir alterações perdidas.
+- Permita VIEWER consultar os novos painéis e históricos; mantenha mutações comerciais reservadas a OWNER/TRADER.
+- Preserve mensagens e eventos do pedido; permita anexos privados aos participantes e ao operador.
+- Reutilize chaves de idempotência nos envios e rejeite a mesma chave com conteúdo diferente.
+- Registe actor e justificação nas reactivações de tarefas; não reactive tarefas já concluídas.
+- Mantenha os canais financeiros simulados e a autorização explícita após recepção.
+
+## Percursos disponíveis
+
+- Abra `/painel` para consultar totais de compras e vendas, fundos ainda retidos, prioridades e procuras do participante escolhido.
+- Abra `/minhas-ofertas` para pesquisar ofertas activas ou pausadas, editar condições, adicionar lotes e corrigir contagens com justificação.
+- Abra `/procura` e escolha “As minhas procuras” para consultar também necessidades encerradas. Envie uma proposta com preço e condições próprios, negocie e aceite o acordo para criar o pedido.
+- Abra os detalhes em `/pedidos` para filtrar compras/vendas, consultar transições e enviar mensagens com imagens ou PDF privados.
+- Abra `/operacoes` com a role `operator` para consultar pedidos, comprovativos e conversas, decidir disputas e repetir tarefas com falha.
+
+## Contratos HTTP acrescentados
+
+| Recurso | Operação |
+| --- | --- |
+| `GET /api/orders/dashboard?participantId=…` | Totais de todos os pedidos e até 200 pedidos recentes; acesso por participante |
+| `PATCH /api/offers/{id}` | Preço, mínimo, localização e condições; exija `version` |
+| `POST /api/offers/{id}/status` | Pausa/reactivação com `version` |
+| `GET /api/offers/{id}/inventory` | Saldo e lotes, incluindo stock expirado separado da disponibilidade |
+| `POST /api/offers/{id}/inventory/lots` | Reposição com código, local, validade opcional, quantidade e `Idempotency-Key` |
+| `POST /api/offers/{id}/inventory/lots/{lotId}/adjust` | Variação, motivo e `Idempotency-Key`; não consuma reservas |
+| `GET /api/offers/{id}/inventory/movements` | Até 200 movimentos recentes |
+| `GET /api/catalog/attribute-schemas` | Campos opcionais por categoria e formatos de data/peso |
+| `GET /api/demand/mine?participantId=…` | Até 200 procuras próprias abertas/encerradas |
+| `POST /api/demand/{id}/proposals` | Proposta com preço/condições opcionais e chave de idempotência |
+| `POST /api/demand/proposals/{id}/{counter,agree,withdraw,reject}` | Negociação com `version`; contraproposta inclui preço, condições e mensagem |
+| `GET /api/demand/proposals/{id}/history` | Histórico privado de revisões |
+| `POST /api/demand/{id}/close` | Encerramento pelo comprador |
+| `GET /api/orders/{id}/history` | Até 500 eventos/mensagens recentes, ordenados cronologicamente |
+| `POST /api/orders/{id}/messages` | Mensagem, anexo privado opcional e `Idempotency-Key` |
+| `GET /api/operator/orders/{id}/case` | Pedido, comprovativos e histórico para consulta operacional |
+| `GET /api/operator/jobs` | Até 200 tarefas pendentes, prioritariamente as que falharam |
+| `POST /api/operator/jobs/{id}/retry` | Motivo obrigatório; preserve registo do operador e tentativas anteriores |
+
+## Persistência e migração
+
+V6 introduz versões de ofertas/propostas, lotes, alocações por pedido, movimentos e históricos. O saldo existente torna-se o lote `INICIAL`, incluindo as reservas não pagas ou com confirmação pendente. Propostas anteriormente aceites usam as condições do pedido existente; propostas ainda pendentes recebem as condições disponíveis no momento da migração.
+
+Pedidos e propostas anteriores recebem um evento `IMPORTED`, com a data de migração. Esse evento não reconstrói acontecimentos anteriores. V7 protege os registos de stock, pedidos, propostas e recuperação de tarefas contra UPDATE/DELETE no PostgreSQL. V8 conserva a identidade do pedido HTTP da proposta para permitir reenvios mesmo depois de alterar o preço da oferta.
+
+Os totais comerciais usam agregações SQL exactas sobre todos os pedidos do participante. Os volumes excluem cancelamentos; fundos retidos excluem transferências concluídas e incluem reembolsos pendentes. As prioridades são derivadas dos últimos 200 pedidos; não são contagens globais de alertas. Campos de catálogo permanecem opcionais. A categoria Outros admite atributos adicionais; produtos antigos continuam legíveis.
+
+## Validação
+
+As novas regras foram escritas com testes de comportamento em falha antes da implementação. A suite cobre autorização, versões, snapshots negociados, idempotência, alocação por validade, expiração durante cobrança pendente, ajustes, históricos privados e recuperação auditada.
+
+Resultados: 51 testes passaram no PostgreSQL, sem falhas nem testes ignorados. O `./mvnw verify` em H2 passou com 49 testes e ignorou apenas as duas verificações específicas dos triggers PostgreSQL. Passaram três testes unitários do frontend, seis percursos Playwright com Keycloak/API/MinIO reais, ESLint, TypeScript, build Webpack, empacotamento do JAR, validação do Compose e verificação de whitespace nos dois repositórios. Os painéis de gestão e comercial foram inspeccionados em desktop e telemóvel. Pagamentos continuam simulados; não foram acrescentados financiamento, contratos recorrentes ou optimização de rotas, funcionalidades posteriores previstas no documento.
+
+A etapa seguinte está documentada em [compras, logística e relatórios](mvp-experiencia.md), incluindo favoritos, endereços, recompra, acompanhamento logístico e relatórios por período.

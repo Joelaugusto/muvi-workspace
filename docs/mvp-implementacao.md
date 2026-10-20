@@ -1,0 +1,112 @@
+# Muvi — análise e implementação do MVP
+
+## Fontes e alcance
+
+Foram lidos `docs/muvi-arquitectura.md` e `docs/docs.md`. O segundo ficheiro estava vazio. A arquitectura define um monólito modular, o fluxo comercial e os requisitos de consistência, mas não fornece especificações de cada ecrã, um contrato de parceiro financeiro ou uma política para recepções não confirmadas.
+
+O utilizador confirmou a implementação do MVP com contas, pedidos, entregas e pagamentos e pediu a simulação do processo de pagamento. A implementação cobre os onze módulos propostos, com interface integrada e dados persistidos. As decisões comerciais adoptadas abaixo tornam o fluxo verificável.
+
+## Bases dos projectos
+
+`muvi/` continha a base Next.js 16.3.8, React 19.2.8, TypeScript, Tailwind e pnpm 12.6.0, sem o marketplace implementado. Foram mantidos a stack, o lockfile e o bloco de instruções gerado pelo Next.js. A documentação instalada do Next.js foi consultada para as convenções da versão.
+
+`muvi-api/` continha Spring Boot 4.1.1, Java 25, JPA, PostgreSQL, Spring Security e OpenAPI. Foram mantidas essas bases e adicionados Flyway, autenticação JWT, validação, adaptadores de ficheiros, módulos de negócio e testes. Os testes de domínio existentes foram preservados.
+
+Os dois projectos têm repositórios Git próprios. As configurações locais existentes não devem ser substituídas; a configuração partilhada fica em exemplos e no Compose do workspace.
+
+## Assets e paleta
+
+Foram inspeccionados os quatro PNGs de `assets/`. `full_logo.png` contém a assinatura completa, com transparência e dimensões de 2172 × 724. `logo_transparent.png` contém o símbolo transparente em 2000 × 1500. As outras duas versões têm fundo branco.
+
+O logótipo combina azul escuro no nome com um gradiente verde, turquesa e azul no símbolo. Os tokens foram escolhidos a partir dessas cores; um gradiente não corresponde a uma única cor plana.
+
+| Token | Cor | Utilização |
+| --- | --- | --- |
+| Navy | `#052551` | Texto principal, navegação e botões |
+| Blue | `#009FFD` | Marca e realces |
+| Cyan | `#00BDF0` | Gradientes e elementos decorativos |
+| Green | `#8FE835` | Acentos e chamadas de oportunidade |
+| Teal | `#008D80` | Texto de acento e indicadores |
+| Ink | `#122A43` | Texto complementar |
+| Muted | `#617184` | Informação secundária |
+| Surface | `#F5F8FA` | Superfícies e fundos neutros |
+
+Os PNGs originais são utilizados em `muvi/public/brand/`. O favicon deriva do símbolo. As ilustrações dos seis produtos de demonstração são SVGs em `public/products/`; a publicação permite substituir a ilustração por uma imagem real guardada em S3. A interface tem navegação móvel, estados de carregamento, formulários, mensagens de erro e apresentação pt-MZ/MZN.
+
+## Funcionalidades entregues
+
+| Módulo | Implementação |
+| --- | --- |
+| Accounts | Login/cadastro no Keycloak, perfil, empresas, membros, proprietário, negociação e consulta |
+| Catalog | Produtos, categorias, unidades, atributos JSONB e imagem pública |
+| Offers | Publicação idempotente, preço, mínimo, condições, pesquisa, categoria, localização, ordenação e paginação |
+| Inventory | Stock por oferta, reserva por pedido, consumo após pagamento, libertação e bloqueios concorrentes |
+| Demand | Publicação de necessidades, propostas com ofertas correspondentes e aceitação que cria um pedido |
+| Orders | Um vendedor e uma oferta por pedido, condições copiadas, histórico de estados e cancelamento antes da cobrança |
+| Payments | Parceiro simulado persistente, cobrança, retenção, comissão, transferência, reembolso, timeout, idempotência, journal e reconciliação |
+| Delivery | Expedição e recepção, autor, observações, comprovativos privados e confirmação pelo comprador |
+| Disputes | Abertura pelo comprador, evidência privada, bloqueio financeiro e decisão auditada do operador |
+| Reputation | Uma avaliação do comprador por pedido concluído; consulta pública do vendedor |
+| Notifications | Avisos internos persistentes, notificações de organizações e marcação de leitura |
+
+O painel operacional apresenta pedidos, disputas, movimentos, saldos, divergências e pagamentos pendentes. Os comprovativos são acessíveis apenas ao proprietário, aos membros autorizados dos participantes e ao operador. Imagens de produtos são explicitamente públicas.
+
+## Clean Architecture e DDD
+
+Cada módulo organiza-se em `api`, `application`, `domain` e `infrastructure`, conforme a necessidade. Os agregados comerciais, objectos de valor e transições são Java puro. Os casos de uso dependem de portas; adapters JPA implementam persistência. Controllers orquestram HTTP, identidade e transacções.
+
+Os módulos comunicam através dos contratos de `application`. O teste `ArchitectureTest` impede imports de Spring/JPA no domínio e na aplicação, imports de implementação entre módulos e dependência de controllers na infraestrutura. Foi adoptado este teste explícito de fronteiras; Spring Modulith não foi acrescentado.
+
+As regras de pedidos, stock, dinheiro e journal estão no domínio. Cadastros simples usam contratos de aplicação e adapters mais directos, como permitido pelo documento. Produtos, ofertas, stock, procura e pedidos continuam entidades distintas.
+
+JPA mantém `ddl-auto: validate`, `open-in-view: false` e versões optimistas onde aplicável. Flyway controla o esquema; a migration específica de PostgreSQL impede alterações e remoção de linhas do journal.
+
+## Decisões comerciais do MVP
+
+- Utilize um vendedor e uma oferta por pedido. Organize o stock em lotes com localização, validade opcional e reservas por pedido, conforme a [evolução funcional](mvp-evolucao.md). Preserve um saldo agregado consistente com os lotes.
+- Reserve stock durante 15 minutos. Cancele pedidos não pagos quando a reserva expirar. Preserve a reserva enquanto uma cobrança estiver pendente de confirmação.
+- Guarde título, unidade, quantidade, preço, endereço e condições no pedido. Preserve esses valores durante as transições.
+- Use MZN no fluxo comercial, `BigDecimal`/NUMERIC e duas casas para valores monetários. Aceite apenas quantidades inteiras nas novas operações; preserve os valores fraccionários históricos, conforme a decisão em `mvp-experiencia.md`.
+- Calcule preço × quantidade e arredonde o total a cêntimos com HALF_UP; rejeite um total zero. Rejeite preços introduzidos com fracções de cêntimo.
+- Serialize decimais como strings JSON. Formate valores monetários no frontend sem os converter para `Number`.
+- Após a recepção, exija autorização explícita do comprador para transferir. Não existe libertação automática por tempo: o documento deixa essa política por definir.
+- Permita uma disputa por pedido antes da autorização de transferência. A decisão RELEASE remove o bloqueio; a decisão REFUND solicita o reembolso. Uma disputa resolvida não é reaberta.
+- Configure comissão entre zero e um exclusivo; adopte zero por omissão. Arredonde a comissão com HALF_UP e registe valor líquido e comissão numa única operação equilibrada.
+- Autorize OWNER a gerir membros e negociar, TRADER a negociar e VIEWER a consultar. Verifique as permissões no backend para cada recurso.
+- Valide categorias, campos específicos e formatos dos atributos opcionais. Utilize os schemas de aplicação documentados em `mvp-evolucao.md`; o documento não estabelece campos obrigatórios por categoria.
+
+## Consistência financeira e concorrência
+
+A criação idempotente bloqueia o participante comprador e verifica a mesma chave e conteúdo. A reserva bloqueia a linha de stock; a base de dados também impõe saldos não negativos. Cancelamento e expiração devolvem a reserva uma vez; confirmação financeira consome-a uma vez.
+
+A disputa e a autorização de transferência bloqueiam a mesma linha de pedido. As operações usam IDs estáveis por pedido/tipo; confirmar ou reconciliar repetidamente não lança uma segunda cobrança ou transferência. Os resultados do parceiro são conferidos por pedido, tipo, moeda e valor.
+
+O journal utiliza partidas dobradas equilibradas e imutáveis. Uma correcção deve utilizar um lançamento de reversão. O PostgreSQL rejeita UPDATE/DELETE de linhas financeiras. O registo conserva referências externas, actor e instantes; decisões de disputa incluem explicação e operador.
+
+A outbox persiste tarefas na mesma transacção da alteração comercial. O worker processa tarefas separadamente, com reintentos e atraso crescente, e reconcilia operações pendentes. O simulador guarda as próprias operações na base de dados para preservar resultados entre reinícios.
+
+## Autenticação e ficheiros
+
+O Next.js utiliza Authorization Code com PKCE, state e cookies HttpOnly. O BFF só encaminha recursos permitidos, valida Origin nas mutações e mantém tokens no servidor. A API valida assinatura, issuer, audience `muvi-api`, subject e expiração.
+
+O realm local inclui os scopes básicos de identidade e roles. Num cliente já existente, associe-os pelos endpoints de default client scopes da [Admin REST API do Keycloak](https://www.keycloak.org/docs-api/26.7.4/rest-api/index.html); alterar a representação do cliente não substitui essa associação.
+
+Uploads aceitam PNG, JPEG, WEBP e PDF até 5 MB, com verificação da assinatura do formato. Os ficheiros ficam num bucket privado; a API serve imagens públicas ou comprovativos mediante autorização. O adapter filesystem permite desenvolvimento sem S3.
+
+## Execução e operação
+
+O [README do workspace](../README.md) descreve Docker e desenvolvimento local. Compose inclui PostgreSQL, Keycloak, MinIO e perfis para construir API e web. O proxy Traefik local é opcional, usa configuração de ficheiro e não requer acesso ao socket Docker.
+
+Há exemplos de HTTPS com redirect, routers e ACME em `infra/traefik/`. O estado ACME deve ser persistido e o desafio HTTP-01 necessita da porta 80 acessível, conforme a [documentação oficial do Traefik](https://doc.traefik.io/traefik/v3.5/reference/install-configuration/tls/certificate-resolvers/acme/). Esses exemplos precisam de domínios e URLs de implantação; não foi realizada publicação externa nem emissão de certificados.
+
+As pipelines GitLab dos projectos verificam lint/tipos/testes/build e testes PostgreSQL isolados. Não executam implantação. Actuator fornece health/info; o painel expõe operações pendentes. Monitorização externa, backups, recuperação da VM, email/SMS e credenciais de produção dependem da infraestrutura de operação e não foram activados.
+
+## Validação
+
+Os testes cobrem regras do domínio, fronteiras arquitecturais, validação JWT, precisão e arredondamento, permissões de organizações, acesso privado, idempotência, reservas simultâneas, expiração, corrida entre disputa e libertação, comissões, cobrança e transferência pendentes, reconciliação e imutabilidade do journal em PostgreSQL.
+
+Os testes Playwright executam com Keycloak, PostgreSQL e MinIO reais: pesquisa/filtros/layout móvel; compra com timeout, entrega, transferência e avaliação; publicação com imagem S3 e atributos; acesso e reconciliação do operador. Os dados de demonstração são persistidos pela API; os testes não substituem o backend por respostas fictícias.
+
+Execute as verificações dos READMEs. As instruções imperativas de validação encontram-se em `agents.md`.
+
+Resultados da primeira entrega (anteriores à expansão documentada em [mvp-evolucao.md](mvp-evolucao.md)): 34 testes passaram com PostgreSQL, sem falhas ou testes ignorados. A execução H2 passou com 33 testes e ignorou apenas a verificação específica do trigger PostgreSQL. Passaram os dois testes unitários do frontend, os quatro percursos Playwright, ESLint, TypeScript, build Webpack, empacotamento do JAR, verificação de whitespace e validação do Compose. As pipelines GitLab e a emissão de certificados HTTPS não foram executadas.

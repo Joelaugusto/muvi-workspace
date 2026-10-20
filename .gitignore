@@ -1,0 +1,35 @@
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+!.env.sample
+.aws/
+.agents/
+.codex/
+.pnpm-store/
+# Project repositories keep their own history.
+/muvi/
+/muvi-api/
+__pycache__/
+*.pyc
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Dependencies, builds and caches
+node_modules/
+.next/
+target/
+coverage/
+*.tsbuildinfo
+
+# Editors, operating system and runtime files
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*.log
+logs/

@@ -1,0 +1,90 @@
+# Compras, logística e relatórios
+
+Esta etapa acrescenta favoritos e comparação, endereços por participante, acompanhamento logístico e relatórios comerciais por período. Preserve os critérios de `muvi-arquitectura.md`, `mvp-evolucao.md` e `agents.md`.
+
+## Regras adoptadas antes da implementação
+
+- Novas compras pertencem sempre à conta autenticada. O checkout e a publicação de procura não permitem escolher outro comprador. A API rejeita a criação de pedidos ou procuras para outra conta ou organização, mesmo quando o utilizador é proprietário ou negociador. A mesma restrição aplica-se ao aceitar propostas. Pedidos e procuras históricos conservam os participantes originais; consultar e processar pedidos existentes mantém as permissões já acordadas.
+
+- Por decisão do utilizador, novas quantidades de compra, procura, mínimos de oferta, stock e ajustes aceitam apenas números inteiros. Valores como `1.005` são rejeitados, sem arredondamento. Representações equivalentes de inteiros, como `1.000`, continuam válidas na API. Preços mantêm os cêntimos. Os valores fraccionários históricos continuam legíveis e os pedidos existentes mantêm os seus snapshots e transições.
+
+- Guarde favoritos na conta pessoal, com operações idempotentes e um máximo de 200 ofertas. Mostre os preços e a disponibilidade actuais, incluindo ofertas entretanto pausadas. Compare até quatro ofertas, identificando as unidades para evitar comparações enganadoras.
+- Mantenha endereços privados da pessoa ou organização. Permita consulta a VIEWER e alterações a OWNER/TRADER. Use versões e chaves de idempotência, mantenha no máximo um endereço principal e arquive sem apagar.
+- Preencha o endereço no checkout para revisão; conserve uma cópia no pedido. Alterar ou arquivar o endereço guardado não altere pedidos existentes.
+- Facilite a recompra abrindo a oferta actual para nova confirmação de quantidade, preço, condições e endereço. Não reutilize o preço de uma compra anterior nem crie cobranças ao clicar em “Comprar novamente”.
+- Permita ao vendedor agendar uma janela de entrega futura depois do pagamento confirmado, com transportador e referência de acompanhamento. Exija versão, janela válida e autorização; notifique o comprador.
+- Registe eventos logísticos com actor, local, nota, instante e chave de idempotência. Permita preparação antes de expedir; permita recolha/trânsito/aproximação apenas após expedição. Preserve o histórico e impeça retrocesso de etapas.
+- Não transforme acompanhamento logístico em confirmação de recepção ou autorização financeira. Mantenha essas decisões explícitas do comprador.
+- Autorize participantes e operadores a consultar logística; bloqueie alterações durante disputa, após reembolso ou depois da recepção.
+- Calcule relatórios por data de criação do pedido no fuso Africa/Maputo, até 366 dias inclusivos. Para pedidos existentes, utilize o instante da reserva menos os 15 minutos fixos definidos na criação.
+- Apresente o estado actual dos pedidos seleccionados pelo período; não apresente o resultado como um saldo financeiro histórico ou factura fiscal.
+- Calcule os totais sobre todos os pedidos do período, pagine detalhes e exporte até 5.000 linhas sem truncagem silenciosa. Exclua cancelamentos dos volumes e transferências concluídas dos fundos retidos.
+- Proteja o CSV contra fórmulas de folha de cálculo em campos de texto e preserve os valores decimais exactos. Identifique a simulação de pagamentos.
+
+## Interface entregue
+
+| Percurso | Comportamento |
+| --- | --- |
+| Mercado e detalhe da oferta | Coração para guardar/remover favoritos da conta autenticada |
+| `/favoritos` | Pesquisa, ofertas actuais e comparação de até quatro opções |
+| `/conta/enderecos` | Criar, editar, definir principal e arquivar endereços pessoais ou da empresa |
+| Compra e aceitação de proposta | Escolher endereço guardado, rever e conservar uma cópia no pedido |
+| `/pedidos` | “Comprar novamente” abre a oferta actual; logística apresenta janela, transportador, referência e cronologia |
+| `/relatorios` | Escolher participante e período, consultar totais e páginas de pedidos, descarregar CSV |
+| `/painel` | Acesso aos relatórios comerciais |
+| `/operacoes` | Consultar o agendamento e os eventos logísticos no caso do pedido |
+
+A interface conserva a paleta dos logótipos, os decimais exactos, labels acessíveis, erros e navegação móvel. A comparação e as tabelas de relatórios deslocam-se horizontalmente dentro do painel no telemóvel.
+
+A conta apresenta uma secção de cada vez: perfil em `/conta`, endereços em `/conta/enderecos`, organizações e membros em `/conta/organizacoes` e avisos em `/conta/notificacoes`. A navegação é lateral em desktop e compacta no telemóvel. O identificador da conta e o formulário de criação de organização expandem-se apenas quando solicitados. Os links antigos para `/conta#enderecos` continuam a abrir os endereços.
+
+As páginas de autenticação do Keycloak usam o tema Muvi: logótipos originais, paleta da aplicação, português e apresentação adaptada ao telemóvel. Login, registo, recuperação e erros conservam os formulários nativos; o fluxo continua Authorization Code com PKCE e cookies HttpOnly. O tema e as instruções de activação estão em `infra/keycloak/themes/muvi/README.md`. O envio de emails de recuperação depende da configuração SMTP existente.
+
+O perfil abre em modo de consulta. “Editar perfil” apresenta os campos; “Cancelar” descarta as alterações locais e “Guardar perfil” regressa à consulta após guardar. Uma falha ao guardar mantém o formulário e os dados introduzidos.
+
+O detalhe da oferta apresenta primeiro a imagem, o vendedor, o preço e a disponibilidade. A quantidade inteira actualiza o subtotal dos produtos com aritmética exacta, preservando os cêntimos do preço. “Comprar agora” abre a revisão do endereço para a conta autenticada; apenas “Criar pedido” reserva stock. Fechar a revisão não cria pedidos. A compra conserva a mesma chave de idempotência quando se repete um envio sem alterações. A barra inferior do telemóvel permite abrir a revisão sem percorrer a página. Descrição, atributos e condições têm secções próprias. As avaliações do vendedor apresentam três comentários de cada vez e a média das até 100 avaliações recentes devolvidas pela API; não são apresentadas como avaliações exclusivas do produto. Os pagamentos mantêm a identificação de simulação.
+
+## Contratos HTTP
+
+Todas as rotas abaixo exigem autenticação; permissões são verificadas no backend. O frontend utiliza o BFF e cookies HttpOnly. Não envie um actor arbitrário para gerir favoritos: estes pertencem ao utilizador autenticado.
+
+| Método e rota da API | Contrato |
+| --- | --- |
+| `GET /api/offers/favorites` | Lista pessoal com `offer` actual e `savedAt` |
+| `PUT /api/offers/favorites/{offerId}` | Guardar; reenvios não duplicam |
+| `DELETE /api/offers/favorites/{offerId}` | Remover; reenvios continuam válidos |
+| `GET /api/accounts/addresses?participantId=…` | Endereços activos autorizados; omitir participante usa conta pessoal |
+| `POST /api/accounts/addresses` | `Idempotency-Key`; participante, nome, destinatário, telefone, província, cidade, detalhes, instruções e principal |
+| `PATCH /api/accounts/addresses/{id}` | Campos do endereço e `version` esperada |
+| `POST /api/accounts/addresses/{id}/primary` | Definir principal com `version` |
+| `POST /api/accounts/addresses/{id}/archive` | Arquivar com `version`; novo arquivo do mesmo endereço não altera pedidos |
+| `GET /api/delivery/orders/{id}/plan` | Agendamento actual ou `null` |
+| `POST /api/delivery/orders/{id}/plan` | `carrier`, `trackingReference`, `windowStart`, `windowEnd`, `note`, `version`; instantes ISO com offset |
+| `GET /api/delivery/orders/{id}/tracking` | Cronologia logística privada |
+| `POST /api/delivery/orders/{id}/tracking` | `Idempotency-Key`, `stage`, `location`, `note` |
+| `GET /api/orders/reports?from=YYYY-MM-DD&to=YYYY-MM-DD&participantId=…&page=0` | Indicador `simulation` e `data` com resumo exacto, até 50 pedidos, paginação e período |
+| `GET /api/orders/reports/export?from=…&to=…&participantId=…` | CSV UTF-8, BOM, separador ponto e vírgula e `Content-Disposition: attachment` |
+
+Etapas de acompanhamento: `PREPARING`, `COLLECTED`, `IN_TRANSIT`, `ARRIVING`. A interface apresenta as designações em português. O agendamento inicial envia `version: 0`; a primeira gravação devolve versão 1. Alterações concorrentes com versão antiga recebem conflito. O formulário conserva a versão que o vendedor consultou ao começar a editar, mesmo com actualização periódica da cronologia.
+
+Endereços devolvem `formatted`, pronto para revisão no checkout. O limite é de 50 endereços activos por participante. Preços, quantidades e valores monetários continuam a ser strings JSON, incluindo os totais do relatório.
+
+## Persistência e consistência
+
+V9 cria `favorite_offers`, `saved_addresses`, `delivery_plans` e `delivery_tracking`. V10, apenas para PostgreSQL, acrescenta índice único parcial para o endereço principal activo e protege os eventos logísticos contra edição e remoção. As migrations anteriores mantêm-se intactas.
+
+Mutações de endereços bloqueiam o participante; mutações logísticas bloqueiam o pedido, partilhando a fronteira de concorrência das transições financeiras. Agendamento e acompanhamento gravam histórico e notificações na outbox na mesma transacção.
+
+Relatórios utilizam uma transacção `REPEATABLE_READ` para manter o resumo e os detalhes na mesma visão dos dados. A exportação recusa mais de 5.000 pedidos em vez de entregar um ficheiro incompleto. Todos os campos são delimitados e as células com início de fórmula recebem protecção. Nenhum endereço privado é incluído no CSV.
+
+## Validação realizada
+
+- Escreveram-se primeiro oito testes de comportamento; a execução inicial registou sete falhas nas funcionalidades ainda ausentes. Depois da implementação, os oito passaram.
+- A suite completa contém agora 62 testes: todos passaram no PostgreSQL isolado, incluindo as protecções de V10 e os testes anteriores de concorrência e transições financeiras.
+- `./mvnw verify` passou com H2: 59 testes executados com sucesso e três verificações específicas de PostgreSQL omitidas nesse motor.
+- `pnpm check`, os três testes unitários de precisão decimal e `pnpm build:webpack` passaram.
+- Os nove percursos Playwright passaram com Keycloak, API, PostgreSQL e MinIO reais; cobranças e transferências continuam simuladas.
+- Os novos testes de navegador verificam privacidade e comparação com preço alterado, snapshot de endereço após arquivo, CSV descarregado, recompra com preço actual, agendamento e acompanhamento sem recepção automática.
+- Verificaram-se layouts em desktop e telemóvel, ausência de overflow da página, configuração Compose e `git diff --check` nos dois projectos.
+
+Os pagamentos externos e os fornecedores de email/SMS mantêm-se por integrar. Esta expansão conserva o simulador autorizado e as notificações internas duráveis.

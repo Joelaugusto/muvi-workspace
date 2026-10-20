@@ -1,0 +1,24 @@
+# Substitua os domínios pelos nomes DNS da implantação.
+http:
+  routers:
+    muvi:
+      rule: Host(`muvi.example.com`)
+      entryPoints: [websecure]
+      service: muvi
+      tls:
+        certResolver: letsencrypt
+    identity:
+      rule: Host(`auth.example.com`)
+      entryPoints: [websecure]
+      service: identity
+      tls:
+        certResolver: letsencrypt
+  services:
+    muvi:
+      loadBalancer:
+        servers:
+          - url: http://web:3000
+    identity:
+      loadBalancer:
+        servers:
+          - url: http://keycloak:8080

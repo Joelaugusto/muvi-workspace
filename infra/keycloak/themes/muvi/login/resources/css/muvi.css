@@ -1,0 +1,684 @@
+/* Muvi brand tokens mirror muvi/app/globals.css. Inherits Keycloak 26.7.4 forms. */
+:root {
+  --muvi-navy: #052551;
+  --muvi-blue: #009ffd;
+  --muvi-cyan: #00bdf0;
+  --muvi-green: #8fe835;
+  --muvi-teal: #008d80;
+  --muvi-ink: #122a43;
+  --muvi-muted: #617184;
+  --muvi-line: #e4ebf0;
+  --muvi-surface: #f5f8fa;
+}
+html.muvi-theme {
+  min-height: 100%;
+  background: #fff;
+}
+.muvi-theme body {
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  color: var(--muvi-ink);
+  font:
+    15px/1.65 Arial,
+    Helvetica,
+    sans-serif;
+}
+.muvi-theme *,
+.muvi-theme *::before,
+.muvi-theme *::after {
+  box-sizing: border-box;
+}
+.muvi-theme a {
+  color: var(--muvi-teal);
+  text-decoration: none;
+}
+.muvi-theme a:hover {
+  color: var(--muvi-navy);
+  text-decoration: underline;
+}
+.muvi-theme a:focus-visible,
+.muvi-theme button:focus-visible,
+.muvi-theme input:focus-visible,
+.muvi-theme select:focus-visible {
+  outline: 3px solid var(--muvi-blue);
+  outline-offset: 3px;
+}
+.muvi-theme h1,
+.muvi-theme h2,
+.muvi-theme h3 {
+  color: var(--muvi-navy);
+  font-family: inherit;
+}
+.muvi-theme p {
+  margin: 0 0 16px;
+}
+.muvi-container {
+  width: min(1180px, calc(100% - 64px));
+  margin-inline: auto;
+}
+.muvi-topbar {
+  background: var(--muvi-navy);
+  color: #d0dfed;
+  font-size: 11px;
+}
+.muvi-topbar > div {
+  min-height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.muvi-header {
+  background: #fff;
+  border-bottom: 1px solid var(--muvi-line);
+}
+.muvi-header > div {
+  min-height: 88px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+.muvi-logo {
+  display: block;
+  width: 132px;
+  height: 44px;
+  object-fit: contain;
+}
+.muvi-back-link {
+  display: inline-flex;
+  gap: 9px;
+  align-items: center;
+  color: var(--muvi-muted) !important;
+  font-size: 12px;
+  font-weight: 600;
+}
+.muvi-back-link:hover {
+  color: var(--muvi-navy) !important;
+}
+.muvi-skip-link {
+  position: absolute;
+  top: -100px;
+  left: 16px;
+  padding: 10px 18px;
+  background: var(--muvi-navy);
+  color: #fff !important;
+  z-index: 10;
+  border-radius: 6px;
+}
+.muvi-skip-link:focus {
+  top: 10px;
+}
+.muvi-auth-layout {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 80px;
+  align-items: center;
+  padding-block: 58px 64px;
+}
+.muvi-welcome {
+  min-width: 0;
+  padding-right: 10px;
+}
+.muvi-eyebrow {
+  text-transform: uppercase;
+  color: var(--muvi-teal);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 18px !important;
+}
+.muvi-eyebrow > span {
+  height: 6px;
+  width: 6px;
+  background: var(--muvi-teal);
+  border-radius: 50%;
+}
+.muvi-welcome h2 {
+  font-size: 45px;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -1.8px;
+  margin: 0 0 20px;
+}
+.muvi-welcome h2 > span {
+  color: var(--muvi-teal);
+}
+.muvi-welcome-description {
+  max-width: 395px;
+  font-size: 14px;
+  color: var(--muvi-muted);
+  line-height: 1.8;
+}
+.muvi-brand-art {
+  position: relative;
+  width: 100%;
+  height: 245px;
+  display: grid;
+  place-items: center;
+  margin-top: 8px;
+  isolation: isolate;
+}
+.muvi-brand-art::before {
+  content: "";
+  position: absolute;
+  inset: 5% 6%;
+  z-index: -1;
+  background: radial-gradient(ellipse, #e5f5e2, transparent 66%);
+}
+.muvi-brand-art > img {
+  position: relative;
+  width: 300px;
+  height: 225px;
+  object-fit: contain;
+  transform: rotate(-7deg);
+}
+.muvi-orbit {
+  position: absolute;
+  border: 1px solid #e3ecea;
+  border-radius: 50%;
+  width: 260px;
+  height: 260px;
+  transform: rotate(-20deg) scaleY(0.75);
+  z-index: -1;
+}
+.muvi-orbit-two {
+  width: 350px;
+  height: 310px;
+  border-style: dashed;
+  opacity: 0.75;
+}
+.muvi-art-note {
+  position: absolute;
+  right: 0;
+  bottom: 23px;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  background: #fff;
+  border: 1px solid var(--muvi-line);
+  padding: 13px 17px;
+  border-radius: 12px;
+  box-shadow: 0 10px 30px #05255108;
+}
+.muvi-art-note > span {
+  display: grid;
+  place-items: center;
+  background: #eaf8eb;
+  color: var(--muvi-teal);
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  font-size: 22px;
+}
+.muvi-art-note strong,
+.muvi-art-note small {
+  display: block;
+}
+.muvi-art-note strong {
+  color: var(--muvi-navy);
+  font-size: 12px;
+}
+.muvi-art-note small {
+  color: var(--muvi-muted);
+  font-size: 10px;
+  margin-top: 2px;
+}
+.muvi-welcome-note {
+  color: var(--muvi-muted);
+  font-size: 11px;
+  margin-top: 20px !important;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.muvi-welcome-note > span {
+  color: var(--muvi-teal);
+  font-size: 16px;
+}
+.muvi-form-column {
+  width: 100%;
+  max-width: 480px;
+  justify-self: end;
+  min-width: 0;
+}
+.muvi-theme .muvi-auth-card {
+  padding: 34px 36px;
+  margin: 0;
+  max-width: none;
+  border: 1px solid var(--muvi-line);
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 8px 40px #05255105;
+}
+.muvi-form-header {
+  text-align: left;
+  margin: 0 0 26px;
+}
+.muvi-form-eyebrow {
+  font-size: 9px;
+  margin-bottom: 12px !important;
+}
+.muvi-theme #kc-page-title {
+  margin: 0;
+  font-size: 28px;
+  line-height: 1.2;
+  letter-spacing: -0.9px;
+  font-weight: 500;
+  text-align: left;
+}
+.muvi-form-description {
+  font-size: 13px;
+  color: var(--muvi-muted);
+  margin: 12px 0 0 !important;
+  line-height: 1.7;
+}
+.muvi-theme #kc-content {
+  width: 100%;
+  margin: 0;
+  outline: none;
+}
+.muvi-theme #kc-content-wrapper {
+  margin: 0;
+  padding: 0;
+}
+.muvi-theme #kc-form,
+.muvi-theme #kc-form-wrapper {
+  margin: 0;
+  padding: 0;
+}
+.muvi-theme .muvi-form-group {
+  margin: 0 0 20px;
+}
+.muvi-theme .muvi-label,
+.muvi-theme .muvi-label-wrapper {
+  display: block;
+  padding: 0;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--muvi-navy);
+  margin-bottom: 7px;
+}
+.muvi-theme .muvi-label-wrapper .muvi-label {
+  display: inline;
+  margin: 0;
+}
+.muvi-theme .muvi-input-wrapper {
+  width: 100%;
+  padding: 0;
+}
+.muvi-theme .muvi-input {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-height: 46px;
+  border: 1px solid #d7e2e9;
+  border-radius: 7px;
+  background: #fff;
+  color: var(--muvi-ink);
+  font:
+    14px/1.5 Arial,
+    Helvetica,
+    sans-serif;
+  padding: 11px 12px;
+  box-shadow: none;
+  outline: none;
+}
+.muvi-theme .muvi-input:focus {
+  outline: 2px solid var(--muvi-blue);
+  outline-offset: 2px;
+  border-color: var(--muvi-blue);
+}
+.muvi-theme .muvi-input[aria-invalid="true"] {
+  border-color: #c57466;
+}
+.muvi-theme .muvi-input:disabled {
+  background: var(--muvi-surface);
+  color: var(--muvi-muted);
+}
+.muvi-input-group {
+  display: flex;
+  align-items: stretch;
+  position: relative;
+}
+.muvi-input-group > .muvi-input {
+  padding-right: 48px;
+}
+.muvi-password-toggle {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  right: 1px;
+  top: 1px;
+  bottom: 1px;
+  width: 44px;
+  border: 0;
+  border-radius: 0 6px 6px 0;
+  color: var(--muvi-muted);
+  background: #fff;
+  font-size: 14px;
+  cursor: pointer;
+}
+.muvi-password-toggle:hover {
+  background: var(--muvi-surface);
+  color: var(--muvi-navy);
+}
+.muvi-theme .muvi-button {
+  border: 1px solid transparent;
+  border-radius: 8px;
+  padding: 11px 20px;
+  min-height: 48px;
+  font:
+    600 14px/1.5 Arial,
+    Helvetica,
+    sans-serif;
+  text-align: center;
+  cursor: pointer;
+  white-space: normal;
+  transition: background 0.18s;
+  text-decoration: none;
+}
+.muvi-theme .muvi-button-primary {
+  background: var(--muvi-navy);
+  color: #fff;
+}
+.muvi-theme .muvi-button-primary:hover {
+  background: #0c396e;
+}
+.muvi-theme .muvi-button-secondary {
+  background: #fff;
+  border-color: var(--muvi-line);
+  color: var(--muvi-navy);
+}
+.muvi-theme .muvi-button-block {
+  display: block;
+  width: 100%;
+}
+.muvi-theme .muvi-button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+.muvi-theme #kc-form-buttons {
+  margin: 24px 0 0;
+}
+.muvi-theme #kc-reset-password-form .login-pf-settings {
+  display: block;
+}
+.muvi-theme #kc-reset-password-form #kc-form-options,
+.muvi-theme #kc-reset-password-form #kc-form-buttons {
+  float: none;
+  width: 100%;
+}
+.muvi-theme .login-pf-settings {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0;
+}
+.muvi-theme .login-pf-settings a,
+.muvi-theme #kc-form-options a {
+  font-size: 12px;
+  font-weight: 600;
+}
+.muvi-theme .login-pf-settings .checkbox {
+  margin: 0;
+  font-size: 12px;
+}
+.muvi-theme input[type="checkbox"],
+.muvi-theme input[type="radio"] {
+  accent-color: var(--muvi-teal);
+}
+.muvi-theme #kc-info {
+  margin: 24px 0 0;
+  border-top: 1px solid var(--muvi-line);
+  padding: 20px 0 0;
+  background: transparent;
+}
+.muvi-theme #kc-info-wrapper {
+  padding: 0;
+  background: transparent;
+  font-size: 12px;
+  text-align: center;
+  color: var(--muvi-muted);
+  margin: 0;
+}
+.muvi-theme #kc-info-wrapper a {
+  display: inline-block;
+  margin-left: 5px;
+  font-weight: 600;
+}
+.muvi-theme .muvi-field-error {
+  display: block;
+  color: #9c3434;
+  font-size: 12px;
+  line-height: 1.5;
+  padding: 0;
+  margin-top: 9px;
+}
+.muvi-theme .pf-c-alert {
+  border: 1px solid #d9e9f1;
+  background: #eff6fa;
+  border-radius: 8px;
+  padding: 13px 15px;
+  margin: 0 0 22px;
+  color: var(--muvi-navy);
+  font-size: 12px;
+  box-shadow: none;
+}
+.muvi-theme .pf-c-alert.alert-error {
+  background: #fff4f1;
+  color: #9c3434;
+  border-color: #f5d7cd;
+}
+.muvi-theme .pf-c-alert.alert-success {
+  background: #eff7eb;
+  color: #346c30;
+  border-color: #d8eacd;
+}
+.muvi-theme .pf-c-alert__title {
+  font: inherit;
+  color: inherit;
+}
+.muvi-theme .pf-c-alert__icon {
+  color: inherit;
+}
+.muvi-theme .required {
+  color: var(--muvi-teal);
+}
+.muvi-theme .subtitle {
+  color: var(--muvi-muted);
+  font-size: 10px;
+  text-align: right;
+  margin: 0 0 10px;
+}
+.muvi-theme .muvi-form-header .col-md-10 {
+  width: 100%;
+  float: none;
+  padding: 0;
+}
+.muvi-theme #kc-registration-container {
+  margin: 0;
+}
+.muvi-theme #kc-registration {
+  margin: 0;
+}
+.muvi-theme #kc-social-providers {
+  margin: 24px 0 0;
+  border: 0;
+  padding: 0;
+}
+.muvi-theme #kc-social-providers h2 {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muvi-muted);
+  text-align: center;
+}
+.muvi-theme .kc-social-links {
+  gap: 10px;
+}
+.muvi-theme .kc-social-item {
+  border-radius: 8px;
+  border: 1px solid var(--muvi-line);
+  background: #fff;
+  padding: 11px;
+  color: var(--muvi-navy);
+}
+.muvi-theme #kc-attempted-username {
+  color: var(--muvi-navy);
+  font-size: 17px;
+}
+.muvi-theme #kc-current-locale-link {
+  color: var(--muvi-muted);
+  font-size: 11px;
+}
+.muvi-theme #kc-locale {
+  position: static;
+  float: right;
+}
+.muvi-auth-note {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 8px;
+  font-size: 10px;
+  line-height: 1.7;
+  color: var(--muvi-muted);
+  margin: 18px 14px 0 !important;
+}
+.muvi-auth-note svg {
+  color: var(--muvi-teal);
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+.muvi-footer {
+  background: #f9fbfc;
+  border-top: 1px solid var(--muvi-line);
+  padding: 26px 0;
+  color: var(--muvi-muted);
+}
+.muvi-footer > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+.muvi-footer strong {
+  color: var(--muvi-navy);
+  font-size: 23px;
+  letter-spacing: -0.8px;
+  display: block;
+  line-height: 1.3;
+}
+.muvi-footer span {
+  font-size: 10px;
+}
+.muvi-footer > div > div > span {
+  display: block;
+  margin-top: 4px;
+}
+.muvi-theme #kc-error-message,
+.muvi-theme #kc-info-message {
+  color: var(--muvi-muted);
+  font-size: 13px;
+  margin: 0;
+}
+@media (max-width: 1050px) {
+  .muvi-auth-layout {
+    gap: 40px;
+  }
+  .muvi-welcome h2 {
+    font-size: 39px;
+  }
+  .muvi-theme .muvi-auth-card {
+    padding: 30px 28px;
+  }
+  .muvi-orbit-two {
+    width: 300px;
+  }
+  .muvi-art-note {
+    right: -5px;
+  }
+}
+@media (max-width: 760px) {
+  .muvi-container {
+    width: calc(100% - 36px);
+  }
+  .muvi-topbar {
+    font-size: 9px;
+  }
+  .muvi-topbar > div {
+    min-height: 28px;
+  }
+  .muvi-topbar > div > span:last-child {
+    display: none;
+  }
+  .muvi-header > div {
+    min-height: 75px;
+  }
+  .muvi-logo {
+    width: 115px;
+    height: 39px;
+  }
+  .muvi-back-link {
+    font-size: 11px;
+  }
+  .muvi-auth-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    padding-block: 32px 42px;
+  }
+  .muvi-welcome {
+    display: none;
+  }
+  .muvi-form-column {
+    max-width: 480px;
+    justify-self: center;
+  }
+  .muvi-theme .muvi-auth-card {
+    border-radius: 14px;
+    padding: 28px 24px;
+    box-shadow: none;
+  }
+  .muvi-theme #kc-page-title {
+    font-size: 27px;
+  }
+  .muvi-theme .muvi-input {
+    font-size: 16px;
+  }
+  .muvi-footer {
+    padding: 22px 0;
+  }
+  .muvi-footer > div > span {
+    max-width: 160px;
+    text-align: right;
+    font-size: 9px;
+  }
+}
+@media (max-width: 360px) {
+  .muvi-theme .muvi-auth-card {
+    padding: 24px 20px;
+  }
+  .muvi-back-link {
+    gap: 5px;
+    font-size: 10px;
+  }
+  .muvi-footer > div > span {
+    max-width: 125px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .muvi-theme *,
+  .muvi-theme *::before,
+  .muvi-theme *::after {
+    transition: none !important;
+  }
+}

@@ -1,0 +1,19 @@
+# Perfil local opcional: docker compose -f compose.yaml -f compose.proxy.yaml --profile app up --build -d
+services:
+  keycloak:
+    environment:
+      MUVI_APP_ORIGIN: http://localhost:8088
+  web:
+    environment:
+      APP_ORIGIN: http://localhost:8088
+  traefik:
+    image: traefik:v3.6
+    command:
+      - --entrypoints.web.address=:80
+      - --providers.file.filename=/etc/traefik/routes.yaml
+      - --api.dashboard=false
+      - --accesslog=true
+    ports: ["127.0.0.1:8088:80"]
+    volumes:
+      - ./infra/traefik/routes.local.yaml:/etc/traefik/routes.yaml:ro
+    depends_on: [web]

@@ -1,0 +1,152 @@
+# Instruções para trabalhar no Muvi
+
+## Leia o contexto e preserve o workspace
+
+- Leia `docs/muvi-arquitectura.md`, `docs/mvp-implementacao.md`, `docs/mvp-evolucao.md`, `docs/mvp-experiencia.md` e os READMEs antes de alterar funcionalidades.
+- Trate `muvi/` e `muvi-api/` como repositórios Git independentes; execute comandos Git dentro do projecto correcto.
+- Versione documentação, assets, Compose, scripts e o tema Keycloak no repositório da raiz. Preserve os dois projectos como repositórios independentes, ignorados na raiz, sem os adicionar como gitlinks ou submódulos.
+- Preserve alterações existentes, testes de domínio, configurações locais e dados do utilizador.
+- Use exemplos versionados para configuração; mantenha credenciais, tokens, uploads, dependências e builds fora do Git.
+- Mantenha o alcance do MVP: contas, empresas, catálogo, ofertas, stock, procura, pedidos, pagamento simulado, entrega, disputas, reputação e avisos.
+- Documente decisões comerciais novas antes de automatizar transições ou alterar condições acordadas.
+
+## Aplique Clean Architecture e DDD no backend
+
+- Use Java 25, Spring Boot, JPA, PostgreSQL e Flyway.
+- Organize cada módulo em `api`, `application`, `domain` e `infrastructure`, conforme a responsabilidade.
+- Mantenha domínio e casos de uso independentes de Spring, JPA, HTTP e adapters.
+- Coloque invariantes, objectos de valor e transições de agregados no domínio.
+- Faça controllers dependerem de contratos de aplicação; implemente persistência e integrações em adapters de infraestrutura.
+- Comunique entre módulos pelas portas de `application`; não importe controllers, repositórios ou entidades JPA de outro módulo.
+- Preserve `accounts`, `catalog`, `offers`, `inventory`, `demand`, `orders`, `payments`, `delivery`, `disputes`, `reputation` e `notifications`.
+- Separe produto, oferta, stock, procura e pedido.
+- Associe novas compras e procuras apenas à conta autenticada. Não permita escolher outra conta ou organização como comprador, incluindo aceitação de propostas; preserve participantes e permissões de pedidos históricos.
+- Mantenha um vendedor e uma oferta por pedido até existir uma alteração explícita desta regra.
+- Preserve snapshots de título, unidade, preço, quantidade, endereço e condições.
+- Adicione migrations novas; não reescreva migrations já aplicadas.
+- Mantenha `ddl-auto: validate` e `open-in-view: false`.
+- Preserve o teste de fronteiras arquitecturais e rejeite dependências que o façam falhar.
+
+## Desenvolva regras com TDD
+
+- Escreva um teste de comportamento que falhe antes de implementar ou alterar uma regra de domínio.
+- Implemente a regra para fazer o teste passar e refactore mantendo a suite verde.
+- Preserve os testes existentes; acrescente cobertura para regressões financeiras e de autorização.
+- Teste idempotência, concorrência, isolamento dos participantes e transições inválidas.
+- Teste reservas concorrentes e disputa versus libertação com transacções independentes.
+- Verifique locks, NUMERIC, JSONB, migrations e imutabilidade também no PostgreSQL.
+- Use uma base de testes isolada; não execute testes de integração na base de demonstração ou produção.
+- Não acrescente testes que apenas reproduzam detalhes internos ou alterações visuais triviais.
+
+## Preserve dinheiro, stock e tarefas duráveis
+
+- Use `Money`, `BigDecimal` e NUMERIC para valores financeiros; não use `double` ou `float`.
+- Associe sempre moeda ao valor e rejeite misturas de moedas.
+- Rejeite preços com fracções de cêntimo e quantidades fora dos limites de precisão.
+- Exija quantidades inteiras nas novas compras, procuras, mínimos de oferta, reposições e ajustes de stock. Rejeite fracções sem arredondar; preserve leitura e processamento de valores históricos, preços com cêntimos e atributos decimais como peso.
+- Arredonde totais calculados e comissões com HALF_UP; rejeite pedidos cujo total seja zero.
+- Serialize decimais como strings JSON e preserve a precisão no frontend.
+- Reserve stock durante 15 minutos e liberte reservas expiradas sem pagamento apenas uma vez.
+- Preserve reservas de cobranças pendentes de confirmação; consulte o parceiro antes de decidir o seu resultado.
+- Use bloqueios de linha e versões para impedir stock negativo e actualizações concorrentes incompatíveis.
+- Faça disputa e autorização de transferência disputarem o mesmo lock do pedido.
+- Exija recepção e autorização explícita do comprador antes de solicitar transferência.
+- Não implemente libertação automática por tempo sem uma política comercial definida.
+- Preserve chaves de idempotência e rejeite a reutilização de uma chave com conteúdo diferente.
+- Use uma referência estável por pedido e tipo de operação financeira.
+- Conserve timeouts como pendentes e reconcilie antes de repetir uma operação externa.
+- Mantenha partidas dobradas equilibradas; corrija movimentos por reversão, sem editar ou apagar linhas financeiras.
+- Registe actor, instantes, referência externa e decisão nas operações auditáveis.
+- Grave tarefas na outbox na mesma transacção da alteração comercial.
+- Preserve reintentos, atraso crescente e recuperação das operações pendentes.
+- Execute pagamentos simulados apenas nos perfis `local` e `test`; exiba claramente a simulação na interface.
+- Configure comissão por `MUVI_COMMISSION_RATE`, mantendo zero por omissão.
+- Não apresente o simulador como movimentação real de fundos.
+
+## Aplique a gestão comercial ampliada
+
+- Preserve preços e condições das propostas independentemente de alterações posteriores da oferta.
+- Exija confirmação do vendedor para aceitar contrapropostas e mantenha versões nas alterações de negociação.
+- Bloqueie a procura antes de alterar propostas ou aceitar um fornecedor; volte a ler a proposta depois de adquirir o lock.
+- Encerre propostas concorrentes ao aceitar uma proposta; rejeite aceitação de propostas retiradas, recusadas ou ainda em contraproposta.
+- Preserve a identidade do pedido HTTP da proposta para reconhecer reenvios mesmo quando os valores por omissão da oferta mudarem.
+- Pause novas compras e propostas sem interromper pedidos existentes.
+- Exija a versão esperada ao editar ou pausar uma oferta.
+- Organize stock em lotes e aloque cada reserva ao pedido correspondente.
+- Reserve por validade mais próxima, depois por data de criação e ID; exclua lotes expirados em Africa/Maputo.
+- Preserve reservas de pagamentos incertos mesmo se o lote expirar entretanto.
+- Exija motivo e actor para ajustes; impeça reduções abaixo das reservas e rejeite excesso de precisão no saldo agregado.
+- Migre saldos e reservas anteriores para o lote inicial sem apagar dados nem recriar acontecimentos históricos.
+- Preserve movimentos, revisões de propostas, mensagens e auditoria de reintentos contra edição ou remoção.
+- Autorize mensagens e anexos apenas aos participantes e operadores; impeça VIEWER de enviar mensagens comerciais.
+- Calcule totais do painel sobre todos os pedidos do participante; identifique listas recentes limitadas.
+- Exclua pagamentos já transferidos dos fundos retidos; preserve valores de reembolso ainda pendentes.
+- Valide campos e formatos dos atributos por categoria; mantenha-os opcionais e preserve leitura de produtos antigos.
+- Exija motivo em reintentos manuais e rejeite repetição de tarefas concluídas.
+
+## Preserve compras, logística e relatórios
+
+- Guarde favoritos na conta pessoal e preserve idempotência natural ao guardar ou remover; limite-os a 200 ofertas.
+- Compare até quatro ofertas e apresente preços, disponibilidade, unidades e condições actuais, incluindo ofertas pausadas.
+- Mantenha endereços privados por participante; permita VIEWER consultar e OWNER/TRADER gerir.
+- Exija versões e chaves de idempotência nos endereços; limite a 50 activos e preserve no máximo um principal por participante.
+- Arquive endereços sem apagar dados e preserve o snapshot de endereço nos pedidos existentes.
+- Exija revisão explícita ao reutilizar endereços e abra a oferta actual ao recomprar; não cobre nem reutilize preços antigos automaticamente.
+- Autorize o vendedor a agendar e acompanhar apenas pedidos abertos, com fundos confirmados, sem disputa e ainda não recebidos.
+- Exija versão no agendamento, hora futura e janela válida; interprete as horas introduzidas em Africa/Maputo.
+- Grave actor, local, nota e instante nos eventos logísticos; preserve idempotência, outbox e histórico imutável.
+- Impeça retrocesso de etapas e exija expedição antes de registar recolha, transporte ou aproximação.
+- Mantenha confirmação de recepção e autorização financeira como decisões explícitas do comprador.
+- Autorize a consulta logística aos participantes e operadores.
+- Filtre relatórios pela data de criação em Africa/Maputo e limite o período a 366 dias inclusivos.
+- Calcule totais sobre todos os pedidos do período, pagine os detalhes em grupos de 50 e exporte no máximo 5.000 pedidos sem truncagem silenciosa.
+- Preserve decimais exactos, proteja o CSV contra fórmulas e identifique a simulação.
+- Apresente os estados actuais dos pedidos e distinga o relatório comercial de um saldo histórico ou factura.
+
+## Verifique identidade, permissões e ficheiros
+
+- Autentique com Keycloak e valide assinatura, issuer, subject, expiração e audience `muvi-api`.
+- Mantenha permissões comerciais no Muvi e verifique-as em cada recurso.
+- Permita OWNER gerir membros e negociar, TRADER negociar e VIEWER consultar.
+- Impeça VIEWER de criar pedidos, cobrar, confirmar operações simuladas ou autorizar transferências.
+- Reserve as decisões de disputa e o painel operacional à realm role `operator`.
+- Mantenha Authorization Code com PKCE, state e cookies HttpOnly no frontend.
+- Faça o navegador utilizar o BFF; não exponha access tokens ou refresh tokens ao JavaScript do cliente.
+- Valide Origin nas mutações do BFF e limite as rotas encaminhadas.
+- Mantenha os scopes básicos de identidade e roles associados ao cliente Keycloak.
+- Preserve o tema de login Muvi em `infra/keycloak/themes/muvi`, os formulários e scripts de autenticação herdados e o português. Ao actualizar o Keycloak, compare `login/template.ftl` com a versão base. Use `scripts/configure-keycloak-theme.py` para activar o tema num realm local existente, sem reimportar ou recriar contas.
+- Preserve ficheiros privados no armazenamento e sirva-os mediante autorização.
+- Autorize comprovativos apenas ao proprietário, aos membros dos participantes e aos operadores.
+- Marque imagens públicas de produtos explicitamente e valide a propriedade ao associá-las.
+- Valide tamanho, formato e nome dos uploads.
+- Não registe credenciais, tokens ou conteúdo privado nos logs.
+
+## Preserve a marca e as convenções do frontend
+
+- Use Next.js, React, TypeScript e pnpm nas versões declaradas pelo projecto.
+- Leia os guias relevantes em `muvi/node_modules/next/dist/docs/` antes de alterar APIs ou convenções do Next.js.
+- Preserve o bloco de instruções gerado pelo Next.js em `muvi/AGENTS.md`.
+- Utilize os logótipos de `assets/` e as cópias em `muvi/public/brand/`.
+- Use os tokens de `app/globals.css` baseados em navy `#052551`, blue `#009FFD`, cyan `#00BDF0`, green `#8FE835` e teal `#008D80`.
+- Mantenha textos em português de Moçambique, moeda MZN/MT e datas no fuso Africa/Maputo.
+- Preserve navegação móvel, labels, foco visível, estados de carregamento e mensagens de erro.
+- Carregue dados comerciais da API; mostre indisponibilidade sem inventar ofertas, saldos ou estados.
+- Guarde chaves de idempotência durante reintentos do mesmo envio.
+- Preserve valores monetários como strings e formate-os sem conversão para `Number`.
+- Use Server Components para leitura pública e componentes cliente para interacções.
+- Mantenha URLs e credenciais de servidor fora de variáveis `NEXT_PUBLIC_`.
+
+## Valide antes de concluir
+
+- Execute `./mvnw verify` em `muvi-api/` com JDK 25.
+- Execute a suite com PostgreSQL isolado e ambas as localizações Flyway indicadas no README.
+- Execute `pnpm check` e `pnpm test` em `muvi/`.
+- Execute `pnpm build:webpack` para reproduzir o build validado neste ambiente.
+- Execute `pnpm test:e2e` com API, Keycloak, PostgreSQL e MinIO activos após alterações nos percursos comerciais.
+- Configure `PLAYWRIGHT_CHROMIUM_PATH` quando utilizar um Chrome já instalado.
+- Valide o Compose com `docker compose -f compose.yaml -f compose.proxy.yaml --profile app config --quiet`.
+- Inspeccione a interface em desktop e telemóvel quando alterar layout ou identidade visual.
+- Execute `git diff --check` em cada repositório.
+- Preserve uma cópia estável do JAR em execução enquanto produzir novos builds.
+- Relate verificações realizadas, decisões adoptadas e limitações concretas da entrega.
+- Actualize documentação e estas instruções quando alterar contratos, regras ou comandos de execução.
