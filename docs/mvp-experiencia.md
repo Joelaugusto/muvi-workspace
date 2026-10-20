@@ -36,6 +36,8 @@ Esta etapa acrescenta favoritos e comparação, endereços por participante, aco
 
 A interface conserva a paleta dos logótipos, os decimais exactos, labels acessíveis, erros e navegação móvel. A comparação e as tabelas de relatórios deslocam-se horizontalmente dentro do painel no telemóvel.
 
+A grelha do mercado segue a apresentação compacta de marketplaces como o [Alibaba](https://www.alibaba.com/): aproveita até 1680 px de largura, com seis colunas a partir de 1600 px, cinco a partir de 1280 px, quatro a partir de 1000 px, três a partir de 700 px e duas abaixo desse limite. A imagem quadrada mostra o produto completo; o título ocupa até duas linhas e o preço mantém destaque. Categoria, mínimo, disponibilidade, vendedor e localização continuam visíveis. O cartão é um link único para a oferta, com favoritos como controlo separado. A paginação e os dados da API mantêm o contrato existente.
+
 A conta apresenta uma secção de cada vez: perfil em `/conta`, endereços em `/conta/enderecos`, organizações e membros em `/conta/organizacoes` e avisos em `/conta/notificacoes`. A navegação é lateral em desktop e compacta no telemóvel. O identificador da conta e o formulário de criação de organização expandem-se apenas quando solicitados. Os links antigos para `/conta#enderecos` continuam a abrir os endereços.
 
 As páginas de autenticação do Keycloak usam o tema Muvi: logótipos originais, paleta da aplicação, português e apresentação adaptada ao telemóvel. Login, registo, recuperação e erros conservam os formulários nativos; o fluxo continua Authorization Code com PKCE e cookies HttpOnly. O tema e as instruções de activação estão em `infra/keycloak/themes/muvi/README.md`. O envio de emails de recuperação depende da configuração SMTP existente.

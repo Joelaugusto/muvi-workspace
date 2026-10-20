@@ -130,6 +130,7 @@
 - Use os tokens de `app/globals.css` baseados em navy `#052551`, blue `#009FFD`, cyan `#00BDF0`, green `#8FE835` e teal `#008D80`.
 - Mantenha textos em português de Moçambique, moeda MZN/MT e datas no fuso Africa/Maputo.
 - Preserve navegação móvel, labels, foco visível, estados de carregamento e mensagens de erro.
+- Preserve a grelha compacta do mercado, com até seis colunas em ecrãs grandes e duas no telemóvel. Mantenha preços completos, imagem sem corte e favoritos como controlo independente do link do cartão.
 - Carregue dados comerciais da API; mostre indisponibilidade sem inventar ofertas, saldos ou estados.
 - Guarde chaves de idempotência durante reintentos do mesmo envio.
 - Preserve valores monetários como strings e formate-os sem conversão para `Number`.
