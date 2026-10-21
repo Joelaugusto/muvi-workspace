@@ -34,6 +34,9 @@ env.update({
     "KEYCLOAK_JWKS": "http://localhost:8081/realms/muvi/protocol/openid-connect/certs",
 })
 env["MUVI_COMMISSION_RATE"] = values.get("MUVI_COMMISSION_RATE", "0")
+for key in ("MUVI_SELLER_KEYCLOAK_URL", "MUVI_SELLER_REALM", "MUVI_SELLER_CLIENT_ID", "MUVI_SELLER_CLIENT_SECRET", "MUVI_SELLER_ROLE_ID"):
+    if values.get(key):
+        env[key] = values[key]
 wrapper = "mvnw.cmd" if os.name == "nt" else "./mvnw"
 try:
     result = subprocess.run(

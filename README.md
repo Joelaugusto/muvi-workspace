@@ -42,7 +42,16 @@ python3 scripts/configure-keycloak-roles.py
 python3 scripts/configure-keycloak-roles.py --user nome-do-utilizador --roles comprador vendedor
 ```
 
-Novos registos recebem comprador por omissão. Os restantes papéis são atribuídos pelo administrador no Keycloak ou pelo script local. As atribuições existentes são preservadas; `operator` continua compatível com gestor. Volte a entrar após alterar papéis. Consulte [as regras dos papéis](docs/mvp-implementacao.md#papéis-da-plataforma).
+Novos registos recebem comprador por omissão. Para começar a vender, abra **A minha conta → Vender no Muvi**, apresente a actividade e aguarde a análise de outro gestor em **Operações → Pedidos de vendedor** (`/operations/sellers`). Aprovar ou recusar exige motivo; uma recusa permite novo pedido. Depois da activação, “Actualizar acesso” renova a sessão e disponibiliza a publicação. As atribuições existentes são preservadas; `operator` continua compatível com gestor. Os restantes papéis continuam a ser atribuídos pelo administrador no Keycloak ou pelo script local. Consulte [as regras dos papéis](docs/mvp-implementacao.md#papéis-da-plataforma).
+
+Para configurar a activação de vendedores no Keycloak local já existente, execute uma vez:
+
+```sh
+python3 scripts/configure-seller-onboarding.py
+# Reinicie a API para carregar a credencial guardada no .env local.
+```
+
+O script cria a conta de serviço confidencial `muvi-seller-onboarding`, com permissões finas para mapear apenas `vendedor`, sem `manage-users` ou `realm-admin`. Usa a credencial administrativa local de `.env` para a configuração e guarda a credencial de serviço apenas nesse ficheiro, fora do Git. A API usa `MUVI_SELLER_KEYCLOAK_URL`, `MUVI_SELLER_CLIENT_ID`, `MUVI_SELLER_CLIENT_SECRET` e `MUVI_SELLER_ROLE_ID`; o Compose ajusta o endereço interno do Keycloak. Sem integração disponível, a aprovação fica em activação, com reintentos duráveis e recuperação auditada em Operações. Não há promoção pelo próprio utilizador. Os dados e o histórico dos pedidos são privados.
 
 O Keycloak usa o [tema Muvi](infra/keycloak/themes/muvi/README.md), com a identidade visual da aplicação e português por omissão. Para actualizar uma instalação existente, execute `docker compose up -d --no-deps keycloak` e, depois do arranque, `python3 scripts/configure-keycloak-theme.py`. As contas e configurações existentes são preservadas. Configure `MUVI_APP_ORIGIN` em `.env` com a origem pública da app para os links de regresso ao mercado; use `http://localhost:8088` quando essa for a porta em utilização.
 
@@ -117,7 +126,7 @@ pnpm exec playwright install chromium
 pnpm test:e2e
 ```
 
-Os testes E2E precisam da aplicação, API, Keycloak e MinIO activos com as contas locais. Criam ofertas, endereços e pedidos de teste nos serviços locais. Configure `PLAYWRIGHT_CHROMIUM_PATH` para usar um Chrome já instalado e `PLAYWRIGHT_BASE_URL` para outro endereço. O build Webpack é a alternativa validada neste ambiente; `pnpm build` mantém o padrão Turbopack do Next.js.
+Os testes E2E precisam da aplicação, API, Keycloak e MinIO activos com as contas locais. Criam ofertas, endereços, pedidos e uma conta de teste para validar a inscrição de vendedor; esse percurso exige a integração acima configurada. Configure `PLAYWRIGHT_CHROMIUM_PATH` para usar um Chrome já instalado e `PLAYWRIGHT_BASE_URL` para outro endereço. O build Webpack é a alternativa validada neste ambiente; `pnpm build` mantém o padrão Turbopack do Next.js.
 
 ## Proxy e CI
 
