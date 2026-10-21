@@ -126,6 +126,7 @@
 - Preserve ficheiros privados no armazenamento e sirva-os mediante autorização.
 - Permita até oito fotografias ordenadas por produto, com a primeira como principal. Preserve `imageUrl` como compatibilidade e valide propriedade, formato e tamanho de todas as imagens da galeria.
 - Mantenha avaliações de produto independentes das avaliações do vendedor. Exija compra concluída e permissão do comprador, uma avaliação imutável por pedido, reenvio idempotente e rejeição de conteúdo diferente. Calcule estatísticas sobre todas as avaliações do produto e não exponha IDs privados na consulta pública.
+- Na página do produto, permita avaliar uma compra concluída sem sair da oferta. Consulte compras elegíveis em páginas de dez, incluindo todas as ofertas do produto e organizações históricas autorizadas; não derive elegibilidade dos 200 pedidos recentes. Preserve a privacidade e actualize a lista/classificação após publicar.
 - Autorize comprovativos apenas ao proprietário, aos membros dos participantes e aos operadores.
 - Marque imagens públicas de produtos explicitamente e valide a propriedade ao associá-las.
 - Valide tamanho, formato e nome dos uploads.
