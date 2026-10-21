@@ -108,6 +108,8 @@ Experimente também `/dashboard` para acompanhar resultados e prioridades, e `/m
 
 Guarde ofertas em `/favorites` e compare até quatro opções. A conta separa perfil, organizações, notificações e endereços; em `/account/addresses`, mantenha endereços pessoais ou da empresa e reutilize-os no checkout. O vendedor agenda a entrega e regista o percurso nos detalhes do pedido. Consulte `/reports` para filtrar o período e exportar CSV; “Comprar novamente” abre uma nova confirmação com as condições actuais.
 
+Para comprar várias ofertas, escolha a quantidade nos detalhes e use **Adicionar ao carrinho**. Abra **Carrinho** no cartão da conta (`/cart`), ajuste ou remova artigos e reveja preços, condições e endereço. Confirmar cria um pedido por oferta e reserva o stock durante 15 minutos, sem efectuar pagamentos. Uma falha conserva o carrinho inteiro; repetir a mesma confirmação recupera os pedidos já criados. O carrinho é privado, persistente e limitado a 20 ofertas.
+
 Para testar reembolso, abra uma disputa enquanto os fundos estão retidos e a transferência não foi autorizada; resolva-a como `operador`. A decisão e o seu autor ficam registados.
 
 ## Verificar

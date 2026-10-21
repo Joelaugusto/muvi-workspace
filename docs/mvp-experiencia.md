@@ -1,5 +1,13 @@
 # Compras, logística e relatórios
 
+## Carrinho
+
+O carrinho é privado e persistente na conta pessoal de compradores autenticados, com até 20 ofertas e quantidades inteiras. Adicionar define a quantidade escolhida, sem acumular reenvios nem reservar stock. Alterações usam a versão do carrinho. Ofertas próprias ou de empresas em que a conta pode negociar são recusadas. Artigos pausados ou cujo stock/preço/mínimo mudou continuam visíveis para revisão ou remoção.
+
+Uma alteração posterior de preço que faça o subtotal ou total ultrapassar a precisão monetária impede a confirmação, mantendo os artigos consultáveis e removíveis. O valor afectado é `null` na API e aparece como “Acima do limite” na interface, sem arredondar nem apresentar totais parciais.
+
+A revisão apresenta preços e condições actuais e um identificador dessa revisão. Confirmar exige endereço, versão e revisão actual; mudanças posteriores exigem nova revisão. A confirmação cria um pedido por oferta, preservando snapshots e reservas de 15 minutos, sem efectuar pagamentos. Todas as reservas e pedidos do carrinho são criados na mesma transacção: uma falha conserva o carrinho e não cria compras parciais. Uma chave de idempotência por confirmação recupera os mesmos pedidos após uma resposta perdida; reutilizar a chave com outro conteúdo entra em conflito. O carrinho é esvaziado apenas após sucesso. O acesso fica no cartão da conta, preservando a navbar com Mercado, Procura e o ícone da conta.
+
 ## Tornar-se vendedor
 
 Uma conta autenticada sem papel de vendedor pode apresentar o pedido em `/account/seller`, indicando nome comercial, actuação individual/empresa, contacto, localização e descrição da actividade. O pedido pertence sempre à conta autenticada. Existe no máximo um pedido em análise ou activação por conta; reenvios com o mesmo conteúdo são idempotentes. Uma recusa permite novo pedido, conservando os anteriores e o respectivo histórico.
@@ -86,6 +94,10 @@ Todas as rotas abaixo exigem autenticação; permissões são verificadas no bac
 
 | Método e rota da API | Contrato |
 | --- | --- |
+| `GET /api/cart` | Carrinho pessoal: `version`, artigos/ofertas actuais, `total`, `review` e `canCheckout` |
+| `PUT /api/cart/items/{offerId}` | `quantity` inteira e `version`; define a quantidade absoluta, exige comprador |
+| `DELETE /api/cart/items/{offerId}?version=…` | Remove artigo pessoal; reenvio de remoção já concluída continua válido |
+| `POST /api/cart/checkout` | `Idempotency-Key`, `version`, `review`, `deliveryAddress`; resposta 201 com `id`, IDs de `orders` e `total` |
 | `GET /api/offers/favorites` | Lista pessoal com `offer` actual e `savedAt` |
 | `PUT /api/offers/favorites/{offerId}` | Guardar; reenvios não duplicam |
 | `DELETE /api/offers/favorites/{offerId}` | Remover; reenvios continuam válidos |
@@ -107,6 +119,8 @@ Endereços devolvem `formatted`, pronto para revisão no checkout. O limite é d
 
 ## Persistência e consistência
 
+V15 acrescenta carrinhos, artigos e confirmações; V16 protege as confirmações contra edição/remoção no PostgreSQL. A conta serializa alterações e reenvios; as ofertas são bloqueadas por ID em ordem estável antes de confirmar a revisão. A criação de pedidos, reservas, outbox, confirmação idempotente e limpeza do carrinho partilham a mesma transacção.
+
 V9 cria `favorite_offers`, `saved_addresses`, `delivery_plans` e `delivery_tracking`. V10, apenas para PostgreSQL, acrescenta índice único parcial para o endereço principal activo e protege os eventos logísticos contra edição e remoção. As migrations anteriores mantêm-se intactas.
 
 Mutações de endereços bloqueiam o participante; mutações logísticas bloqueiam o pedido, partilhando a fronteira de concorrência das transições financeiras. Agendamento e acompanhamento gravam histórico e notificações na outbox na mesma transacção.
@@ -114,6 +128,12 @@ Mutações de endereços bloqueiam o participante; mutações logísticas bloque
 Relatórios utilizam uma transacção `REPEATABLE_READ` para manter o resumo e os detalhes na mesma visão dos dados. A exportação recusa mais de 5.000 pedidos em vez de entregar um ficheiro incompleto. Todos os campos são delimitados e as células com início de fórmula recebem protecção. Nenhum endereço privado é incluído no CSV.
 
 ## Validação realizada
+
+A página de pedidos deixou de mostrar o bloco “Pedidos de” e o botão geral “Actualizar”. Conserva os filtros, as actualizações após acções e a consulta autorizada por `participantId`; painel, relatórios e movimentos de stock mantêm o contexto da organização nos links. A apresentação foi revista em desktop e telemóvel. Passaram `pnpm check`, os seis testes unitários, build Webpack, formatação, Compose e `git diff --check`. Os três percursos focados de compra completa, relatório/recompra e publicação por empresa passaram com limite de execução de 180 segundos. A execução geral foi interrompida após timeouts no carrinho e favoritos; a repetição alargada também encontrou timeouts de autenticação/navegação, pelo que a suite completa não foi considerada validada nesta etapa. A API e as regras comerciais não foram alteradas.
+
+O carrinho acrescenta oito cenários de integração para privacidade, quantidades, versões, limite, preços alterados, stock, idempotência concorrente, excesso de precisão e imutabilidade. A suite passou com 97 testes no PostgreSQL isolado e com 91 testes concluídos e seis verificações específicas do PostgreSQL omitidas no H2. O percurso de navegador passou com conta nova, persistência após recarregar, remoção, actualização de quantidades, bloqueio durante actualização, revisão de preço alterado e recuperação de uma confirmação cuja resposta se perdeu, sem duplicar pedidos. Carrinho e revisão foram inspeccionados em desktop e telemóvel; quantias mantêm precisão exacta e nenhum pagamento é efectuado pelo checkout.
+
+Passaram os 53 cenários E2E na execução completa, `pnpm check`, os seis testes unitários, build Webpack, formatação, Compose e `git diff --check` nos três repositórios. A API local aplicou V15/V16 com sucesso; aplicação, ofertas pelo BFF e health da API responderam HTTP 200. O carrinho sem autenticação devolveu 401. Os serviços locais da app/API permaneceram activos e a base PostgreSQL criada exclusivamente para os testes foi removida depois da validação.
 
 A pesquisa compacta de 48 px, com botão de lupa e nome acessível “Pesquisar”, foi inspeccionada na página e na navbar em desktop e telemóvel. Passaram os 12 cenários existentes de mercado/procuras, `pnpm check`, os seis testes unitários, build Webpack, formatação, Compose e `git diff --check`. Não foram alterados contratos ou regras da API.
 
