@@ -141,3 +141,5 @@ Os exemplos HTTPS estão em `infra/traefik/`. Configure domínios, certificados,
 Gerencie alterações com `git -C muvi status` e `git -C muvi-api status`. Consulte as instruções imperativas em [agents.md](agents.md).
 
 A interface Muvi e o login suportam português, inglês, francês, mandarim (simplificado), árabe e hindi. A escolha fica no cartão da conta em **Idioma**, também para visitantes. Para activar os idiomas num Keycloak local já existente, execute `python3 scripts/configure-keycloak-theme.py`; o script preserva contas, clientes e permissões. Português continua por omissão. Veja `muvi/README.md` para catálogos e validação.
+
+A pesquisa do mercado e das procuras permite definir raio/distância a partir da localização actual ou de um ponto escolhido nas onze unidades provinciais. Consulte [a política de proximidade](docs/mvp-experiencia.md#pesquisa-por-raio-e-distância); distâncias são aproximadas em linha recta.
