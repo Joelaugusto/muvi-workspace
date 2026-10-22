@@ -145,3 +145,7 @@ A interface Muvi e o login suportam português, inglês, francês, mandarim (sim
 A pesquisa do mercado e das procuras permite definir raio/distância a partir da localização actual ou de um ponto escolhido nas onze unidades provinciais. Consulte [a política de proximidade](docs/mvp-experiencia.md#pesquisa-por-raio-e-distância); distâncias são aproximadas em linha recta.
 
 Iniciar sessão a partir de uma página regressa ao mesmo percurso interno, com query e âncora, depois do login. Sem destino válido, mantém-se a entrada por omissão do papel. O regresso é validado e temporário; não altera permissões nem reenvia operações comerciais.
+
+## Pesquisa FTS
+
+Mercado e procuras pesquisam palavras por Full-Text Search PostgreSQL, com acentos normalizados, flexões do dicionário português e maior peso no título. Todos os termos úteis devem corresponder; texto vazio mantém exploração normal. O limite é 200 caracteres; pontuação/palavras ignoradas sem termos úteis devolvem lista vazia. Relevância é a ordem inicial da pesquisa; preço, distância, prazo e título continuam disponíveis conforme a página. Filtros e ordenação são aplicados antes da paginação/limite. V18 cria `unaccent`, configuração, projecções `tsvector`, triggers transaccionais e índices GIN; o utilizador de migrations precisa de CREATE na base para a extensão. Não inclui tradução, correcção de erros ou pesquisa semântica. Consulte [a política de pesquisa](docs/mvp-experiencia.md#pesquisa-de-texto-completo).

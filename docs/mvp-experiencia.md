@@ -195,3 +195,13 @@ Iniciar sessão numa página regressa ao mesmo percurso interno, com query e ân
 
 
 A validação do regresso após login incluiu os testes unitários de destinos internos, Referer e associação ao state, `pnpm check` e build Webpack. Os sete novos cenários de navegador passaram em desktop/telemóvel, oferta com query/âncora, cartão da conta, área privada, gestão, destinos inválidos e cookies adulterados. Foram validados 74 cenários: 73 passaram na execução completa; o teste de recompra com rota antiga ainda esperava a página inicial e foi actualizado para exigir o regresso directo à oferta e a preservação da quantidade. Os 15 cenários de rotas passaram na repetição. A API e os seus contratos comerciais não foram alterados nesta etapa; os serviços locais continuam activos.
+
+## Pesquisa de texto completo
+
+Mercado e procuras usam Full-Text Search do PostgreSQL, com índice GIN e configuração portuguesa que remove acentos antes de reduzir flexões. A pesquisa exige todos os termos úteis, independentemente da ordem; pontuação é texto, não SQL nem operadores de pesquisa. Uma entrada vazia permite explorar tudo; uma entrada composta apenas por pontuação ou palavras ignoradas pelo dicionário não devolve resultados. O limite é 200 caracteres. Não inclui correcção de erros, tradução ou pesquisa semântica; não há análise linguística específica para os outros idiomas nem segmentação chinesa.
+
+O título tem peso maior que categoria/localização, descrição e condições. A ordenação por omissão é relevância quando existe texto, com desempate estável por data/prazo e ID; sem texto conserva a ordem anterior. Preço, distância, prazo e título continuam disponíveis explicitamente. Texto, categoria, estado/prazo, participante e raio são aplicados na base antes de contar/paginar ofertas (12) ou limitar procuras (200). As procuras próprias mantêm autorização e estados históricos. Os índices são preenchidos na migração e actualizados transaccionalmente por triggers ao publicar ou alterar os textos de ofertas/produtos/procuras. Não indexam mensagens, contas, endereços privados ou pedidos.
+
+A pesquisa de procuras mantém o rascunho na navbar até submissão; fora da navbar, usa uma pequena espera ao escrever. Respostas antigas são canceladas e uma falha conserva a última lista válida. A ordenação também ocorre antes do limite. H2 mantém apenas uma alternativa de palavras para a suite portátil; as garantias de flexões, acentos, relevância e índices são verificadas em PostgreSQL isolado.
+
+Referências técnicas: [controlo e relevância](https://www.postgresql.org/docs/17/textsearch-controls.html), [unaccent](https://www.postgresql.org/docs/17/unaccent.html) e [índices GIN](https://www.postgresql.org/docs/17/textsearch-indexes.html).
