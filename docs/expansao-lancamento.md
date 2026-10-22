@@ -30,3 +30,15 @@ A apresentação é opcional, pública e editável pelo próprio vendedor ou pel
 ## Etapa 3 — página pública do vendedor
 
 Concluída. V26, apresentação própria/empresa com versão e autorização OWNER, ofertas activas em páginas de 12 e avaliações públicas em páginas de três, com totais completos. 142 testes passaram no PostgreSQL isolado; a preparação das datas de avaliações foi adaptada a Timestamp JDBC. `./mvnw verify`, `pnpm check`, testes unitários e build Webpack passaram. Passaram os cenários de página pública, menus, papéis e rolagem; as ligações independentes nos cartões foram corrigidas e clicadas em 1440/390 px. Contactos e identificadores privados das compras permanecem fora do novo contrato público.
+
+## Contrato das reclamações
+
+Reclamações são privadas entre autor e gestão, incluindo denúncias de ofertas/vendedores públicos ou um assunto geral. O denunciado não recebe a identidade nem o conteúdo. Até 20 casos abertos/em análise por conta; criação e mensagens têm chave de idempotência. Listas próprias e de gestão têm 20 entradas por página, com contagem global e ordem estável. Estados OPEN, IN_REVIEW, RESOLVED e DISMISSED; decisões exigem motivo e versão e não podem ser tomadas pelo próprio autor. Mensagens só em casos abertos/em análise; cada acontecimento incrementa a versão e o histórico é imutável. Exibir os últimos 200 acontecimentos com a contagem completa identificada. Respostas/decisões notificam o autor através da outbox, sem mudar pagamentos, stock, ofertas ou pedidos automaticamente.
+
+## Avisos externos configuráveis
+
+Email SMTP e SMS por gateway HTTP são opcionais e ficam desligados por omissão. Cada conta pessoal confirma o contacto por código de seis dígitos (dez minutos, cinco tentativas, intervalo mínimo de um minuto) antes de activar avisos. Alterar o contacto exige nova confirmação e desactiva o canal. Desactivar avisos não apaga os avisos internos nem dados comerciais. Os códigos são cifrados com AES-GCM usando chave exclusiva do servidor; não aparecem na outbox, nas respostas HTTP ou nos logs. Os trabalhos de confirmação expirados deixam de ser enviados.
+
+A entrega interna e o agendamento externo são transaccionais; o transporte externo corre num trabalho separado. Antes de enviar, volta-se a verificar contacto, preferência e participação na empresa. O email usa Message-ID estável, mas SMTP pode duplicar após uma confirmação perdida; o SMS exige idempotência do gateway. Não enviar dados de pedidos no SMS/email: comunicar apenas que existe uma actualização e convidar a abrir a app. A recuperação de palavra-passe continua no Keycloak, com SMTP configurado por script explícito sem recriar o realm. Não activar serviços nem enviar mensagens reais durante esta implementação.
+
+Etapa 4 concluída: 147 testes PostgreSQL passaram; verify, check, testes unitários e build passaram. Os cenários de reclamação e decisão foram validados em 1440 e 390 px, com inspecção visual. O primeiro arranque do cenário desktop excedeu o tempo; a repetição de ambos passou sem alterar as asserções.

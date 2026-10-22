@@ -194,3 +194,5 @@ A interface e o login disponibilizam português (por omissão), inglês, francê
 - Nos filtros de ofertas, preserve preços exactos inclusivos em MZN, disponibilidade não expirada após reservas e até cinco atributos canónicos da categoria. Aplique todas as condições antes de contar/paginar; sincronize a projecção de atributos na criação/edição e limpe os atributos dependentes ao mudar de categoria.
 
 - Preserve a página pública do vendedor com ofertas activas paginadas e avaliações agregadas sobre todo o histórico. Publique só apresentação explícita/nome comercial e área de atendimento; não exponha contactos nem IDs privados das compras. Edição exige vendedor próprio ou OWNER da empresa e versão; TRADER/VIEWER não editam a apresentação.
+
+- Reclamações são privadas do autor e da gestão, com listas de vinte, versões e histórico imutável. Exija motivo nas decisões, rejeite decisão sobre caso próprio e preserve idempotência de criação/mensagens/decisões. A denúncia não altera automaticamente fundos, stock ou anúncios.
