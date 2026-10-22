@@ -156,3 +156,11 @@ A rolagem infinita acrescenta seis testes de navegador: desktop e telemóvel, de
 - Verificaram-se layouts em desktop e telemóvel, ausência de overflow da página, configuração Compose e `git diff --check` nos dois projectos.
 
 Os pagamentos externos e os fornecedores de email/SMS mantêm-se por integrar. Esta expansão conserva o simulador autorizado e as notificações internas duráveis.
+
+## Acesso exclusivo de gestão
+
+Por decisão do utilizador, gestor (incluindo operator legado) tem precedência sobre comprador/vendedor. Mesmo com papéis acumulados ou negociação numa empresa, não pode comprar, publicar procuras, aceitar propostas, usar o carrinho ou actuar comercialmente. A API bloqueia as rotas privadas comerciais; a interface oculta atalhos e controlos e bloqueia URLs directos. Continuam disponíveis a gestão, o perfil, notificações, comprovativos autorizados e consulta pública. Negócios anteriores, reservas, carrinhos e históricos são preservados; nenhuma restrição substitui decisões financeiras do comprador. Consulte as regras de papéis em mvp-implementacao.md.
+
+## Entrada do gestor
+
+Gestores entram directamente em `/operations` depois do login. Abrir a raiz ou as procuras numa sessão de gestor encaminha também para operações, incluindo após renovação da sessão pelo BFF. A navbar apresenta Operações e Vendedores, e o logótipo regressa às operações. O painel destaca disputas e permite saltar para registos financeiros, recuperação de tarefas e pedidos. Visitantes, compradores e vendedores mantêm a página inicial do mercado. A decisão de encaminhamento após login usa a sessão validada pela API, sem expor tokens ao navegador ou alterar permissões.

@@ -83,3 +83,7 @@ As novas regras foram escritas com testes de comportamento em falha antes da imp
 Resultados: 51 testes passaram no PostgreSQL, sem falhas nem testes ignorados. O `./mvnw verify` em H2 passou com 49 testes e ignorou apenas as duas verificações específicas dos triggers PostgreSQL. Passaram três testes unitários do frontend, seis percursos Playwright com Keycloak/API/MinIO reais, ESLint, TypeScript, build Webpack, empacotamento do JAR, validação do Compose e verificação de whitespace nos dois repositórios. Os painéis de gestão e comercial foram inspeccionados em desktop e telemóvel. Pagamentos continuam simulados; não foram acrescentados financiamento, contratos recorrentes ou optimização de rotas, funcionalidades posteriores previstas no documento.
 
 A etapa seguinte está documentada em [compras, logística e relatórios](mvp-experiencia.md), incluindo favoritos, endereços, recompra, acompanhamento logístico e relatórios por período.
+
+## Paginação de pedidos na gestão
+
+A gestão consulta todos os pedidos em páginas de 20, por reserva mais recente e ID estável para desempate. O total abrange todos os pedidos, sem o limite anterior de 500. A navegação mantém o detalhe, os snapshots e as permissões exclusivas de gestor/operator. Uma falha conserva a página anterior e permite repetir a consulta. O resumo pode omitir a lista antiga de pedidos para evitar carregar dados duplicados. Disputas e tarefas mantêm os limites identificados existentes.
