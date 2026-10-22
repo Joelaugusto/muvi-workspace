@@ -14,3 +14,11 @@ O utilizador confirmou que ainda não tem fornecedores ou domínio e pediu confi
 ## Etapa 1 — edição de produto
 
 Concluída. V23, revisão privada, edição por autor vendedor, galerias/atributos/classificação e criação idempotente preservada. 136 testes passaram no PostgreSQL isolado, incluindo edições concorrentes, propriedade de fotos, imagens antigas e snapshots. `./mvnw verify`, `pnpm check`, testes unitários e build Webpack passaram. Os seis cenários de categorias e o da galeria passaram; os dois novos de edição passaram em 1440/390 px após corrigir a quebra de títulos longos nos cartões do vendedor. Serviços e volumes existentes foram recuperados sem recriar contas ou dados.
+
+## Contrato dos filtros
+
+Preço mínimo/máximo são inclusivos em MZN, até duas casas decimais e sem arredondamento; zero é válido. Rejeitar negativos, excesso de precisão e intervalo invertido. Disponibilidade significa stock não expirado suficiente para a quantidade mínima, respeitando reservas. Até cinco atributos exactos sem distinguir maiúsculas/minúsculas, limitados aos campos públicos do schema da categoria escolhida; exigir categoria e rejeitar campos desconhecidos. Combinar todas as condições antes de contar/paginar. Mudar de categoria limpa apenas os atributos dependentes; texto submetido, preços e raio permanecem. A projecção de atributos é pública, transaccional e preenchida para produtos existentes por migration.
+
+## Etapa 2 — filtros
+
+Concluída. V24/V25, limites monetários exactos, stock suficiente e atributos públicos indexados. 139 testes passaram no PostgreSQL isolado; `./mvnw verify`, `pnpm check`, testes unitários e build Webpack passaram. Os 13 cenários de navegador de filtros, FTS e rolagem passaram; interface inspeccionada em 1440/390 px. As 259 entradas de atributos dos produtos locais coincidem com a projecção, incluindo registos anteriores.
