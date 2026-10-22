@@ -40,7 +40,7 @@ def main():
     endpoint = base + "/admin/realms/muvi"
     with urllib.request.urlopen(urllib.request.Request(endpoint, headers=headers), timeout=15) as response:
         realm = json.load(response)
-    locales = list(dict.fromkeys([*(realm.get("supportedLocales") or []), "pt"]))
+    locales = list(dict.fromkeys([*(realm.get("supportedLocales") or []), "pt", "en", "fr", "zh-CN", "ar", "hi"]))
     changes = {
         "loginTheme": "muvi",
         "internationalizationEnabled": True,
@@ -56,9 +56,13 @@ def main():
             raise SystemExit("O Keycloak não confirmou a alteração do tema.")
     with urllib.request.urlopen(urllib.request.Request(endpoint, headers=headers), timeout=15) as response:
         saved = json.load(response)
-    if any(saved.get(key) != value for key, value in changes.items()):
+    if any(
+        (set(saved.get(key) or []) != set(value)) if key == "supportedLocales"
+        else saved.get(key) != value
+        for key, value in changes.items()
+    ):
         raise SystemExit("A configuração do tema não ficou aplicada como esperado.")
-    print("Tema Muvi activo no realm muvi; português definido como idioma por omissão.")
+    print("Tema Muvi activo com pt, en, fr, zh-CN, ar e hi; português por omissão.")
 
 
 if __name__ == "__main__":

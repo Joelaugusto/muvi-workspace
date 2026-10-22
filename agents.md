@@ -174,3 +174,9 @@
 - A página inicial do gestor é `/operations`; ao abrir `/` ou `/demands` com sessão de gestor, encaminhe para operações sem mostrar o mercado. Valide a capacidade com a API, mantenha tokens no servidor e preserve a renovação pelo BFF. Dê destaque às disputas e atalhos para registos, tarefas e pedidos, sem inventar módulos de reclamações ou dados.
 
 - Na gestão, pagine todos os pedidos na API em grupos de 20, com ordem estável e contagem global. Preserve o detalhe e a página nas actualizações, ignore respostas antigas e conserve a lista após falhas. Evite carregar simultaneamente a lista antiga de 500 pedidos no resumo.
+
+## Idiomas da interface
+
+A interface e o login disponibilizam português (por omissão), inglês, francês, mandarim em escrita simplificada, árabe e hindi. A escolha fica num cookie de preferência durante um ano, disponível antes do login, com validação de origem e lista fechada de idiomas. As rotas em inglês, categorias/estados enviados à API e permissões mantêm-se. Traduções pertencem a catálogos versionados; conteúdo escrito por utilizadores, snapshots e identificadores não são traduzidos. O árabe usa direcção RTL. Valores são apresentados no idioma escolhido sem converter moeda nem perder precisão decimal; MZN/MT e Africa/Maputo mantêm-se. Apenas o catálogo seleccionado é enviado ao cliente. O idioma acompanha a entrada no Keycloak sem alterar autenticação ou papéis.
+
+- Nos novos textos de interface use `useI18n()` no cliente e `getI18n()` no servidor, mantendo paridade e placeholders nos cinco catálogos adicionais. Conserve valores canónicos de opções e chaves de atributos; traduza apenas a apresentação. Preserve espaços entre fragmentos e a precisão/escala apresentada nos formatos numéricos.

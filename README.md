@@ -139,3 +139,5 @@ Para usar o proxy local, execute `docker compose -f compose.yaml -f compose.prox
 Os exemplos HTTPS estão em `infra/traefik/`. Configure domínios, certificados, persistência ACME, URLs do Keycloak, callbacks e `APP_ORIGIN` na implantação. O Compose entregue usa o modo de desenvolvimento do Keycloak e HTTP local.
 
 Gerencie alterações com `git -C muvi status` e `git -C muvi-api status`. Consulte as instruções imperativas em [agents.md](agents.md).
+
+A interface Muvi e o login suportam português, inglês, francês, mandarim (simplificado), árabe e hindi. A escolha fica no cartão da conta em **Idioma**, também para visitantes. Para activar os idiomas num Keycloak local já existente, execute `python3 scripts/configure-keycloak-theme.py`; o script preserva contas, clientes e permissões. Português continua por omissão. Veja `muvi/README.md` para catálogos e validação.

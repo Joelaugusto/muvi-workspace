@@ -5,7 +5,7 @@
   "loginTheme": "muvi",
   "internationalizationEnabled": true,
   "supportedLocales": [
-    "pt"
+    "pt", "en", "fr", "zh-CN", "ar", "hi"
   ],
   "defaultLocale": "pt",
   "registrationAllowed": true,

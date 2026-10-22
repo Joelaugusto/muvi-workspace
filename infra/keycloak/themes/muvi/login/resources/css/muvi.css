@@ -682,3 +682,36 @@ html.muvi-theme {
     transition: none !important;
   }
 }
+
+/* Match the application direction while keeping credentials readable. */
+.muvi-theme[dir="rtl"] :is(h1, h2, .muvi-eyebrow) {
+  letter-spacing: normal;
+}
+.muvi-theme[dir="rtl"]
+  :is(.muvi-form-header, .muvi-form-group, .muvi-footer > div > span) {
+  text-align: start;
+}
+.muvi-theme[dir="rtl"] .muvi-input-group .muvi-input {
+  padding-right: 14px;
+  padding-left: 48px;
+}
+.muvi-theme[dir="rtl"] .muvi-password-toggle {
+  right: auto;
+  left: 1px;
+}
+.muvi-theme[dir="rtl"]
+  :is(input[type="email"], input[type="password"], input[name="username"]) {
+  direction: ltr;
+}
+.muvi-theme[dir="rtl"] #kc-locale {
+  right: auto;
+  left: 0;
+}
+.muvi-theme[dir="rtl"] #kc-page-title {
+  text-align: start;
+  letter-spacing: normal;
+}
+.muvi-theme:lang(hi) :is(h1, h2, .muvi-eyebrow),
+.muvi-theme:lang(hi) #kc-page-title {
+  letter-spacing: normal;
+}
