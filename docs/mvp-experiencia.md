@@ -84,7 +84,7 @@ A barra de pesquisa mantém a posição original na apresentação inicial do me
 
 As páginas de autenticação do Keycloak usam o tema Muvi: logótipos originais, paleta da aplicação, português e apresentação adaptada ao telemóvel. Login, registo, recuperação e erros conservam os formulários nativos; o fluxo continua Authorization Code com PKCE e cookies HttpOnly. O tema e as instruções de activação estão em `infra/keycloak/themes/muvi/README.md`. O envio de emails de recuperação depende da configuração SMTP existente.
 
-Depois de concluir o login, o utilizador regressa à página inicial do mercado (`/`). Consultar ou gerir o perfil requer abrir “A minha conta”.
+Depois de concluir o login, o utilizador regressa à página interna onde iniciou a entrada, incluindo query e âncora. Sem origem válida, mantém-se a página inicial adequada ao papel. O perfil continua acessível em “A minha conta”.
 
 O perfil abre em modo de consulta. “Editar perfil” apresenta os campos; “Cancelar” descarta as alterações locais e “Guardar perfil” regressa à consulta após guardar. Uma falha ao guardar mantém o formulário e os dados introduzidos.
 
@@ -163,7 +163,7 @@ Por decisão do utilizador, gestor (incluindo operator legado) tem precedência 
 
 ## Entrada do gestor
 
-Gestores entram directamente em `/operations` depois do login. Abrir a raiz ou as procuras numa sessão de gestor encaminha também para operações, incluindo após renovação da sessão pelo BFF. A navbar apresenta Operações e Vendedores, e o logótipo regressa às operações. O painel destaca disputas e permite saltar para registos financeiros, recuperação de tarefas e pedidos. Visitantes, compradores e vendedores mantêm a página inicial do mercado. A decisão de encaminhamento após login usa a sessão validada pela API, sem expor tokens ao navegador ou alterar permissões.
+Sem destino interno válido, gestores entram directamente em `/operations` depois do login; se iniciarem sessão noutra página autorizada, regressam a essa página. Abrir a raiz ou as procuras numa sessão de gestor encaminha também para operações, incluindo após renovação da sessão pelo BFF. A navbar apresenta Operações e Vendedores, e o logótipo regressa às operações. O painel destaca disputas e permite saltar para registos financeiros, recuperação de tarefas e pedidos. Visitantes, compradores e vendedores mantêm a página inicial do mercado. A decisão de encaminhamento após login usa a sessão validada pela API, sem expor tokens ao navegador ou alterar permissões.
 
 ## Idiomas da interface
 
@@ -187,3 +187,11 @@ Nas mutações, `clearGeo: true` remove explicitamente o ponto público; omitir 
 
 
 A pesquisa por proximidade foi validada com 109 testes da API no PostgreSQL isolado, sem omissões, incluindo contagem/paginação por raio, limites de coordenadas, referências nas onze unidades provinciais, preservação do ponto em alterações/encerramento e idempotência. `./mvnw verify` passou também em H2, com as seis verificações específicas de PostgreSQL omitidas. Passaram os 14 testes unitários do frontend, check e build Webpack. A suite completa de navegador passou com 67 cenários; três cenários adicionais de repetição confirmaram a limpeza do raio/ordenação e a recuperação após recusa de localização. A interface foi revista em desktop, telemóvel e árabe RTL, incluindo coordenadas manuais e publicação móvel sem overflow. V17 foi aplicada no ambiente local; a base de testes isolada foi removida e os serviços locais foram preservados activos. Não há cálculo de trajectos, preços ou prazos de transporte a partir destas distâncias.
+
+
+## Regressar à página depois de entrar
+
+Iniciar sessão numa página regressa ao mesmo percurso interno, com query e âncora, após autenticação concluída. Aplica-se ao cartão da conta, ofertas, áreas privadas e reentrada de vendedor. O destino `returnTo` é validado no servidor e guardado durante dez minutos num cookie HttpOnly associado ao `state` da tentativa PKCE; é consumido e apagado no callback, incluindo falhas. Apenas percursos de páginas locais são aceites: URLs externas, caminhos de API/autenticação, barras invertidas, controlos e percursos codificados ambíguos são rejeitados. O login sem destino válido mantém o destino por omissão: `/operations` para gestores validados pela API e `/` para os restantes. Os controlos de acesso de cada página continuam obrigatórios; gestores que regressem à raiz ou procuras continuam a ser encaminhados para operações. Não se reenvia nenhuma compra nem se publica conteúdo automaticamente depois de entrar. O destino conserva os parâmetros existentes no link; rascunhos de formulários não são guardados neste cookie.
+
+
+A validação do regresso após login incluiu os testes unitários de destinos internos, Referer e associação ao state, `pnpm check` e build Webpack. Os sete novos cenários de navegador passaram em desktop/telemóvel, oferta com query/âncora, cartão da conta, área privada, gestão, destinos inválidos e cookies adulterados. Foram validados 74 cenários: 73 passaram na execução completa; o teste de recompra com rota antiga ainda esperava a página inicial e foi actualizado para exigir o regresso directo à oferta e a preservação da quantidade. Os 15 cenários de rotas passaram na repetição. A API e os seus contratos comerciais não foram alterados nesta etapa; os serviços locais continuam activos.
