@@ -22,3 +22,11 @@ Preço mínimo/máximo são inclusivos em MZN, até duas casas decimais e sem ar
 ## Etapa 2 — filtros
 
 Concluída. V24/V25, limites monetários exactos, stock suficiente e atributos públicos indexados. 139 testes passaram no PostgreSQL isolado; `./mvnw verify`, `pnpm check`, testes unitários e build Webpack passaram. Os 13 cenários de navegador de filtros, FTS e rolagem passaram; interface inspeccionada em 1440/390 px. As 259 entradas de atributos dos produtos locais coincidem com a projecção, incluindo registos anteriores.
+
+## Contrato da página pública do vendedor
+
+A apresentação é opcional, pública e editável pelo próprio vendedor ou pelo OWNER da empresa, com versão obrigatória e recuperação de reenvio idêntico. TRADER/VIEWER não alteram a identidade pública da empresa. A página existe quando há apresentação explícita, ofertas activas ou avaliações; não expõe contas arbitrárias sem actividade pública. Nome comercial, descrição e área de atendimento são públicos; contactos, subject, endereços privados e identificadores das compras não são publicados. Ofertas activas têm paginação de 12 e avaliações de três; média/contagem abrangem todas as avaliações do vendedor, sem o limite histórico de 100. A unidade e os detalhes dos pedidos mantêm-se.
+
+## Etapa 3 — página pública do vendedor
+
+Concluída. V26, apresentação própria/empresa com versão e autorização OWNER, ofertas activas em páginas de 12 e avaliações públicas em páginas de três, com totais completos. 142 testes passaram no PostgreSQL isolado; a preparação das datas de avaliações foi adaptada a Timestamp JDBC. `./mvnw verify`, `pnpm check`, testes unitários e build Webpack passaram. Passaram os cenários de página pública, menus, papéis e rolagem; as ligações independentes nos cartões foram corrigidas e clicadas em 1440/390 px. Contactos e identificadores privados das compras permanecem fora do novo contrato público.

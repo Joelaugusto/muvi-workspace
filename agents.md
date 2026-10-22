@@ -192,3 +192,5 @@ A interface e o login disponibilizam português (por omissão), inglês, francê
 - Na edição de produto, exija autor vendedor e versão; preserve unidade, snapshots e fingerprint da criação. Aceite reenvio idêntico da revisão imediatamente anterior, rejeite conflitos e valide propriedade das novas imagens. Actualize todas as ofertas na pesquisa sem alterar preços/stock.
 
 - Nos filtros de ofertas, preserve preços exactos inclusivos em MZN, disponibilidade não expirada após reservas e até cinco atributos canónicos da categoria. Aplique todas as condições antes de contar/paginar; sincronize a projecção de atributos na criação/edição e limpe os atributos dependentes ao mudar de categoria.
+
+- Preserve a página pública do vendedor com ofertas activas paginadas e avaliações agregadas sobre todo o histórico. Publique só apresentação explícita/nome comercial e área de atendimento; não exponha contactos nem IDs privados das compras. Edição exige vendedor próprio ou OWNER da empresa e versão; TRADER/VIEWER não editam a apresentação.
