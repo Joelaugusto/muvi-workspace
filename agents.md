@@ -140,7 +140,7 @@
 - Preserve o bloco de instruções gerado pelo Next.js em `muvi/AGENTS.md`.
 - Utilize os logótipos de `assets/` e as cópias em `muvi/public/brand/`.
 - Use os tokens de `app/globals.css` baseados em navy `#052551`, blue `#009FFD`, cyan `#00BDF0`, green `#8FE835` e teal `#008D80`.
-- Mantenha a pesquisa do mercado e das procuras no componente partilhado `SearchBar`, com os tokens dos controlos da aplicação, fundo branco, altura compacta de 48 px, botão navy com apenas uma lupa e nome acessível “Pesquisar”, sem borda nem anel exterior azul, tanto na página como na navbar. Preserve o foco visível com fundo suave no campo e o indicador de teclado do botão.
+- Mantenha a pesquisa do mercado e das procuras no componente partilhado `SearchBar`, com os tokens dos controlos da aplicação, fundo branco, altura compacta de 48 px, botão navy com apenas uma lupa e nome acessível “Pesquisar”, sem borda nem anel exterior azul, tanto na página como na navbar. Dê ao campo um fundo cinzento suave e cantos de controlo para o reconhecer como área editável, incluindo na navbar; preserve o foco visível com fundo azul suave e o indicador de teclado do botão.
 - Mantenha textos em português de Moçambique, moeda MZN/MT e datas no fuso Africa/Maputo.
 - Use rotas e parâmetros de navegação em inglês; mantenha os textos da interface em português. Actualize os links, callbacks, testes e documentação ao mudar percursos; preserve links antigos por redireccionamentos permanentes e leitura dos parâmetros anteriores.
 - Preserve navegação móvel, labels, foco visível, estados de carregamento e mensagens de erro.
