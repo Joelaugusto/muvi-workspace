@@ -18,7 +18,7 @@ A evolução mantém o monólito modular, Clean Architecture, DDD, JPA, TDD, aut
 ## Regras adoptadas
 
 - Preserve um vendedor e uma oferta por pedido.
-- Faça a proposta satisfazer a quantidade integral da procura. Negocie preço e condições, mantendo categoria e unidade.
+- Faça a proposta satisfazer a quantidade integral da procura. Negocie preço e condições, mantendo categoria, unidade e a subcategoria quando a procura a especifica.
 - Copie as condições da proposta para o pedido; alterações posteriores da oferta não alteram esse acordo.
 - Exija confirmação do vendedor para aceitar uma contraproposta feita pelo comprador.
 - Encerre propostas concorrentes quando uma proposta for aceite e não aceite propostas rejeitadas ou retiradas.
@@ -87,3 +87,7 @@ A etapa seguinte está documentada em [compras, logística e relatórios](mvp-ex
 ## Paginação de pedidos na gestão
 
 A gestão consulta todos os pedidos em páginas de 20, por reserva mais recente e ID estável para desempate. O total abrange todos os pedidos, sem o limite anterior de 500. A navegação mantém o detalhe, os snapshots e as permissões exclusivas de gestor/operator. Uma falha conserva a página anterior e permite repetir a consulta. O resumo pode omitir a lista antiga de pedidos para evitar carregar dados duplicados. Disputas e tarefas mantêm os limites identificados existentes.
+
+## Hierarquia do catálogo
+
+`GET /api/catalog/category-tree` disponibiliza as 16 categorias e 81 subcategorias. A classificação opcional passa pelos produtos, ofertas e procuras; a pesquisa combina pai/filho com texto, raio e ordenação na base. As propostas para uma procura com subcategoria exigem uma oferta da mesma subcategoria. Os registos anteriores mantêm filho nulo e ficam visíveis no pai; os snapshots comerciais não são alterados. V21/V22 acrescentam persistência e projecção pública de pesquisa.

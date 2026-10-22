@@ -215,3 +215,13 @@ A aproximação aceita uma inserção, remoção ou substituição em palavras d
 A ordem por relevância coloca primeiro correspondências completas FTS, depois as aproximadas por proximidade das palavras, favorecendo o título. Preço, distância, prazo e título continuam a respeitar a escolha explícita. Os filtros de categoria, raio, estado/prazo e participante são aplicados antes da contagem/paginação/limite, incluindo resultados aproximados. As projecções e índices são preenchidos e actualizados transaccionalmente nas migrations V19–V20, preservando V18. Não há tradução, sinónimos automáticos nem pesquisa semântica.
 
 Referências: [pg_trgm](https://www.postgresql.org/docs/17/pgtrgm.html) e [fuzzystrmatch](https://www.postgresql.org/docs/17/fuzzystrmatch.html).
+
+## Categorias e subcategorias
+
+O catálogo cresce de seis para dezasseis categorias, preservando os valores existentes Agricultura, Alimentação, Casa e decoração, Animais, Materiais e Outros. Acrescenta Electrónica, Moda e acessórios, Veículos e peças, Beleza e cuidados pessoais, Desporto e lazer, Bebé e criança, Livros e papelaria, Indústria e equipamentos, Ferramentas e bricolage e Serviços. Cada categoria dispõe de subcategorias próprias, com código estável em inglês e apresentação traduzida nos seis idiomas. A API é a fonte do catálogo; o endpoint plano anterior mantém compatibilidade e uma nova árvore pública alimenta os selectores.
+
+Produtos e procuras aceitam `subcategory` opcional, que deve pertencer à categoria indicada. Publicar pela app permite escolhê-la; mudar de categoria limpa a escolha dependente. Registos antigos mantêm subcategoria nula, sem inferência automática, alteração de preço/stock ou perda de visibilidade na categoria geral. A identidade idempotente do produto inclui a subcategoria. Os atributos opcionais existentes mantêm os seus schemas; as novas categorias usam marca, modelo e origem opcionais.
+
+Mercado e procuras permitem filtrar por categoria e subcategoria; a categoria geral inclui todos os seus filhos e anúncios antigos sem classificação. Filtrar por subcategoria exige uma categoria válida e aplica-se na base antes da contagem/paginação/limite, combinando texto aproximado, raio e ordenação. A mudança de filtro cancela respostas antigas e reinicia a paginação; páginas seguintes conservam os dois filtros. Os nomes públicos das subcategorias integram a pesquisa FTS/aproximada.
+
+Uma procura com subcategoria só aceita propostas de ofertas nessa mesma subcategoria, preservando também categoria, unidade, quantidade e permissões. Procuras anteriores sem subcategoria mantêm a regra de categoria/unidade. Encerrar uma procura conserva a classificação. Não são recriados nem alterados pedidos, propostas, snapshots ou produtos históricos.
