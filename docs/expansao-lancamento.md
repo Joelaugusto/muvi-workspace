@@ -1,0 +1,16 @@
+# Expansão para lançamento
+
+Trabalho autorizado em seis etapas, cada uma validada e guardada em commit antes da seguinte:
+
+1. Edição completa de produto: autor vendedor, versão obrigatória, título/descrição/classificação/atributos/galeria. A unidade é imutável para preservar lotes e quantidades. Produtos partilhados actualizam todas as suas ofertas; pedidos já criados conservam os snapshots e propostas anteriores conservam preços/condições. A classificação actual rege novas propostas. Repetir uma edição idêntica na revisão imediatamente seguinte recupera a edição; uma versão antiga com conteúdo diferente falha. Reenviar a criação original depois de editar não recria nem reverte o produto.
+2. Filtros: limites de preço em MZN com precisão exacta, disponibilidade e atributos válidos da categoria; aplicar antes da contagem/paginação, combinando texto, classificação e raio.
+3. Página pública do vendedor: descrição e área de atendimento explicitamente públicas, ofertas activas paginadas e avaliações agregadas. Não publicar telefone, contactos ou dados privados da conta automaticamente.
+4. Denúncias/reclamações: conta autenticada comunica anúncio ou vendedor, acompanha o próprio processo; gestor consulta, responde e decide com motivo, versão e histórico imutável. Não resolve disputas financeiras nem apaga negócios automaticamente.
+5. Notificações externas: preferências e contactos verificados, entrega durável com reintentos, configuração de fornecedor no servidor. Manter avisos internos; não enviar para contactos não verificados nem expor dados privados em logs. Configurar recuperação Keycloak via SMTP sem modificar contas existentes.
+6. Lançamento: integração de pagamentos dependente do contrato do prestador (cobrança, consulta, transferência e reembolso compatíveis), configuração explícita e desactivada até válida. Preservar retenção, confirmação e autorização do comprador. Acrescentar backups, recuperação isolada testada, métricas e alertas; implantação pública depende do domínio/infraestrutura do utilizador.
+
+O utilizador confirmou que ainda não tem fornecedores ou domínio e pediu configuração por variáveis de ambiente. Entregar adapters e contratos documentados, desactivados por omissão, com validação local; não inventar credenciais, contratos de custódia ou resultados de serviços externos.
+
+## Etapa 1 — edição de produto
+
+Concluída. V23, revisão privada, edição por autor vendedor, galerias/atributos/classificação e criação idempotente preservada. 136 testes passaram no PostgreSQL isolado, incluindo edições concorrentes, propriedade de fotos, imagens antigas e snapshots. `./mvnw verify`, `pnpm check`, testes unitários e build Webpack passaram. Os seis cenários de categorias e o da galeria passaram; os dois novos de edição passaram em 1440/390 px após corrigir a quebra de títulos longos nos cartões do vendedor. Serviços e volumes existentes foram recuperados sem recriar contas ou dados.
