@@ -196,3 +196,5 @@ A interface e o login disponibilizam português (por omissão), inglês, francê
 - Preserve a página pública do vendedor com ofertas activas paginadas e avaliações agregadas sobre todo o histórico. Publique só apresentação explícita/nome comercial e área de atendimento; não exponha contactos nem IDs privados das compras. Edição exige vendedor próprio ou OWNER da empresa e versão; TRADER/VIEWER não editam a apresentação.
 
 - Reclamações são privadas do autor e da gestão, com listas de vinte, versões e histórico imutável. Exija motivo nas decisões, rejeite decisão sobre caso próprio e preserve idempotência de criação/mensagens/decisões. A denúncia não altera automaticamente fundos, stock ou anúncios.
+
+- Email/SMS são opt-in, desligados por omissão, com contactos privados confirmados por códigos cifrados de dez minutos/cinco tentativas. Preserve avisos internos e envie externamente por tarefas separadas, voltando a validar preferência e participação. Não exponha contactos/códigos na outbox/logs; SMTP pode duplicar após aceitação incerta.
