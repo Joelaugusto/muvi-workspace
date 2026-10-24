@@ -7,7 +7,7 @@ Pedido do utilizador: implementar as seis prioridades e criar commits entre etap
 3. Entrega no checkout e transportadores — concluída. Tarifas configuráveis, escolha do cliente e snapshot exacto.
 4. Devoluções e trocas — concluída; pedido, evidências, resposta e gestão, sem reembolsos automáticos.
 5. Conversa antes da compra — concluída; conversa privada ligada à oferta, participantes autorizados, mensagens e notificações duráveis.
-6. Evolução das avaliações — resposta do vendedor e denúncia de comentários, preservando a avaliação original e privacidade.
+6. Evolução das avaliações — concluída; resposta do vendedor e denúncia de comentários, preservando a avaliação original e privacidade.
 
 Cada etapa inclui testes das regras, validação apropriada, documentação e commits nos repositórios afectados antes da etapa seguinte. Integrações externas continuam configuráveis e desligadas por omissão. Não acrescentar variantes, pesquisas guardadas ou integrações reais a este pedido.
 
@@ -44,3 +44,20 @@ Etapa 4: verify e PostgreSQL novo passaram com 197 testes; lint/tipos, cinco fic
 Uma conversa privada liga uma oferta a um comprador pessoal. Iniciar exige comprador, oferta activa e ausência de participação própria no vendedor. A primeira mensagem cria a conversa; voltar à mesma oferta reutiliza-a. Conversas existentes mantêm consulta e mensagens dos participantes autorizados mesmo após pausa da oferta ou perda do papel comercial. OWNER/TRADER escrevem; VIEWER consulta. A gestão tem apenas consulta por rota operacional, sem enviar mensagens comerciais. Mensagens e anexos são privados, imutáveis, idempotentes, paginados e com notificações internas duráveis. A conversa não altera preços, stock ou condições financeiras; negociar uma procura ou comprar continua nos percursos próprios.
 
 Etapa 5: verify e PostgreSQL novo passaram com 207 testes; lint/tipos, cinco ficheiros unitários e build passaram. Dois percursos de conversa em 1440/390 px verificaram anexo privado e resposta perdida sem duplicação, com inspecção visual; outros doze cenários de oferta/conta/papéis/idiomas passaram. V45 activa.
+
+## Respostas e denúncias de avaliações
+
+O vendedor da compra avaliada, ou membro com permissão de negociação, pode publicar uma resposta imutável até 1.000 caracteres em cada avaliação de produto ou vendedor. Uma resposta por avaliação; reenvio idêntico é idempotente e conteúdo diferente é recusado. A classificação, o comentário original e os agregados mantêm-se. A apresentação pública da resposta contém apenas texto/data; os identificadores privados permanecem internos. Cada comentário tem ligação pública própria para identificação nas denúncias. Utilizadores autenticados podem denunciá-lo como reclamação privada com alvo validado; gestores analisam e respondem no fluxo existente, sem alterar automaticamente fundos, stock ou classificações. Gestores não publicam respostas comerciais.
+
+Etapa 6 e regressão final: verify e PostgreSQL isolado passaram com 216 testes; lint/tipos, cinco ficheiros unitários e build Webpack passaram. Os 105 cenários completos de navegador passaram, incluindo os percursos novos em 1440/390 px, inspecção visual e preservação de dados privados. V48 activa. As contagens de reclamações e avaliações locais mantiveram-se iguais na migração. Configuração Compose válida e serviços locais preservados. Pagamentos externos continuam dependentes da configuração do fornecedor; no ambiente local são simulados.
+
+## Commits por implementação
+
+| Etapa | API | Interface |
+| --- | --- | --- |
+| 1 — Privacidade | 5e51b28 | Sem alteração necessária |
+| 2 — Moderação | 067aed8 | 6ed803a |
+| 3 — Transporte e distribuição | 34c029f | ab5d49c |
+| 4 — Devoluções e trocas | daf6a5e | 1907286 |
+| 5 — Conversas antes da compra | 078c041 | a31d7dd |
+| 6 — Respostas e denúncias | 74884e8 | b4daff6 |
