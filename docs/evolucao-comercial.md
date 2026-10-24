@@ -5,7 +5,7 @@ Pedido do utilizador: implementar as seis prioridades e criar commits entre etap
 1. Privacidade das avaliações antigas — concluída. Manter o contrato de lista, removendo identificadores privados; testar leitura pública.
 2. Moderação — concluída. Anúncios e vendedores, motivo, contestação e histórico; pedidos e fundos existentes preservados.
 3. Entrega no checkout e transportadores — concluída. Tarifas configuráveis, escolha do cliente e snapshot exacto.
-4. Devoluções e trocas — pedido, evidências, resposta e gestão, sem reembolsos automáticos.
+4. Devoluções e trocas — concluída; pedido, evidências, resposta e gestão, sem reembolsos automáticos.
 5. Conversa antes da compra — conversa privada ligada à oferta, participantes autorizados, mensagens e notificações duráveis.
 6. Evolução das avaliações — resposta do vendedor e denúncia de comentários, preservando a avaliação original e privacidade.
 
@@ -32,3 +32,9 @@ A escolha financeira final é PLATFORM, conforme as regras abaixo. A validação
 Actualização confirmada pelo utilizador: novas cotações passam a PLATFORM. A cobrança inclui produtos e transporte; a distribuição só começa depois da recepção e autorização explícitas do comprador. A comissão existente incide apenas sobre produtos. Entrega própria é transferida ao vendedor; transportador independente recebe uma operação TRANSPORT separada, com referência estável, sem comissão adicional. Só concluir o pedido quando todas as transferências necessárias estiverem confirmadas. Uma transferência incerta mantém o pedido pendente; consultar/reconciliar antes de repetir. Reembolso autorizado da cobrança integral devolve também transporte, enquanto os fundos continuam retidos; nenhuma devolução cria reembolso automático. Pedidos/cotações DIRECT anteriores preservam o acordo original.
 
 Etapa 3 validada em V41: cadastro/aprovação de transportadores, tarifa do vendedor ou prestador escolhido, cotações e snapshots, carrinho/propostas, cobrança conjunta e distribuição durável. Nenhum serviço externo de pagamento é activado.
+
+## Devoluções e trocas
+
+Um pedido recebido pode ter um processo privado para a quantidade completa: devolução ou troca, motivo e evidências. O vendedor aceita/recusa; o comprador regista o envio de volta, o vendedor confirma a recepção e, na troca, o envio da substituição; o comprador conclui o acompanhamento. Pode pedir intervenção do gestor, conservando a etapa já alcançada. Decisões exigem motivo, versão e chave; gestores não decidem casos em que participam. Não é inventado prazo legal, nem alterado automaticamente dinheiro, stock ou o pedido original. Os participantes acordam transporte de retorno/substituição nas mensagens. Disputas e autorização financeira continuam nos controlos explícitos do pedido original; só as regras financeiras existentes podem autorizar reembolsos.
+
+Etapa 4: verify e PostgreSQL novo passaram com 197 testes; lint/tipos, cinco ficheiros unitários e build passaram. Percurso com recusa, gestor, anexo privado e substituição passou em 1440/390 px, com inspecção visual, mais onze cenários relacionados de conta/pedidos/pagamentos/avaliações/permissões. V43 activa; processo privado paginado, histórico imutável e nenhuma alteração automática em fundos/stock.
