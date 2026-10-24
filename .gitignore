@@ -33,3 +33,6 @@ Thumbs.db
 *.swo
 *.log
 logs/
+
+# Private backups and local runtime data
+/var/

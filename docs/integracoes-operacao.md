@@ -2,7 +2,7 @@
 
 ## Email e SMS
 
-Os serviços estão desligados por omissão. A API lê variáveis do processo: os exemplos do `.env` da raiz são encaminhados pelo Compose; se usar o serviço systemd local, acrescente as mesmas variáveis ao ambiente desse serviço antes de reiniciar. Não coloque segredos em `NEXT_PUBLIC_*` nem no Git.
+Os serviços estão desligados por omissão. A API lê variáveis do processo: os exemplos do `.env` da raiz são encaminhados pelo Compose e pelo script `scripts/run-api-local.py`. Num serviço próprio, acrescente as mesmas variáveis ao ambiente desse serviço antes de reiniciar. Não coloque segredos em `NEXT_PUBLIC_*` nem no Git.
 
 Configure `MUVI_NOTIFICATION_SECRET_KEY` com 32 bytes aleatórios em Base64 (`openssl rand -base64 32`), guarde-a num cofre e preserve-a nas cópias de segurança. Não rode a chave sem um plano para substituir os desafios pendentes. A aplicação recusa activar canais sem esta chave.
 
@@ -21,3 +21,56 @@ A outbox guarda referências, sem códigos nem contactos. O envio SMTP usa Messa
 É gerida pelo Keycloak, sem guardar palavras-passe na aplicação. Depois de preparar SMTP, configure `MUVI_KEYCLOAK_RESET_PASSWORD=true` e execute `python3 scripts/configure-keycloak-email.py` no servidor. O script lê `.env` e variáveis de ambiente, usa a credencial administrativa existente e actualiza somente SMTP e a opção de recuperação no realm. `MUVI_KEYCLOAK_ADMIN_URL` e `MUVI_SELLER_REALM` seleccionam a instância/realm. Não alarga a conta de serviço de inscrição de vendedores. Verifique entrega com uma conta de teste antes de disponibilizar recuperação. Não foi aplicado ao realm local porque ainda não existe fornecedor configurado.
 
 Referências: [SMTP no Spring Boot](https://docs.spring.io/spring-boot/reference/io/email.html), [administração e email no Keycloak](https://www.keycloak.org/docs/latest/server_admin/index.html).
+
+## Gateway de pagamentos
+
+`MUVI_PAYMENT_MODE` selecciona `simulator` (somente local/test), `unconfigured` (padrão fora desses perfis) ou `http`. Configure `MUVI_PAYMENT_GATEWAY_URL`, `MUVI_PAYMENT_GATEWAY_TOKEN` e `MUVI_PAYMENT_TIMEOUT_MS` (1 a 30000; padrão 10000). As credenciais nunca chegam ao browser. `simulation` e `paymentsAvailable` da sessão reflectem o adapter efectivo; em modo externo desaparecem os controlos de simulação. O comprador inicia a cobrança por `POST /api/payments/orders/{id}/capture`.
+
+Contrato da ponte, relativo ao URL base:
+
+- `PUT operations/{operationId}` com `Authorization: Bearer <token>` e `Idempotency-Key: <operationId>`.
+- JSON: `id`, `orderId`, `buyerId`, `sellerId`, `kind` (`CAPTURE`, `SETTLE`, `REFUND`), `amount` como string decimal exacta e `currency` (`MZN`). A ponte deve associar os participantes às contas/instrumentos autorizados no fornecedor e obter o consentimento necessário. Uma transferência envia o valor líquido; a comissão permanece no journal da aplicação.
+- Resposta 200/201/202: JSON com `id`, `orderId`, `kind`, `amount` **string**, `currency` e `status` (`PENDING`, `SUCCEEDED`, `FAILED`). Todos os dados devem coincidir com a operação. `SUCCEEDED` só pode representar um resultado confirmado pelo fornecedor. Não há callbacks públicos nesta versão: a confirmação é consultada.
+- `GET operations/{operationId}` devolve o mesmo contrato. 404 mantém a operação pendente; só o trabalho de envio repete o PUT com exactamente o mesmo ID e conteúdo. A ponte deve deduplicar de forma durável, incluindo depois de reinícios, timeouts e respostas perdidas; rejeitar conteúdo diferente sob o mesmo ID. Uma falha de consulta nunca significa automaticamente falha da cobrança.
+
+O HTTP do comprador grava primeiro a intenção, o pedido imutável e a tarefa PAYMENT_EXECUTE na mesma transacção. Só depois de essa transacção confirmar é que o worker contacta o fornecedor; reintentos consultam/repetem a referência original. Consultas GET não iniciam cobranças. O pedido original é conservado e imutável no PostgreSQL. Timeouts, erros de rede/HTTP, JSON inválido e valores divergentes mantêm a operação pendente com referência estável para reconciliação. Não libertam reservas nem confirmam fundos. Rejeição explícita exige tratamento operacional; não inventa sucesso. Referências de adapters anteriores são preservadas e aparecem nas divergências, sem serem reenviadas ao novo fornecedor. A reconciliação só consulta referências do adapter activo. Resolva operações antigas com o parceiro original antes de mudar de modo.
+
+A ponte é um ponto de integração a homologar quando escolher um fornecedor; não constitui integração nativa com M-Pesa, banco ou outro serviço. Não foram enviados fundos nem criadas contas financeiras. Antes de activar em produção, são necessários fornecedor, credenciais, associação de participantes, consentimento, regras de custódia/transferência e validação completa no sandbox do fornecedor. As regras existentes de recepção, autorização do comprador, disputas, idempotência, dinheiro exacto e journal equilibrado continuam obrigatórias.
+
+## Backups e recuperação
+
+`python3 scripts/backup.py` gera uma cópia consistente PostgreSQL em formato custom, com `manifest.json` e SHA-256, numa pasta 0700 com ficheiros 0600. `MUVI_BACKUP_DIR`, `MUVI_BACKUP_POSTGRES_CONTAINER`, `MUVI_BACKUP_DB` e `MUVI_BACKUP_DB_USER` seleccionam destino e base. Falhas conservam uma pasta `.partial`, que a recuperação rejeita. A cópia padrão inclui **apenas a base da aplicação**. Não inclui ficheiros, identidades ou segredos e deve ser complementada antes de um lançamento. As credenciais não são escritas nos logs nem no manifesto.
+
+Para um conjunto integral local, agende uma janela de manutenção, pare API/web, MinIO e todos os nós Keycloak, mantendo PostgreSQL activo. Defina `MUVI_BACKUP_MAINTENANCE=true` e execute `python3 scripts/backup.py --scope full`. O script verifica os serviços locais e contentores configurados; em instalações distribuídas é também responsabilidade do operador confirmar a ausência de outros nós/escritas. Inclui os volumes de ficheiros e de dados Keycloak e regista as respectivas imagens. Não inicia/paralisa serviços por si. A cópia de Keycloak H2 tem de ser restaurada com a imagem compatível; em produção com PostgreSQL faça também backup consistente da base de identidade (execute o script com `MUVI_BACKUP_DB=keycloak` e `MUVI_BACKUP_POSTGRES_CONTAINER` do servidor de identidade).
+
+Teste de recuperação, sempre numa base nova:
+
+```sh
+python3 scripts/restore-check.py /caminho/do/backup --database muvi_restore_validacao --drop-after-check
+```
+
+O script valida hashes e percursos dos arquivos, recusa nomes fora de `muvi_restore_*`, nunca substitui uma base existente, restaura numa transacção e verifica tabelas essenciais e equilíbrio do journal. Só remove a sua base isolada após sucesso quando `--drop-after-check` foi pedido; em falha preserva-a para diagnóstico. A base original não é alterada. A recuperação dos volumes de ficheiros/identidade deve ser ensaiada em **volumes novos e vazios**, com as imagens registadas, antes de apontar uma aplicação isolada para eles; não extraia arquivos sobre volumes activos. Valide login, fotografias, permissões e referências dos pedidos antes de qualquer troca operacional.
+
+Preserve `.env` e `MUVI_NOTIFICATION_SECRET_KEY` separadamente num cofre; os scripts não copiam segredos. Copie backups para armazenamento cifrado fora do host e defina retenção e frequência no agendador de infra-estrutura. Nenhum agendamento ou envio para armazenamento externo foi activado nesta implementação. Não apague cópias antigas até verificar uma recuperação recente.
+
+## Monitorização privada
+
+Active `observability` juntamente com o perfil da instalação. `MUVI_METRICS_ENABLED=true`, `MUVI_METRICS_TOKEN` (pelo menos 32 caracteres) e `MUVI_MANAGEMENT_PORT=9091` disponibilizam Prometheus na porta de gestão. O endereço padrão de gestão é loopback; em contentores, `MUVI_MANAGEMENT_ADDRESS=0.0.0.0` permite acesso apenas na rede interna, sem publicar a porta no host/proxy. O endpoint exige o token dedicado, independente do JWT dos utilizadores.
+
+Métricas de negócio sem dados pessoais: `muvi_payments_pending`, `muvi_payments_pending_age` (segundos), `muvi_outbox_pending` e `muvi_outbox_failed`. As regras em `infra/monitoring/alerts.yaml` cobrem indisponibilidade, pagamentos incertos, falhas e acumulação de tarefas. `compose.monitoring.yaml` fornece um Prometheus opcional; configure `MUVI_PROMETHEUS_IMAGE` com versão fixa e `MUVI_METRICS_TOKEN_FILE` apontando para um ficheiro privado com o mesmo token (sem newline adicional). Valide com `docker compose -f compose.yaml -f compose.monitoring.yaml --profile app --profile monitoring config --quiet`. Não inclui envio de alertas a terceiros; seleccione/configure o receptor de Alertmanager quando houver serviço definido.
+
+## Modelo de produção
+
+`compose.production.yaml` é uma configuração independente para um **novo host/projecto**, com imagens fixadas por variáveis, PostgreSQL separado para Keycloak, armazenamento privado e HTTPS por Caddy em `MUVI_APP_DOMAIN` e `MUVI_AUTH_DOMAIN`. Não importa o realm local nem contas demo. Não aplique sobre os volumes locais e não use o `.env.example` de desenvolvimento como credencial de produção. Crie um `.env.production` privado, use um nome de projecto distinto e valide sem iniciar:
+
+```sh
+docker compose --env-file .env.production -f compose.production.yaml config --quiet
+```
+
+Preencha todas as variáveis de imagem, domínios e credenciais exigidas; deixe pagamentos em `unconfigured` e email/SMS desligados até homologação. DNS/portas 80 e 443 são necessários para certificados. Provisione o realm `muvi`, clientes web/API, callbacks HTTPS, audience e papéis sem contas demo, configure o tema e a conta limitada de inscrição de vendedores. A API e MinIO não têm portas públicas. Valide primeiro em staging, incluindo criação de conta, compra, disputas, recuperação de credenciais e recuperação de backups. Ainda não existe domínio/fornecedor do utilizador e não foi feita publicação, nem emissão de certificados.
+
+Referências operacionais: [pg_dump e recuperação PostgreSQL](https://www.postgresql.org/docs/17/backup.html), [consistência de exportações Keycloak](https://www.keycloak.org/server/importExport), [reintentos idempotentes](https://stripe.com/blog/idempotency) (princípio do contrato; não indica integração com Stripe).
+
+Configuração do proxy e das métricas: [variáveis no Caddyfile](https://caddyserver.com/docs/caddyfile/concepts), [autenticação de scrape Prometheus](https://prometheus.io/docs/prometheus/latest/configuration/configuration/).
+
+A confirmação assíncrona é apresentada no pedido e actualizada periodicamente enquanto houver cobrança, transferência ou reembolso pendente. O botão de cobrança externa só aparece quando o adapter está disponível e a sessão não é de simulação.

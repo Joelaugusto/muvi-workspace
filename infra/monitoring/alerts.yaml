@@ -1,0 +1,23 @@
+groups:
+  - name: muvi-durable-work
+    rules:
+      - alert: MuviApiUnavailable
+        expr: up{job="muvi-api"} == 0
+        for: 2m
+        labels: { severity: critical }
+        annotations: { summary: "API Muvi indisponível para monitorização" }
+      - alert: MuviPendingPayments
+        expr: muvi_payments_pending_age > 900
+        for: 5m
+        labels: { severity: warning }
+        annotations: { summary: "Existem pagamentos incertos há mais de 15 minutos; reconciliar com o parceiro" }
+      - alert: MuviFailedJobs
+        expr: muvi_outbox_failed > 0
+        for: 5m
+        labels: { severity: warning }
+        annotations: { summary: "Existem tarefas duráveis com falhas; consultar operações" }
+      - alert: MuviOutboxBacklog
+        expr: muvi_outbox_pending > 100
+        for: 10m
+        labels: { severity: warning }
+        annotations: { summary: "A fila de tarefas Muvi tem atraso acumulado" }

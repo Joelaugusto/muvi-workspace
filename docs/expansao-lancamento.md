@@ -50,3 +50,15 @@ Sem fornecedor contratado, a integração financeira é uma ponte HTTP configur�
 Os backups devem ter permissões restritas, manifestos e verificação de integridade. O teste de recuperação usa exclusivamente uma nova base isolada, nunca a base de utilização. O Keycloak actual usa H2 persistido; uma cópia consistente exige paragem dos seus nós antes da cópia/exportação, em janela de manutenção. Não se executa essa paragem automaticamente. A monitorização fica na rede interna, com alertas para API indisponível, pagamentos incertos e tarefas falhadas/atrasadas; não publica dados nem métricas na internet.
 
 Etapa 5 concluída: verify com 155 testes (vinte específicos de PostgreSQL ignorados em H2) e suite PostgreSQL com os 155 aprovados. SMTP e SMS testados com capturas locais, sem fornecedores externos. Check, testes unitários, build e quatro cenários desktop/móvel de avisos/reclamações passaram; Compose validado.
+
+Ao mudar de parceiro, operações com referência de outro adapter não são reenviadas ao fornecedor novo. Permanecem nos registos e são assinaladas como divergências no relatório operacional; pagamentos pendentes continuam a exigir resolução com o parceiro original. Não se convertem operações simuladas em fundos reais.
+
+Antes de qualquer pedido ao gateway real, gravar a intenção financeira, o conteúdo imutável e uma tarefa PAYMENT_EXECUTE na mesma transacção do estado PROCESSING/PENDING. O HTTP inicial apenas agenda. O worker contacta a ponte numa transacção posterior; uma resposta incerta mantém a tarefa disponível para reintento com a mesma referência. Consultas GET nunca iniciam cobranças. O simulador local conserva a confirmação imediata dos seus testes.
+
+## Validação final da preparação operacional
+
+Em 24/10/2026, `./mvnw verify` passou com 164 testes (21 específicos de PostgreSQL ignorados em H2); a execução numa base PostgreSQL nova passou com os 164, sem ignorados. Lint, tipos, testes unitários e build Webpack do frontend passaram. As três configurações Compose foram validadas com parâmetros fictícios, sem publicação.
+
+O backup da base foi recuperado numa base isolada: 390 pedidos e 356 linhas de journal, com equilíbrio confirmado. As três guardas de recuperação passaram; a base original não foi alterada e a base de recuperação foi removida após sucesso. A cópia integral de ficheiros/Keycloak continua a exigir uma janela de manutenção e não foi executada.
+
+Etapa 6 concluída: gateway financeiro durável configurável, acompanhamento assíncrono na interface, métricas protegidas, modelos de implantação e scripts de backup/recuperação. Os 94 cenários E2E passaram no build local de produção, sem recarregamentos do compilador de desenvolvimento. Incluem casos de reclamação recuperados após reload, navegação pública, página do vendedor e confirmação assíncrona. Desktop e telemóvel foram inspeccionados; testes e build do frontend, Compose e `git diff --check` passaram. Integrações externas permanecem desligadas e não foi efectuada publicação.

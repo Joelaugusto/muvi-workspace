@@ -1,0 +1,6 @@
+{$MUVI_APP_DOMAIN} {
+    reverse_proxy web:3000
+}
+{$MUVI_AUTH_DOMAIN} {
+    reverse_proxy keycloak:8080
+}

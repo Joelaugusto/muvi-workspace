@@ -1,0 +1,128 @@
+# Modelo independente. Usar num host/projeto novo, com .env.production privado.
+# Não aplicar sobre os volumes locais. Provisionar o realm de produção sem contas demo.
+name: muvi-production
+services:
+  postgres:
+    image: ${MUVI_POSTGRES_IMAGE:?Fixe a versão da imagem PostgreSQL}
+    environment:
+      POSTGRES_DB: muvi
+      POSTGRES_USER: muvi
+      POSTGRES_PASSWORD: ${MUVI_DB_PASSWORD:?Defina uma credencial de produção}
+    volumes: [database:/var/lib/postgresql/data]
+    healthcheck:
+      test: [CMD-SHELL, "pg_isready -U muvi -d muvi"]
+      interval: 10s
+      retries: 15
+    restart: unless-stopped
+  identity-db:
+    image: ${MUVI_POSTGRES_IMAGE:?Fixe a versão da imagem PostgreSQL}
+    environment:
+      POSTGRES_DB: keycloak
+      POSTGRES_USER: keycloak
+      POSTGRES_PASSWORD: ${MUVI_KEYCLOAK_DB_PASSWORD:?Defina a credencial da base Keycloak}
+    volumes: [identity-database:/var/lib/postgresql/data]
+    healthcheck:
+      test: [CMD-SHELL, "pg_isready -U keycloak -d keycloak"]
+      interval: 10s
+      retries: 15
+    restart: unless-stopped
+  keycloak:
+    image: ${MUVI_KEYCLOAK_IMAGE:?Fixe a versão da imagem Keycloak}
+    command: [start]
+    environment:
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://identity-db:5432/keycloak
+      KC_DB_USERNAME: keycloak
+      KC_DB_PASSWORD: ${MUVI_KEYCLOAK_DB_PASSWORD}
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN_USERNAME:?Defina o administrador inicial}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?Defina uma credencial de produção}
+      KC_HTTP_ENABLED: "true"
+      KC_PROXY_HEADERS: xforwarded
+      KC_HOSTNAME: https://${MUVI_AUTH_DOMAIN:?Defina o domínio da autenticação}
+      MUVI_APP_ORIGIN: https://${MUVI_APP_DOMAIN:?Defina o domínio da aplicação}
+    volumes: ["./infra/keycloak/themes/muvi:/opt/keycloak/themes/muvi:ro"]
+    depends_on:
+      identity-db: {condition: service_healthy}
+    restart: unless-stopped
+  files:
+    image: ${MUVI_MINIO_IMAGE:?Fixe a versão da imagem MinIO}
+    command: [server, /data]
+    environment:
+      MINIO_ROOT_USER: ${MUVI_S3_ACCESS_KEY:?Defina uma credencial de armazenamento}
+      MINIO_ROOT_PASSWORD: ${MUVI_S3_SECRET_KEY:?Defina uma credencial de armazenamento}
+    volumes: [files:/data]
+    restart: unless-stopped
+  api:
+    image: ${MUVI_API_IMAGE:?Defina a imagem imutável da API}
+    environment:
+      SPRING_PROFILES_ACTIVE: production,observability
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/muvi
+      SPRING_DATASOURCE_USERNAME: muvi
+      SPRING_DATASOURCE_PASSWORD: ${MUVI_DB_PASSWORD}
+      KEYCLOAK_ISSUER: https://${MUVI_AUTH_DOMAIN}/realms/muvi
+      KEYCLOAK_JWKS: http://keycloak:8080/realms/muvi/protocol/openid-connect/certs
+      MUVI_FILES_STORAGE: s3
+      MUVI_S3_ENDPOINT: http://files:9000
+      MUVI_S3_ACCESS_KEY: ${MUVI_S3_ACCESS_KEY}
+      MUVI_S3_SECRET_KEY: ${MUVI_S3_SECRET_KEY}
+      MUVI_S3_BUCKET: muvi
+      MUVI_S3_CREATE_BUCKET: "true"
+      MUVI_SELLER_KEYCLOAK_URL: http://keycloak:8080
+      MUVI_SELLER_CLIENT_ID: ${MUVI_SELLER_CLIENT_ID:-muvi-seller-onboarding}
+      MUVI_SELLER_CLIENT_SECRET: ${MUVI_SELLER_CLIENT_SECRET:-}
+      MUVI_SELLER_ROLE_ID: ${MUVI_SELLER_ROLE_ID:-}
+      MUVI_COMMISSION_RATE: ${MUVI_COMMISSION_RATE:-0}
+      MUVI_PAYMENT_MODE: ${MUVI_PAYMENT_MODE:-unconfigured}
+      MUVI_PAYMENT_GATEWAY_URL: ${MUVI_PAYMENT_GATEWAY_URL:-}
+      MUVI_PAYMENT_GATEWAY_TOKEN: ${MUVI_PAYMENT_GATEWAY_TOKEN:-}
+      MUVI_PAYMENT_TIMEOUT_MS: ${MUVI_PAYMENT_TIMEOUT_MS:-10000}
+      MUVI_EMAIL_ENABLED: ${MUVI_EMAIL_ENABLED:-false}
+      MUVI_SMS_ENABLED: ${MUVI_SMS_ENABLED:-false}
+      MUVI_NOTIFICATION_SECRET_KEY: ${MUVI_NOTIFICATION_SECRET_KEY:-}
+      MUVI_SMTP_HOST: ${MUVI_SMTP_HOST:-}
+      MUVI_SMTP_PORT: ${MUVI_SMTP_PORT:-587}
+      MUVI_SMTP_USERNAME: ${MUVI_SMTP_USERNAME:-}
+      MUVI_SMTP_PASSWORD: ${MUVI_SMTP_PASSWORD:-}
+      MUVI_SMTP_AUTH: ${MUVI_SMTP_AUTH:-true}
+      MUVI_SMTP_STARTTLS: ${MUVI_SMTP_STARTTLS:-true}
+      MUVI_SMTP_SSL: ${MUVI_SMTP_SSL:-false}
+      MUVI_EMAIL_FROM: ${MUVI_EMAIL_FROM:-}
+      MUVI_SMS_GATEWAY_URL: ${MUVI_SMS_GATEWAY_URL:-}
+      MUVI_SMS_GATEWAY_TOKEN: ${MUVI_SMS_GATEWAY_TOKEN:-}
+      MUVI_METRICS_ENABLED: ${MUVI_METRICS_ENABLED:-false}
+      MUVI_METRICS_TOKEN: ${MUVI_METRICS_TOKEN:-}
+      MUVI_MANAGEMENT_ADDRESS: 0.0.0.0
+      MUVI_MANAGEMENT_PORT: 9091
+      SPRINGDOC_API_DOCS_ENABLED: "false"
+      SPRINGDOC_SWAGGER_UI_ENABLED: "false"
+    expose: ["8080", "9091"]
+    depends_on:
+      postgres: {condition: service_healthy}
+    restart: unless-stopped
+  web:
+    image: ${MUVI_WEB_IMAGE:?Defina a imagem imutável do frontend}
+    environment:
+      API_URL: http://api:8080
+      APP_ORIGIN: https://${MUVI_APP_DOMAIN}
+      KEYCLOAK_ISSUER: https://${MUVI_AUTH_DOMAIN}/realms/muvi
+      KEYCLOAK_INTERNAL_ISSUER: http://keycloak:8080/realms/muvi
+    depends_on: [api, keycloak]
+    restart: unless-stopped
+  edge:
+    image: ${MUVI_EDGE_IMAGE:?Fixe uma imagem Caddy 2}
+    environment:
+      MUVI_APP_DOMAIN: ${MUVI_APP_DOMAIN}
+      MUVI_AUTH_DOMAIN: ${MUVI_AUTH_DOMAIN}
+    ports: ["80:80", "443:443"]
+    volumes:
+      - ./infra/production/Caddyfile:/etc/caddy/Caddyfile:ro
+      - certificates:/data
+      - edge-config:/config
+    depends_on: [web, keycloak]
+    restart: unless-stopped
+volumes:
+  database:
+  identity-database:
+  files:
+  certificates:
+  edge-config:

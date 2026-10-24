@@ -171,7 +171,7 @@
 - Ao deixar o frontend local em execução para o utilizador, prefira o serviço `muvi-web-local.service` do systemd do utilizador descrito no README, independente do terminal. Preserve Node.js 24 no PATH, use Webpack se o Turbopack falhar e confirme HTTP 200 na aplicação e nas ofertas através do BFF.
 - Actualize documentação e estas instruções quando alterar contratos, regras ou comandos de execução.
 
-- A página inicial do gestor é `/operations`; ao abrir `/` ou `/demands` com sessão de gestor, encaminhe para operações sem mostrar o mercado. Valide a capacidade com a API, mantenha tokens no servidor e preserve a renovação pelo BFF. Dê destaque às disputas e atalhos para registos, tarefas e pedidos, sem inventar módulos de reclamações ou dados.
+- A página inicial do gestor é `/operations`; ao abrir `/` ou `/demands` com sessão de gestor, encaminhe para operações sem mostrar o mercado. Valide a capacidade com a API, mantenha tokens no servidor e preserve a renovação pelo BFF. Dê destaque às disputas e atalhos para registos, tarefas e pedidos, com acesso às reclamações implementadas e sem inventar dados.
 
 - Na gestão, pagine todos os pedidos na API em grupos de 20, com ordem estável e contagem global. Preserve o detalhe e a página nas actualizações, ignore respostas antigas e conserve a lista após falhas. Evite carregar simultaneamente a lista antiga de 500 pedidos no resumo.
 
@@ -198,3 +198,5 @@ A interface e o login disponibilizam português (por omissão), inglês, francê
 - Reclamações são privadas do autor e da gestão, com listas de vinte, versões e histórico imutável. Exija motivo nas decisões, rejeite decisão sobre caso próprio e preserve idempotência de criação/mensagens/decisões. A denúncia não altera automaticamente fundos, stock ou anúncios.
 
 - Email/SMS são opt-in, desligados por omissão, com contactos privados confirmados por códigos cifrados de dez minutos/cinco tentativas. Preserve avisos internos e envie externamente por tarefas separadas, voltando a validar preferência e participação. Não exponha contactos/códigos na outbox/logs; SMTP pode duplicar após aceitação incerta.
+
+- Pagamentos externos usam ponte configurável, HTTPS e IDs duráveis, com pedidos imutáveis. Respostas incertas ficam pendentes; nunca converta referências de outro parceiro. Preserve o simulador apenas em local/test e derive simulation/paymentsAvailable do adapter. Backups são privados e a recuperação automática só cria bases muvi_restore_*; métricas exigem token dedicado e rede interna.

@@ -34,9 +34,16 @@ env.update({
     "KEYCLOAK_JWKS": "http://localhost:8081/realms/muvi/protocol/openid-connect/certs",
 })
 env["MUVI_COMMISSION_RATE"] = values.get("MUVI_COMMISSION_RATE", "0")
-for key in ("MUVI_SELLER_KEYCLOAK_URL", "MUVI_SELLER_REALM", "MUVI_SELLER_CLIENT_ID", "MUVI_SELLER_CLIENT_SECRET", "MUVI_SELLER_ROLE_ID"):
-    if values.get(key):
-        env[key] = values[key]
+# O arranque local respeita os mesmos parâmetros de integração do Compose.
+# Os canais continuam desligados quando as variáveis não estiverem definidas.
+integration_prefixes = (
+    "MUVI_SELLER_", "MUVI_PAYMENT_", "MUVI_EMAIL_", "MUVI_SMS_",
+    "MUVI_SMTP_", "MUVI_NOTIFICATION_", "MUVI_METRICS_",
+    "MUVI_MANAGEMENT_", "MUVI_INTEGRATIONS_",
+)
+for key, value in values.items():
+    if key.startswith(integration_prefixes):
+        env[key] = value
 wrapper = "mvnw.cmd" if os.name == "nt" else "./mvnw"
 try:
     result = subprocess.run(

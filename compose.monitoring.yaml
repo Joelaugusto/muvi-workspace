@@ -1,0 +1,24 @@
+# Opcional: unir ao Compose principal; preparar primeiro o ficheiro secreto privado.
+services:
+  api:
+    environment:
+      SPRING_PROFILES_ACTIVE: local,observability
+      MUVI_MANAGEMENT_ADDRESS: 0.0.0.0
+      MUVI_METRICS_ENABLED: "true"
+      MUVI_METRICS_TOKEN: ${MUVI_METRICS_TOKEN:?Defina um token de métricas com 32 ou mais caracteres}
+    expose: ["9091"]
+  prometheus:
+    profiles: ["monitoring"]
+    image: ${MUVI_PROMETHEUS_IMAGE:?Defina uma imagem Prometheus com versão fixa}
+    ports: ["127.0.0.1:9090:9090"]
+    volumes:
+      - ./infra/monitoring/prometheus.yaml:/etc/prometheus/prometheus.yml:ro
+      - ./infra/monitoring/alerts.yaml:/etc/prometheus/alerts.yaml:ro
+      - muvi-metrics:/prometheus
+    secrets: [muvi_metrics_token]
+    depends_on: [api]
+secrets:
+  muvi_metrics_token:
+    file: ${MUVI_METRICS_TOKEN_FILE:?Indique o ficheiro privado com o mesmo token de métricas}
+volumes:
+  muvi-metrics:

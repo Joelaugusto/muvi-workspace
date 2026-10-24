@@ -155,3 +155,11 @@ A pesquisa tolera erros de escrita com índices de trigramas e distância de edi
 ## Categorias e subcategorias
 
 O mercado e as procuras oferecem 16 categorias e 81 subcategorias, incluindo Electrónica/Telemóveis, Veículos e peças/Automóveis e Moda e acessórios/Calçado. Seleccione a categoria e depois a subcategoria para refinar a pesquisa ou classificar uma publicação. Os nomes estão disponíveis nos seis idiomas; mudar de categoria limpa a subcategoria. A categoria geral continua a mostrar anúncios antigos sem subcategoria. Consulte [o contrato e a política](docs/mvp-experiencia.md#categorias-e-subcategorias).
+
+## Expansão e integrações configuráveis
+
+Produtos podem ser editados com revisão e galeria; o mercado combina filtros de preço, disponibilidade e atributos. Vendedores têm página pública e apresentação própria. Clientes abrem reclamações privadas e gestores respondem/decidem com histórico. Conta → Notificações permite contactos verificados e opt-in quando email/SMS estiverem configurados.
+
+Os fornecedores são seleccionados por variáveis de ambiente; integrações reais ficam desligadas até configuração e homologação. Consulte [contratos, pagamentos, SMTP/SMS, backups e monitorização](docs/integracoes-operacao.md) e [as seis etapas e validações](docs/expansao-lancamento.md). `compose.production.yaml` é um modelo independente para nova implantação com imagens/domínios/credenciais próprios; os exemplos estão em `infra/production/env.example`. Nenhuma publicação ou serviço externo foi activado.
+
+Teste as guardas de recuperação com `python3 -m unittest discover -s tests -v`. Uma cópia da base pode ser criada com `python3 scripts/backup.py`; o modo integral requer manutenção documentada. A recuperação de teste só aceita uma base nova `muvi_restore_*`.
