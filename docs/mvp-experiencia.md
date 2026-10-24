@@ -20,6 +20,10 @@ A configuração local usa os recursos Users (`map-roles`) e Roles (`map-role` l
 
 A validação desta etapa passou em `./mvnw verify` e nos 89 testes em PostgreSQL novo e isolado, com ambas as localizações Flyway. Passaram também `pnpm check`, os seis testes unitários, o build Webpack e os 50 cenários de navegador com API/Keycloak reais. O novo percurso cobre registo, privacidade, recusa, novo pedido, aprovação, activação e renovação da sessão, mantendo comprador sem conceder gestor. A conta de serviço não tem papéis `realm-management` e recebeu 403 ao tentar listar utilizadores e clientes. A interface foi inspeccionada em desktop e telemóvel, com verificação de ausência de overflow; Compose, formatação e `git diff --check` passaram nos três repositórios.
 
+## Avaliar o vendedor na página pública
+
+Na página do vendedor, “Avaliar vendedor” permite escolher uma compra concluída, atribuir de 1 a 5 estrelas e escrever um comentário obrigatório até 1.000 caracteres. A consulta de compras é privada, paginada em grupos de dez e inclui o histórico de empresas em que a conta tem permissão de negociação, sem depender dos pedidos recentes. Visitantes e gestores apenas consultam as avaliações públicas. Uma compra permite uma avaliação do vendedor, independente da avaliação do produto; reenvio idêntico é seguro e conteúdo diferente devolve conflito. A publicação actualiza a lista e a média sem sair da página. O formulário dos pedidos continua disponível. As avaliações publicadas são imutáveis, também no PostgreSQL, e a leitura pública omite identificadores privados das compras.
+
 ## Fotos e avaliações de produtos
 
 Cada produto pode ter até oito fotografias públicas, ordenadas, com a primeira como imagem principal. O vendedor pode remover ou escolher a principal antes de publicar. Cada ficheiro mantém os formatos PNG/JPEG/WebP, o limite de 5 MB e a verificação de propriedade. `imageUrl` continua a identificar a principal para clientes e produtos antigos; `imageUrls` contém a galeria. A lista é parte do conteúdo idempotente do produto. A galeria pública permite seleccionar miniaturas e ampliar as imagens sem alterar as condições dos pedidos.
