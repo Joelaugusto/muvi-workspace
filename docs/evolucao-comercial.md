@@ -4,8 +4,8 @@ Pedido do utilizador: implementar as seis prioridades e criar commits entre etap
 
 1. Privacidade das avaliações antigas — concluída. Manter o contrato de lista, removendo identificadores privados; testar leitura pública.
 2. Moderação — concluída. Anúncios e vendedores, motivo, contestação e histórico; pedidos e fundos existentes preservados.
-3. Entrega no checkout — levantamento/entrega, custo visível e snapshot financeiro exacto; política de tarifa em clarificação.
-4. Devoluções e trocas — pedido, evidências, resposta e gestão; política em clarificação, sem novas transferências automáticas.
+3. Entrega no checkout e transportadores — concluída. Tarifas configuráveis, escolha do cliente e snapshot exacto.
+4. Devoluções e trocas — pedido, evidências, resposta e gestão, sem reembolsos automáticos.
 5. Conversa antes da compra — conversa privada ligada à oferta, participantes autorizados, mensagens e notificações duráveis.
 6. Evolução das avaliações — resposta do vendedor e denúncia de comentários, preservando a avaliação original e privacidade.
 
@@ -20,3 +20,15 @@ Actualização da etapa 3: o utilizador pediu tarifa por distância personalizá
 Suspensões são decisões explícitas do gestor com motivo, versão e idempotência; o gestor não decide sobre a sua própria actividade. A suspensão de vendedor bloqueia novas publicações e todas as suas ofertas; a de anúncio bloqueia só esse anúncio. A pesquisa exclui suspensos antes de contar/paginar; os links directos mostram indisponibilidade. Pausas voluntárias mantêm-se após repor moderação. Pedidos existentes, mensagens, entregas, recepção e decisões financeiras continuam com os participantes originais. A decisão disputa os locks das ofertas com novas compras. O próprio vendedor ou OWNER da empresa pode contestar uma suspensão; membros autorizados podem consultar o histórico privado. Uma contestação fica pendente até decisão fundamentada do gestor. Não altera fundos, stock ou contas Keycloak.
 
 Etapa 2: 173 testes passaram no PostgreSQL isolado, incluindo concorrência, imutabilidade e preservação de pedidos. Verify, lint/tipos, testes unitários, build Webpack e oito cenários de navegador passaram; moderação inspeccionada em 1440/390 px. Rotas `/operations/moderation` e `/account/moderation`; seis idiomas.
+
+## Transporte e preços revistos
+
+Transportadores são vendedores/pessoas ou empresas com apresentação e tarifa próprias, sujeitos a aprovação do gestor antes de receber novas selecções. O próprio ou OWNER edita o cadastro; versões, chaves e histórico preservam decisões. A suspensão comercial também retira transportadores da escolha pública. A tarifa é base + preço por quilómetro inteiro arredondado para cima, sobre distância aproximada em linha recta entre oferta e destino; a cobertura inclui raio de recolha e distância máxima. O vendedor pode configurar entrega própria por distância ou preço fixo, e permitir levantamento gratuito. Nenhuma tarifa paga é inventada por omissão.
+
+A cotação é privada da conta, inclui endereço/destino e expira entre dez e quinze minutos. Mudanças de endereço, oferta, cadastro ou preço obrigam a rever; a mesma cotação não cria dois pedidos. A escolha e preço são snapshots imutáveis do pedido. O carrinho valida todas as selecções na mesma transacção e conserva reenvios idempotentes. Sem cotação, clientes antigos conservam o transporte combinado do contrato anterior, sem serviço atribuído nem nova taxa.
+
+A escolha financeira final é PLATFORM, conforme as regras abaixo. A validação anterior de transporte DIRECT passou em 182 testes PostgreSQL e dois percursos de navegador. A adaptação financeira conjunta passou em verify com 185 testes (24 exclusivos de PostgreSQL ignorados no H2); a validação final passou em 186 testes PostgreSQL, 99 cenários completos de navegador, lint/tipos, testes unitários e build. Checkout inspeccionado em 1440/390 px.
+
+Actualização confirmada pelo utilizador: novas cotações passam a PLATFORM. A cobrança inclui produtos e transporte; a distribuição só começa depois da recepção e autorização explícitas do comprador. A comissão existente incide apenas sobre produtos. Entrega própria é transferida ao vendedor; transportador independente recebe uma operação TRANSPORT separada, com referência estável, sem comissão adicional. Só concluir o pedido quando todas as transferências necessárias estiverem confirmadas. Uma transferência incerta mantém o pedido pendente; consultar/reconciliar antes de repetir. Reembolso autorizado da cobrança integral devolve também transporte, enquanto os fundos continuam retidos; nenhuma devolução cria reembolso automático. Pedidos/cotações DIRECT anteriores preservam o acordo original.
+
+Etapa 3 validada em V41: cadastro/aprovação de transportadores, tarifa do vendedor ou prestador escolhido, cotações e snapshots, carrinho/propostas, cobrança conjunta e distribuição durável. Nenhum serviço externo de pagamento é activado.
