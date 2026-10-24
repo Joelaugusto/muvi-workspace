@@ -6,7 +6,7 @@ Pedido do utilizador: implementar as seis prioridades e criar commits entre etap
 2. Moderação — concluída. Anúncios e vendedores, motivo, contestação e histórico; pedidos e fundos existentes preservados.
 3. Entrega no checkout e transportadores — concluída. Tarifas configuráveis, escolha do cliente e snapshot exacto.
 4. Devoluções e trocas — concluída; pedido, evidências, resposta e gestão, sem reembolsos automáticos.
-5. Conversa antes da compra — conversa privada ligada à oferta, participantes autorizados, mensagens e notificações duráveis.
+5. Conversa antes da compra — concluída; conversa privada ligada à oferta, participantes autorizados, mensagens e notificações duráveis.
 6. Evolução das avaliações — resposta do vendedor e denúncia de comentários, preservando a avaliação original e privacidade.
 
 Cada etapa inclui testes das regras, validação apropriada, documentação e commits nos repositórios afectados antes da etapa seguinte. Integrações externas continuam configuráveis e desligadas por omissão. Não acrescentar variantes, pesquisas guardadas ou integrações reais a este pedido.
@@ -38,3 +38,9 @@ Etapa 3 validada em V41: cadastro/aprovação de transportadores, tarifa do vend
 Um pedido recebido pode ter um processo privado para a quantidade completa: devolução ou troca, motivo e evidências. O vendedor aceita/recusa; o comprador regista o envio de volta, o vendedor confirma a recepção e, na troca, o envio da substituição; o comprador conclui o acompanhamento. Pode pedir intervenção do gestor, conservando a etapa já alcançada. Decisões exigem motivo, versão e chave; gestores não decidem casos em que participam. Não é inventado prazo legal, nem alterado automaticamente dinheiro, stock ou o pedido original. Os participantes acordam transporte de retorno/substituição nas mensagens. Disputas e autorização financeira continuam nos controlos explícitos do pedido original; só as regras financeiras existentes podem autorizar reembolsos.
 
 Etapa 4: verify e PostgreSQL novo passaram com 197 testes; lint/tipos, cinco ficheiros unitários e build passaram. Percurso com recusa, gestor, anexo privado e substituição passou em 1440/390 px, com inspecção visual, mais onze cenários relacionados de conta/pedidos/pagamentos/avaliações/permissões. V43 activa; processo privado paginado, histórico imutável e nenhuma alteração automática em fundos/stock.
+
+## Conversa antes da compra
+
+Uma conversa privada liga uma oferta a um comprador pessoal. Iniciar exige comprador, oferta activa e ausência de participação própria no vendedor. A primeira mensagem cria a conversa; voltar à mesma oferta reutiliza-a. Conversas existentes mantêm consulta e mensagens dos participantes autorizados mesmo após pausa da oferta ou perda do papel comercial. OWNER/TRADER escrevem; VIEWER consulta. A gestão tem apenas consulta por rota operacional, sem enviar mensagens comerciais. Mensagens e anexos são privados, imutáveis, idempotentes, paginados e com notificações internas duráveis. A conversa não altera preços, stock ou condições financeiras; negociar uma procura ou comprar continua nos percursos próprios.
+
+Etapa 5: verify e PostgreSQL novo passaram com 207 testes; lint/tipos, cinco ficheiros unitários e build passaram. Dois percursos de conversa em 1440/390 px verificaram anexo privado e resposta perdida sem duplicação, com inspecção visual; outros doze cenários de oferta/conta/papéis/idiomas passaram. V45 activa.
