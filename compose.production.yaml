@@ -104,6 +104,7 @@ services:
     environment:
       API_URL: http://api:8080
       APP_ORIGIN: https://${MUVI_APP_DOMAIN}
+      SEO_INDEXING_ENABLED: ${MUVI_SEO_INDEXING_ENABLED:-false}
       KEYCLOAK_ISSUER: https://${MUVI_AUTH_DOMAIN}/realms/muvi
       KEYCLOAK_INTERNAL_ISSUER: http://keycloak:8080/realms/muvi
     depends_on: [api, keycloak]
