@@ -236,6 +236,10 @@ A página da oferta apresenta no fim, depois das avaliações, outros produtos d
 
 A consulta pública `GET /api/offers/{id}/related?page=0` devolve uma página com contagem global e os mesmos dados dos cards do mercado e não guarda histórico do visitante. A secção reutiliza cards, favoritos autorizados e grelha responsiva do mercado (duas colunas no telemóvel). A primeira página é lida no servidor sem bloquear o detalhe; as seguintes passam pelo BFF e são acrescentadas sem repetir produtos nem deslocar a lista anterior. A aproximação do fim da grelha carrega a página seguinte; mantém botão manual, opção de desactivar o automatismo e fim explícito. Falhas conservam os produtos existentes e exigem nova tentativa, sem reintentos automáticos; sair da oferta cancela/ignora respostas pendentes. Sem resultados não aparece a secção e, em falhas, apresenta mensagem e acesso ao mercado. Disponível nos seis idiomas.
 
+## Variantes de produto
+
+As variantes de produto permitem tamanho, cor e capacidade com preço e stock próprios por combinação/vendedor, escolhidos na página da oferta e identificados no carrinho/pedido. Consulte [o contrato e as regras de variantes](variantes-produto.md).
+
 ## SEO e partilha pública
 
 Ofertas e vendedores têm título, descrição, URL canónico sem parâmetros de compra e metadados Open Graph/Twitter próprios, produzidos no servidor também para crawlers sem JavaScript. A origem vem exclusivamente de `APP_ORIGIN`, nunca do Host recebido nem do endereço interno da API. Os textos dos utilizadores são preservados; mensagens de indisponibilidade e apresentação por omissão acompanham os seis idiomas. Identificadores inexistentes devolvem 404; uma falha da API apresenta indisponibilidade com noindex e sem inventar dados estruturados.
