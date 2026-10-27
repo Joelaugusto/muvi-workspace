@@ -48,3 +48,17 @@ A interface expõe os três campos nos filtros adicionais, conserva os valores s
 ### Etapa 3 concluída
 
 Normalização partilhada entre publicação e pesquisa, índices PostgreSQL V55 e filtros na base antes da contagem/paginação. Pesquisas guardadas conservam as opções e a identidade anterior sem opções. `verify`: 245 testes, 28 próprios de PostgreSQL ignorados em H2; os 245 passaram na base PostgreSQL isolada. Lint/tipos, seis ficheiros unitários, build Webpack e Compose válidos. Dezasseis cenários E2E passaram: filtros adicionais/variantes, paginação, falhas/respostas antigas, pesquisas guardadas e compra de variantes, incluindo 1440/390 px. Capturas desktop/telemóvel inspeccionadas; dados de teste desactivados sem apagar históricos.
+
+## Etapa 4 — contrato
+
+Importação privada por vendedor pessoal, até 200 registos e 512 KiB UTF-8, separador vírgula, aspas RFC 4180 e cabeçalhos fechados. Um modelo descarregável identifica as colunas. `CREATE` agrupa novas ofertas pelo `product_key`, com dados de produto/condições iguais e até 50 combinações únicas; uma oferta simples usa uma única linha sem opções. `RESTOCK` adiciona um lote identificado a uma oferta existente própria ou de empresa com permissão de negociação, com quantidade positiva, local e validade opcional. Não substitui saldos nem reservas existentes.
+
+A pré-visualização normaliza valores e apresenta erros por registo/coluna, sem alterar produtos ou stock. Confirmação exige ID privado, fingerprint e versão da pré-visualização imutável de 24 horas; qualquer erro impede todo o lote. Revalida papel, propriedade, restrições e conflitos de lotes, bloqueia conta/ofertas por ordem estável e grava tudo numa transacção. A confirmação é idempotente por pré-visualização, incluindo após resposta perdida; mantém recibo com IDs criados e movimentos existentes. Limite de vinte pré-visualizações pendentes por conta; elimina pendentes expiradas ao criar outra. Pedidos, fundos e reservas não são alterados.
+
+Referências de fluxo: [CSV da Shopify](https://help.shopify.com/en/manual/products/import-export/using-csv); leitura RFC 4180 com [Apache Commons CSV 1.14.1](https://commons.apache.org/proper/commons-csv/), sem executar células nem obter URLs de ficheiros remotos.
+
+Pré-visualizações pendentes podem ser descartadas pelo próprio autor; recibos confirmados não são removidos. CREATE tem semântica de criação: uma nova pré-visualização confirmada cria novos produtos, mesmo que o ficheiro seja igual. Reposições usam RESTOCK e código único de lote.
+
+### Etapa 4 concluída
+
+V56 conserva pré-visualizações e recibos privados; Commons CSV 1.14.1 lê aspas, vírgulas, BOM e cabeçalhos com validação. Cinco cenários de integração cobrem ausência de efeitos na pré-visualização, atomicidade, precisão, permissões, isolamento, reposições/confirmacões concorrentes, conflitos posteriores, chaves, limites, ficheiros ambíguos e descarte. `verify`: 250 testes, 28 PostgreSQL ignorados em H2; os 250 passaram no PostgreSQL isolado. Lint/tipos, seis ficheiros unitários, build Webpack e Compose passaram. Os dois percursos CSV desktop/telemóvel passaram, incluindo modelo, erro por coluna, descarte, recuperação, confirmação e reposição; os dois percursos de variantes também passaram. Capturas finais com preço/mínimo e tabela móvel inspeccionadas. Ofertas de teste foram pausadas.
