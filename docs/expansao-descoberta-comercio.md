@@ -72,3 +72,17 @@ Abandono mostra adições sem pedido nas 24 horas seguintes (apenas depois de co
 ### Etapa 5 concluída
 
 V57 guarda observações deduplicadas, pesquisas agregadas, episódios efectivos de carrinho e o início da instrumentação, com retenção própria de 90 dias. Seis testes de integração verificam privacidade, visitas próprias/pausas, concorrência, paginação global, variantes parciais, pesquisas sem contactos, limites/retenção e funil real com conversas, carrinhos, pagamento simulado e relógio controlado para completar 24 horas. `verify`: 256 testes, 28 PostgreSQL ignorados em H2; os 256 passaram no PostgreSQL isolado. Lint/tipos, seis ficheiros unitários, build Webpack e Compose válidos. Os dois percursos completos dos indicadores passaram em desktop/telemóvel, incluindo cookie HttpOnly, DNT e recusa de vendedor alheio; sete regressões de variantes/i18n passaram. Capturas finais inspeccionadas; títulos longos quebram sem alargar a página. Instrumentação não inicia pagamentos nem altera snapshots ou históricos comerciais.
+
+## Etapa 6 — contrato
+
+Cada oferta/variante pode ter até dez escalões de preço em MZN. Quantidades inteiras estritamente crescentes acima do mínimo da oferta; preços positivos exactos e estritamente decrescentes abaixo do preço base. O último escalão atingido aplica o preço unitário a todas as unidades dessa oferta, sem somar variantes nem produtos. Sem escalões mantém-se o preço base. Gestão exige vendedor/negociador autorizado, versão, bloqueio da oferta e reenvio idêntico da revisão anterior; alterações incompatíveis de preço base/mínimo são recusadas até ajustar os escalões explicitamente.
+
+A oferta pública apresenta a tabela e o preço da quantidade escolhida. A revisão antes da compra obtém preço/condições actuais e uma identidade da oferta, configuração, comprador e quantidade; alterações posteriores exigem nova revisão. Compras directas com escalões exigem essa revisão. O carrinho integra o preço aplicado na revisão já existente e conserva confirmação integral/idempotente. Propostas mantêm preços negociados; quando o preço de uma nova proposta é omitido, usa o escalão actual da quantidade, conservando o snapshot a partir daí.
+
+Pedidos novos conservam preço exacto, quantidade e snapshot imutável do preço base, mínimo do escalão aplicado e versão de configuração. Mudanças posteriores não alteram compras, reservas, cobranças ou condições negociadas. Ofertas e pedidos antigos continuam legíveis; a API antiga sem revisão permanece compatível apenas quando não há escalões. Não inicia pagamentos automaticamente.
+
+Modelo de aplicação por quantidade: [preços por volume da Shopify](https://help.shopify.com/en/manual/b2b/catalogs/quantity-pricing).
+
+### Etapa 6 concluída
+
+V58 guarda configurações/snapshots e V59 impede alterações ao snapshot no PostgreSQL. Seis cenários de integração e dois de domínio verificam preços exactos sobre todas as unidades, limites/moeda, propriedade, versões/reenvios, alterações concorrentes, revisão desactualizada, checkout atómico/idempotente, propostas preservadas e imutabilidade no PostgreSQL. `verify`: 264 testes, 29 próprios de PostgreSQL ignorados em H2; os 264 passaram no PostgreSQL isolado. Lint/tipos, sete ficheiros unitários (incluindo quantidades acima de 2^53), build Webpack e Compose válidos. Os dois percursos de volume em 1440/390 px e quatro regressões de variantes/transporte passaram. Capturas do resumo revisto inspeccionadas; os pedidos de teste foram cancelados e apenas os seus artigos removidos dos carrinhos, preservando dados existentes.
