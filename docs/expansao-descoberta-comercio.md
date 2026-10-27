@@ -38,3 +38,13 @@ Preço/estado e movimentos de stock gravam sinais na outbox na mesma transacçã
 V53/V54 guardam configurações, moeda e observações separadas. `verify` passou com 241 testes (28 específicos de PostgreSQL ignorados em H2); os 241 passaram no PostgreSQL isolado, sem omissões. Quatro cenários específicos verificam preço exacto, reservas/libertação reais com pedidos, regresso de disponibilidade, stock baixo, validade, permissões, versões/reenvios, privacidade, remoção e observações concorrentes sem duplicação.
 
 Lint, tipos, seis ficheiros unitários e build Webpack passaram. Os seis cenários de navegador de alertas, pesquisas guardadas e variantes passaram em 1440/390 px; os formulários de comprador/vendedor foram inspeccionados visualmente. Acompanhamentos de teste foram interrompidos, ofertas de teste pausadas e pedidos de teste cancelados, preservando os históricos. Nenhuma operação financeira real foi iniciada.
+
+## Etapa 3 — contrato
+
+O Mercado aceita `size`, `color` e `capacity` opcionais, até 24 caracteres por valor, normalizados como as opções publicadas (Unicode NFKC e espaços), com comparação exacta sem distinguir maiúsculas/minúsculas. Combinar opções exige a mesma oferta concreta; não mistura combinações de um produto. Ofertas antigas sem variante continuam visíveis sem esses filtros e são excluídas quando uma opção é exigida. Todos os filtros, disponibilidade, moderação, FTS e ordenação são aplicados na base antes da contagem/paginação.
+
+A interface expõe os três campos nos filtros adicionais, conserva os valores submetidos na continuação e ignora respostas antigas. Guardar uma pesquisa conserva também estas opções. A identidade das pesquisas antigas sem filtros de variante mantém-se para recuperar reenvios idempotentes anteriores à extensão do contrato.
+
+### Etapa 3 concluída
+
+Normalização partilhada entre publicação e pesquisa, índices PostgreSQL V55 e filtros na base antes da contagem/paginação. Pesquisas guardadas conservam as opções e a identidade anterior sem opções. `verify`: 245 testes, 28 próprios de PostgreSQL ignorados em H2; os 245 passaram na base PostgreSQL isolada. Lint/tipos, seis ficheiros unitários, build Webpack e Compose válidos. Dezasseis cenários E2E passaram: filtros adicionais/variantes, paginação, falhas/respostas antigas, pesquisas guardadas e compra de variantes, incluindo 1440/390 px. Capturas desktop/telemóvel inspeccionadas; dados de teste desactivados sem apagar históricos.
