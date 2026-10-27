@@ -86,3 +86,15 @@ Modelo de aplicação por quantidade: [preços por volume da Shopify](https://he
 ### Etapa 6 concluída
 
 V58 guarda configurações/snapshots e V59 impede alterações ao snapshot no PostgreSQL. Seis cenários de integração e dois de domínio verificam preços exactos sobre todas as unidades, limites/moeda, propriedade, versões/reenvios, alterações concorrentes, revisão desactualizada, checkout atómico/idempotente, propostas preservadas e imutabilidade no PostgreSQL. `verify`: 264 testes, 29 próprios de PostgreSQL ignorados em H2; os 264 passaram no PostgreSQL isolado. Lint/tipos, sete ficheiros unitários (incluindo quantidades acima de 2^53), build Webpack e Compose válidos. Os dois percursos de volume em 1440/390 px e quatro regressões de variantes/transporte passaram. Capturas do resumo revisto inspeccionadas; os pedidos de teste foram cancelados e apenas os seus artigos removidos dos carrinhos, preservando dados existentes.
+
+## Etapa 7 — contrato
+
+Dois PDF privados por pedido: `summary` com resumo/condições comerciais e `preparation` com guia de preparação/entrega. Participantes e membros com consulta autorizada podem descarregar; gestores usam apenas a rota operacional. UUID conhecido não concede acesso. As respostas são anexos application/pdf com cache privado desactivado, sem ficheiros públicos nem URLs de uploads.
+
+Valores, produto/variante, unidade, quantidade, endereço, condições, transporte e escalão aplicado vêm exclusivamente dos snapshots do pedido; nomes de participantes usam os registos actuais com IDs estáveis. O estado e a data de emissão identificam a consulta actual, sem inventar recepção, pagamento ou expedição. A guia não altera logística/fundos e adapta as instruções ao estado. Pedidos antigos sem transporte/escalão continuam disponíveis. Seis idiomas para rótulos, MZN e Africa/Maputo; conteúdo dos utilizadores mantém-se.
+
+Renderização Java com Apache FOP 2.12 e fontes Noto incluídas/licenciadas, suporte a escrita árabe/indiana e CJK, paginação e fontes incorporadas. Recursos apenas do classpath, XML escapado e resolução externa bloqueada; não consulta produtos actuais nem executa URLs dos campos. Os PDF são gerados após autorização, sem guardar cópias públicas. Validação inclui extracção e inspecção visual com Poppler.
+
+### Etapa 7 concluída
+
+API com duas descargas privadas por pedido e rotas separadas para participantes/gestão. Fontes Noto licenciadas incorporadas, rótulos nos seis idiomas, selecção explícita por escrita e RTL; os documentos conservam valores exactos e os snapshots, sem consultar o catálogo actual. Cinco testes novos cobrem isolamento, gestão, idiomas fechados, alterações posteriores, paginação de condições extensas, caracteres mistos e valores acima de 2^53. `verify`: 269 testes, 29 PostgreSQL ignorados em H2; os 269 passaram no PostgreSQL isolado. Lint/tipos, sete ficheiros unitários, build Webpack e Compose passaram. As duas descargas em 1440/390 px e sete regressões de volume/i18n passaram; PDFs renderizados com Poppler e capturas de desktop/telemóvel inspeccionadas. Pedidos de teste cancelados e ofertas pausadas.
