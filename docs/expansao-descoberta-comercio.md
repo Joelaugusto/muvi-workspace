@@ -98,3 +98,23 @@ Renderização Java com Apache FOP 2.12 e fontes Noto incluídas/licenciadas, su
 ### Etapa 7 concluída
 
 API com duas descargas privadas por pedido e rotas separadas para participantes/gestão. Fontes Noto licenciadas incorporadas, rótulos nos seis idiomas, selecção explícita por escrita e RTL; os documentos conservam valores exactos e os snapshots, sem consultar o catálogo actual. Cinco testes novos cobrem isolamento, gestão, idiomas fechados, alterações posteriores, paginação de condições extensas, caracteres mistos e valores acima de 2^53. `verify`: 269 testes, 29 PostgreSQL ignorados em H2; os 269 passaram no PostgreSQL isolado. Lint/tipos, sete ficheiros unitários, build Webpack e Compose passaram. As duas descargas em 1440/390 px e sete regressões de volume/i18n passaram; PDFs renderizados com Poppler e capturas de desktop/telemóvel inspeccionadas. Pedidos de teste cancelados e ofertas pausadas.
+
+## Etapa 8 — contrato
+
+PWA instalável por manifesto/ícones e service worker no mesmo domínio, com HTTPS em produção (localhost para desenvolvimento). A instalação é iniciada pelo utilizador; oferece instruções quando o navegador não expõe um diálogo de instalação. Mantém navegação normal e seis idiomas/RTL.
+
+Sem ligação, uma página pública própria permite consultar cópias de até quarenta ofertas/procuras abertas anteriormente, por sete dias, com data de carregamento e indicação explícita de desactualização. Apenas campos públicos seleccionados; obtém-os por GET anónimo, sem cookies/tokens. Não guarda HTML autenticado, pesquisas, localização do visitante, documentos, mensagens ou APIs privadas. Cache estático limitado à página offline e aos seus recursos. Remoção explícita das cópias públicas e limpeza de versões antigas. Nunca enfileira nem repete mutações, compras ou pagamentos; exige ligação, revisão e confirmação existentes.
+
+Rascunhos de publicação de oferta/variantes e procura guardam campos de texto neste navegador, por conta autenticada e até sete dias. Excluem ficheiros, cookies e tokens, respeitam limites e falhas/quota do armazenamento; fotografias precisam de nova selecção. Recuperação explícita e sem publicar automaticamente, com nova validação do servidor. Logout limpa rascunhos e mudar de conta remove os das restantes contas. Um envio de resultado desconhecido fica identificado para consulta dos anúncios antes de descartar/recomeçar; não é reenviado automaticamente após recarregar. Compras, pagamentos e negociações não usam rascunhos locais.
+
+Referência: [base de PWA](https://web.dev/learn/pwa/getting-started), guia de PWA incluído no Next.js 16.3.8. Sem background sync de operações comerciais.
+
+A recuperação conserva categoria, localização e combinações de variantes. Uma empresa sem permissão actual exige nova escolha explícita do vendedor; não passa implicitamente para a conta pessoal. Logout cancela gravações pendentes no separador actual e nos restantes.
+
+### Etapa 8 concluída
+
+Manifesto/ícones de instalação, worker com obtenção anónima e cache público limitado, página offline independente e rascunhos privados de ofertas/variantes e procuras. Testes de comportamento começaram com falhas de isolamento/limites e detectaram regravação após logout e a empresa indisponível; as correcções cancelam gravações pendentes em todos os separadores e exigem nova escolha de vendedor.
+
+Lint/tipos, dez ficheiros unitários e build Webpack passaram. Os 31 percursos E2E finais passaram: seis cenários PWA/rascunhos (1440/390 px, seis idiomas/RTL, cache anónimo sem identidades privadas, conteúdo escapado, navegação privada offline sem cache, ausência de compras/pagamentos, recuperação de variantes/localização/categoria, resultado desconhecido sem reenvio, logout entre separadores, quota e instalação sem diálogo, empresa indisponível), mais regressões de procura, publicação/variantes, preços por volume, transporte, documentos, identidade e navegação. Capturas finais de desktop/telemóvel e RTL inspeccionadas. Compose válido. Esta etapa só altera o frontend; a API conserva a suite de 269 testes e a validação PostgreSQL da etapa 7.
+
+As oito etapas estão concluídas, com commits separados nos repositórios afectados. Fontes, snapshots, permissões, reservas, idempotência e decisões financeiras existentes preservados. Compras e pagamentos continuam a exigir ligação/revisão/confirmacão; não foram activados novos fornecedores externos.

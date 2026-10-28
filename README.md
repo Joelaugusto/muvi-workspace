@@ -165,3 +165,7 @@ Produtos podem ser editados com revisão e galeria; o mercado combina filtros de
 Os fornecedores são seleccionados por variáveis de ambiente; integrações reais ficam desligadas até configuração e homologação. Consulte [contratos, pagamentos, SMTP/SMS, backups e monitorização](docs/integracoes-operacao.md) e [as seis etapas e validações](docs/expansao-lancamento.md). `compose.production.yaml` é um modelo independente para nova implantação com imagens/domínios/credenciais próprios; os exemplos estão em `infra/production/env.example`. Nenhuma publicação ou serviço externo foi activado.
 
 Teste as guardas de recuperação com `python3 -m unittest discover -s tests -v`. Uma cópia da base pode ser criada com `python3 scripts/backup.py`; o modo integral requer manutenção documentada. A recuperação de teste só aceita uma base nova `muvi_restore_*`.
+
+### Instalação e consulta offline
+
+A aplicação web inclui manifesto, ícones e instalação pelo navegador. Em produção exige HTTPS. O conteúdo offline é público e limitado a quarenta ofertas/procuras abertas nos últimos sete dias, com data e indicação de desactualização; nunca inclui HTML autenticado, APIs privadas ou documentos de pedidos. Ofertas/procuras têm recuperação explícita de rascunhos de texto por conta/navegador; fotografias precisam de nova selecção. Compras e pagamentos continuam online, revistos e confirmados, sem fila de reenvio.
