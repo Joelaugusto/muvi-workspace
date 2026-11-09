@@ -1,5 +1,13 @@
 /* Muvi brand tokens mirror muvi/app/globals.css. Inherits Keycloak 26.7.4 forms. */
+@font-face {
+  font-family: Inter;
+  src: url("../fonts/inter.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+}
 :root {
+  --muvi-font: Inter, system-ui, sans-serif;
   --muvi-navy: #052551;
   --muvi-blue: #009ffd;
   --muvi-cyan: #00bdf0;
@@ -22,10 +30,7 @@ html.muvi-theme {
   flex-direction: column;
   background: #fff;
   color: var(--muvi-ink);
-  font:
-    15px/1.65 Arial,
-    Helvetica,
-    sans-serif;
+  font: 15px/1.65 var(--muvi-font);
 }
 .muvi-theme *,
 .muvi-theme *::before,
@@ -325,10 +330,7 @@ html.muvi-theme {
   border-radius: 7px;
   background: #fff;
   color: var(--muvi-ink);
-  font:
-    14px/1.5 Arial,
-    Helvetica,
-    sans-serif;
+  font: 14px/1.5 var(--muvi-font);
   padding: 11px 12px;
   box-shadow: none;
   outline: none;
@@ -377,10 +379,7 @@ html.muvi-theme {
   border-radius: 8px;
   padding: 11px 20px;
   min-height: 48px;
-  font:
-    600 14px/1.5 Arial,
-    Helvetica,
-    sans-serif;
+  font: 600 14px/1.5 var(--muvi-font);
   text-align: center;
   cursor: pointer;
   white-space: normal;
