@@ -112,6 +112,8 @@ Guarde ofertas em `/favorites` e compare até quatro opções. A conta separa pe
 
 Para comprar várias ofertas, escolha a quantidade nos detalhes e use **Adicionar ao carrinho**. Abra **Carrinho** no cartão da conta (`/cart`), ajuste ou remova artigos e reveja preços, condições e endereço. Confirmar cria um pedido por oferta e reserva o stock durante 15 minutos, sem efectuar pagamentos. Uma falha conserva o carrinho inteiro; repetir a mesma confirmação recupera os pedidos já criados. O carrinho é privado, persistente e limitado a 20 ofertas.
 
+Em **Frotas & Envios** (`/carriers`), consulte o transportador de demonstração do perfil `local`. Para experimentar a cotação, reveja a compra de uma oferta em Maputo ou na Matola e indique um endereço dentro da cobertura. A conta `vendedor` pode consultar o cadastro e as suas entregas em `/account/carrier`. Novos cadastros enviados por vendedores aguardam decisão em `/operations/carriers`.
+
 Para testar reembolso, abra uma disputa enquanto os fundos estão retidos e a transferência não foi autorizada; resolva-a como `operador`. A decisão e o seu autor ficam registados.
 
 ## Verificar
@@ -169,3 +171,9 @@ Teste as guardas de recuperação com `python3 -m unittest discover -s tests -v`
 ### Instalação e consulta offline
 
 A aplicação web inclui manifesto, ícones e instalação pelo navegador. Em produção exige HTTPS. O conteúdo offline é público e limitado a quarenta ofertas/procuras abertas nos últimos sete dias, com data e indicação de desactualização; nunca inclui HTML autenticado, APIs privadas ou documentos de pedidos. Ofertas/procuras têm recuperação explícita de rascunhos de texto por conta/navegador; fotografias precisam de nova selecção. Compras e pagamentos continuam online, revistos e confirmados, sem fila de reenvio.
+
+### Chat em tempo real
+
+O perfil `app` do Compose inclui o serviço Go `chat`. A API publica um aviso após gravar uma mensagem. O navegador recebe o aviso via SSE pelo frontend, que verifica a sessão e os participantes autorizados na API. Mensagens, anexos e histórico continuam na API. O chat reconcilia o histórico ao voltar a ligar e consulta periodicamente se a ligação estiver indisponível.
+
+Para executar os processos fora do Compose, inicie o serviço com `cd muvi-chat && go run .`. Defina o mesmo `MUVI_CHAT_RELAY_TOKEN` (pelo menos 24 caracteres) no serviço Go, na API e no frontend, e `MUVI_CHAT_RELAY_URL=http://127.0.0.1:8091` na API e no frontend. Em produção, publique uma imagem a partir de `muvi-chat/Dockerfile` e configure `MUVI_CHAT_IMAGE` e um segredo próprio no ambiente do Compose. Mantenha uma instância do relay na rede interna, pois as ligações são mantidas em memória.

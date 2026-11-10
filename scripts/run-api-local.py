@@ -39,7 +39,7 @@ env["MUVI_COMMISSION_RATE"] = values.get("MUVI_COMMISSION_RATE", "0")
 integration_prefixes = (
     "MUVI_SELLER_", "MUVI_PAYMENT_", "MUVI_EMAIL_", "MUVI_SMS_",
     "MUVI_SMTP_", "MUVI_NOTIFICATION_", "MUVI_METRICS_",
-    "MUVI_MANAGEMENT_", "MUVI_INTEGRATIONS_",
+    "MUVI_MANAGEMENT_", "MUVI_INTEGRATIONS_", "MUVI_CHAT_",
 )
 for key, value in values.items():
     if key.startswith(integration_prefixes):

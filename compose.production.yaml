@@ -52,9 +52,16 @@ services:
       MINIO_ROOT_PASSWORD: ${MUVI_S3_SECRET_KEY:?Defina uma credencial de armazenamento}
     volumes: [files:/data]
     restart: unless-stopped
+  chat:
+    image: ${MUVI_CHAT_IMAGE:?Defina a imagem imutável do chat}
+    environment:
+      MUVI_CHAT_RELAY_TOKEN: ${MUVI_CHAT_RELAY_TOKEN:?Defina MUVI_CHAT_RELAY_TOKEN}
+    restart: unless-stopped
   api:
     image: ${MUVI_API_IMAGE:?Defina a imagem imutável da API}
     environment:
+      MUVI_CHAT_RELAY_URL: http://chat:8091
+      MUVI_CHAT_RELAY_TOKEN: ${MUVI_CHAT_RELAY_TOKEN}
       SPRING_PROFILES_ACTIVE: production,observability
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/muvi
       SPRING_DATASOURCE_USERNAME: muvi
@@ -102,12 +109,14 @@ services:
   web:
     image: ${MUVI_WEB_IMAGE:?Defina a imagem imutável do frontend}
     environment:
+      MUVI_CHAT_RELAY_URL: http://chat:8091
+      MUVI_CHAT_RELAY_TOKEN: ${MUVI_CHAT_RELAY_TOKEN}
       API_URL: http://api:8080
       APP_ORIGIN: https://${MUVI_APP_DOMAIN}
       SEO_INDEXING_ENABLED: ${MUVI_SEO_INDEXING_ENABLED:-false}
       KEYCLOAK_ISSUER: https://${MUVI_AUTH_DOMAIN}/realms/muvi
       KEYCLOAK_INTERNAL_ISSUER: http://keycloak:8080/realms/muvi
-    depends_on: [api, keycloak]
+    depends_on: [api, keycloak, chat]
     restart: unless-stopped
   edge:
     image: ${MUVI_EDGE_IMAGE:?Fixe uma imagem Caddy 2}

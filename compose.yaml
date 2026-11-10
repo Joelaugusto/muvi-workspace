@@ -38,10 +38,17 @@ services:
       MINIO_ROOT_PASSWORD: ${MUVI_S3_SECRET_KEY:?Defina MUVI_S3_SECRET_KEY}
     ports: ["127.0.0.1:9000:9000", "127.0.0.1:9001:9001"]
     volumes: ["muvi-files:/data"]
+  chat:
+    profiles: ["app"]
+    build: ./muvi-chat
+    environment:
+      MUVI_CHAT_RELAY_TOKEN: ${MUVI_CHAT_RELAY_TOKEN:-muvi-local-chat-relay-only}
   api:
     profiles: ["app"]
     build: ./muvi-api
     environment:
+      MUVI_CHAT_RELAY_URL: http://chat:8091
+      MUVI_CHAT_RELAY_TOKEN: ${MUVI_CHAT_RELAY_TOKEN:-muvi-local-chat-relay-only}
       SPRING_PROFILES_ACTIVE: local
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/muvi
       SPRING_DATASOURCE_USERNAME: muvi
@@ -89,13 +96,15 @@ services:
     profiles: ["app"]
     build: ./muvi
     environment:
+      MUVI_CHAT_RELAY_URL: http://chat:8091
+      MUVI_CHAT_RELAY_TOKEN: ${MUVI_CHAT_RELAY_TOKEN:-muvi-local-chat-relay-only}
       API_URL: http://api:8080
       APP_ORIGIN: http://localhost:3000
       SEO_INDEXING_ENABLED: ${MUVI_SEO_INDEXING_ENABLED:-false}
       KEYCLOAK_ISSUER: http://localhost:8081/realms/muvi
       KEYCLOAK_INTERNAL_ISSUER: http://keycloak:8080/realms/muvi
     ports: ["127.0.0.1:3000:3000"]
-    depends_on: [api]
+    depends_on: [api, chat]
 volumes:
   muvi-postgres:
   muvi-keycloak:
