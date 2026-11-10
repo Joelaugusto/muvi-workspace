@@ -18,7 +18,7 @@ A evolução mantém o monólito modular, Clean Architecture, DDD, JPA, TDD, aut
 ## Regras adoptadas
 
 - Preserve um vendedor e uma oferta por pedido.
-- Faça a proposta satisfazer a quantidade integral da procura. Negocie preço e condições, mantendo categoria, unidade e a subcategoria quando a procura a especifica.
+- A proposta cobre a quantidade integral da procura por omissão. O vendedor pode indicar explicitamente um lote parcial com uma quantidade inteira inferior à solicitada. A aceitação cria um único pedido pela quantidade acordada e encerra a procura e as propostas concorrentes. A validade opcional limita a aceitação e a negociação, até ao prazo da procura. O comprador revê o transporte no checkout. A modalidade e o prazo indicados pelo vendedor constam das condições propostas. Os anexos são privados e acessíveis aos participantes autorizados.
 - Copie as condições da proposta para o pedido; alterações posteriores da oferta não alteram esse acordo.
 - Exija confirmação do vendedor para aceitar uma contraproposta feita pelo comprador.
 - Encerre propostas concorrentes quando uma proposta for aceite e não aceite propostas rejeitadas ou retiradas.
@@ -58,7 +58,7 @@ A evolução mantém o monólito modular, Clean Architecture, DDD, JPA, TDD, aut
 | `GET /api/offers/{id}/inventory/movements` | Até 200 movimentos recentes |
 | `GET /api/catalog/attribute-schemas` | Campos opcionais por categoria e formatos de data/peso |
 | `GET /api/demand/mine?participantId=…` | Até 200 procuras próprias abertas/encerradas |
-| `POST /api/demand/{id}/proposals` | Proposta com preço/condições opcionais e chave de idempotência |
+| `POST /api/demand/{id}/proposals` | Proposta com preço e condições opcionais, quantidade parcial autorizada, validade de 1, 7 ou 15 dias, anexo privado e chave de idempotência |
 | `POST /api/demand/proposals/{id}/{counter,agree,withdraw,reject}` | Negociação com `version`; contraproposta inclui preço, condições e mensagem |
 | `GET /api/demand/proposals/{id}/history` | Histórico privado de revisões |
 | `POST /api/demand/{id}/close` | Encerramento pelo comprador |
