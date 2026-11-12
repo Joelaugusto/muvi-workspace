@@ -232,6 +232,14 @@ Mercado e procuras permitem filtrar por categoria e subcategoria; a categoria ge
 
 Uma procura com subcategoria só aceita propostas de ofertas nessa mesma subcategoria, preservando também categoria, unidade, quantidade e permissões. Procuras anteriores sem subcategoria mantêm a regra de categoria/unidade. Encerrar uma procura conserva a classificação. Não são recriados nem alterados pedidos, propostas, snapshots ou produtos históricos.
 
+## Publicação de procuras
+
+O botão «Publicar uma procura» abre `/demands/new` para a conta com papel de comprador. O formulário reúne os dados do pedido, o local de entrega e até oito fotografias de referência em PNG, JPEG ou WebP, com 5 MB por ficheiro. As fotografias podem ser pré-visualizadas, removidas e reordenadas antes do envio. São públicas e aparecem na galeria do detalhe da procura. Os rascunhos continuam locais ao navegador e guardam os campos do formulário. As fotografias têm de ser seleccionadas novamente ao recuperar um rascunho.
+
+O comprador pode escrever o local de entrega, escolher uma referência provincial ou usar a localização do dispositivo após escolher a província. O navegador pede permissão e o anúncio usa um ponto público aproximado a duas casas decimais. Quando o dispositivo não fornece a posição, a referência escolhida continua disponível. Uma publicação confirmada abre o detalhe da procura.
+
+`POST /api/files` com `demandImage=true` carrega uma fotografia pública para o comprador autenticado. `POST /api/demand` aceita `imageUrls` ordenadas e valida que cada imagem pública pertence ao comprador. A migração V63 conserva as procuras anteriores com uma lista de fotografias vazia. A chave `Idempotency-Key` devolve a mesma procura num reenvio equivalente e rejeita conteúdo diferente.
+
 ## Exploração de produtos relacionados
 
 A página da oferta apresenta no fim, depois das avaliações, outros produtos da mesma categoria, em páginas de doze com rolagem infinita, com prioridade para a mesma subcategoria. Uma oferta elegível por produto, escolhida por publicação mais recente e ID, evita repetições e exclui o produto aberto. Ofertas pausadas, suspensas ou de vendedores suspensos e lotes sem disponibilidade para o mínimo não entram na selecção; reservas e validade em Africa/Maputo são consideradas antes do limite. Não se misturam categorias para preencher a grelha. Produtos antigos sem subcategoria usam a categoria.
