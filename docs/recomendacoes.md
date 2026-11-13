@@ -1,6 +1,6 @@
 # Recomendações
 
-Etapa 1 aprovada e concluída; as etapas 2 a 5 continuam por aprovar. As recomendações estão fora do âmbito do MVP; este documento regista a decisão antes de qualquer automatização. Cada etapa exige aprovação explícita, testes de comportamento, validação de integração/interface, documentação e commits nos repositórios afectados antes de iniciar a seguinte.
+Etapas 1 e 2 concluídas (a 2 sem convites); as etapas 3 a 5 continuam por aprovar. As recomendações estão fora do âmbito do MVP; este documento regista a decisão antes de qualquer automatização. Cada etapa exige aprovação explícita, testes de comportamento, validação de integração/interface, documentação e commits nos repositórios afectados antes de iniciar a seguinte.
 
 1. Procuras compatíveis para vendedores.
 2. Fornecedores sugeridos ao publicar uma procura.
@@ -52,6 +52,20 @@ O frontend mostra a lista em `/demands/recommended`, só a vendedores, com liga�
 ### Etapa 1 concluída
 
 Sem migrations. Testes de domínio (8) cobrem a escolha da oferta, a cobertura, a distância desconhecida, a subcategoria, a diversidade por comprador, os desempates e os cursores. Os testes de integração (5) cobrem exclusões, stock esgotado, suspensão, pausa, permissões de empresa TRADER/VIEWER, procuras da empresa, paginação de 23 procuras sem duplicados e papéis. `verify`: 305 testes, 30 específicos de PostgreSQL ignorados em H2; os 305 passaram numa base PostgreSQL isolada e nova. Frontend: lint, 51 testes unitários e build Webpack passaram. O E2E de recomendações passou contra a API e o Keycloak locais, e o layout foi inspeccionado a 1440 e 390 px. As três falhas de `platform-roles.spec.ts` (links do menu da conta no cabeçalho) são anteriores a esta etapa e não tocam nos ficheiros alterados.
+
+## Etapa 2 — contrato
+
+`GET /api/recommendations/demands/{id}/suppliers?cursor=` devolve ao comprador de uma procura, ou a quem pode consultar a empresa compradora (OWNER/TRADER/VIEWER), até dez vendedores sugeridos por página. Gestores ficam bloqueados como nas rotas comerciais; outras contas recebem 403; procura inexistente devolve 404. Procuras encerradas ou com prazo vencido devolvem uma lista vazia.
+
+Cada sugestão é um vendedor com a sua melhor oferta compatível, usando a mesma regra e os mesmos filtros obrigatórios da etapa 1, aplicados na base antes do limite de 200 ofertas candidatas, escolhidas pela proximidade quando a procura tem localização e, depois, pelo ID. São excluídos os vendedores que já enviaram proposta para a procura, o próprio comprador e as empresas que a conta pode consultar. A pontuação v1 é a da etapa 1 (cobertura, proximidade e subcategoria). Em vez da penalização por comprador, mostra-se uma oferta por vendedor. A continuação é keyset sobre pontuação e ID do vendedor.
+
+A resposta inclui `recommendationId`, o vendedor (ID e nome público), a oferta (ID, título, preço base, mínimo, unidade e localização), `distanceKm`, `coversQuantity`, `exactSubcategory`, `nextCursor` e `rankingVersion`. Não inclui stock exacto, contactos nem dados privados. Ver sugestões não avisa vendedores, não cria propostas e não altera stock ou preços; os convites ficam fora desta etapa.
+
+O detalhe da procura mostra a secção «Fornecedores sugeridos» só a quem pode consultar a procura como comprador, enquanto está aberta. Cada cartão liga à oferta e à página pública do vendedor.
+
+### Etapa 2 concluída
+
+Sem migrations. A pontuação v1 passou para `MatchScore`, partilhada pelas duas etapas sem alterar os resultados da etapa 1. Os testes de domínio (5) cobrem uma oferta por vendedor, cobertura, distância desconhecida, subcategoria, desempates e cursores. Os testes de integração (4) cobrem ofertas pausadas, esgotadas e de vendedores suspensos, vendedores que já propuseram, ofertas do próprio comprador e da empresa, consulta por VIEWER da empresa compradora, 403 para outras contas e gestores, 404, procura encerrada, subcategoria exacta e paginação de 13 vendedores. `verify`: 314 testes, 30 específicos de PostgreSQL ignorados em H2; os 314 passaram numa base PostgreSQL isolada e nova. Frontend: lint, tipos dos ficheiros novos, 51 testes unitários e build Webpack passaram. Os E2E de fornecedores sugeridos, recomendações, proposta e revisão de procuras passaram contra a API e o Keycloak locais, com inspecção a 1440 e 390 px.
 
 ## Medição
 
