@@ -1,6 +1,6 @@
 # Recomendações
 
-Etapas 1 a 3 concluídas (a 2 sem convites, a 3 como secção própria); etapa 4 concluída com a decisão de privacidade abaixo; a etapa 5 continua por aprovar. As recomendações estão fora do âmbito do MVP; este documento regista a decisão antes de qualquer automatização. Cada etapa exige aprovação explícita, testes de comportamento, validação de integração/interface, documentação e commits nos repositórios afectados antes de iniciar a seguinte.
+Etapas 1 a 3 concluídas (a 2 sem convites, a 3 como secção própria); etapa 4 concluída com a decisão de privacidade abaixo; etapa 5 preparada (medição, porta do modelo e prontidão), sem modelo treinado até haver volume. As recomendações estão fora do âmbito do MVP; este documento regista a decisão antes de qualquer automatização. Cada etapa exige aprovação explícita, testes de comportamento, validação de integração/interface, documentação e commits nos repositórios afectados antes de iniciar a seguinte.
 
 1. Procuras compatíveis para vendedores.
 2. Fornecedores sugeridos ao publicar uma procura.
@@ -111,3 +111,37 @@ V70 cria só `recommendation_preferences`. Os testes de domínio (6) cobrem peso
 ## Ordenação aprendida — critérios de entrada
 
 A etapa 5 só começa quando houver volume suficiente de impressões e conversões atribuídas para treinar e avaliar. Prevê um modelo de *learning-to-rank* num serviço separado, ligado pela porta `RankingModel`. Se o serviço falhar ou expirar, a ordenação volta às regras. A avaliação é primeiro offline, sobre o histórico registado, e depois por teste A/B com ponto de paragem definido. *Embeddings* multilingues com pgvector podem complementar o FTS entre idiomas. Os filtros rígidos continuam na base.
+
+## Etapa 5 — preparação (decidido em 2026-11-13)
+
+Sem medição não havia dados para treinar nem avaliar um modelo, por isso a etapa 5 começa pelos pré-requisitos. Nenhum modelo é treinado ou ligado nesta fase.
+
+- **Medição.** `POST /api/recommendations/events` recebe até 50 eventos `IMPRESSION`, `OPEN` ou `CONVERSION`, cada um com superfície, `recommendationId`, item, contexto, posição (0–199) e versão da ordenação. A interface conta uma impressão quando metade do cartão está visível, uma abertura quando se segue a ligação do item, e uma conversão quando um item aberto nesse separador resulta num pedido, checkout ou proposta.
+- **Verificação.** A API recalcula o `recommendationId` a partir da conta que chama, do contexto e do item (as derivações passam a viver em `RecommendationIds`). Identificadores forjados e eventos de superfícies pessoais sem sessão são ignorados. As conversões exigem um pedido da conta na oferta nas últimas 24 horas, ou uma proposta da conta na procura.
+- **Privacidade.** Seguem-se as regras das observações existentes: sem o identificador diário do BFF (DNT ou GPC) nada é guardado. V71 cria `recommendation_events` sem conta, visitante nem `recommendationId`; o identificador só gera a chave de deduplicação diária. O contexto só é guardado para as ofertas semelhantes, por ser público. A retenção é de 90 dias e os eventos dos gestores são ignorados. A atribuição não altera históricos comerciais.
+- **Prontidão.** `GET /api/operator/recommendations/readiness` e `/operations/recommendations` mostram à gestão, para cada superfície e para os últimos 90 dias:
+  - impressões, aberturas e conversões, com as taxas de abertura e de conversão;
+  - o número de vendedores expostos e a maior quota de exposição de um só vendedor;
+  - o que falta para cumprir os mínimos.
+
+  Os mínimos são configuráveis; por omissão, 28 dias de medição, 50 000 impressões, 2 000 aberturas e 200 conversões por superfície.
+- **Modelo.** A porta `RankingModel` só recebe o ID, a posição e a pontuação dos itens que as regras já filtraram e escolheram; não recebe dados da conta.
+  - O cliente HTTP (`MUVI_RECOMMENDATIONS_MODEL_URL`, `POST <url>/rank`) exige HTTPS (ou HTTP local) e um tempo limite de 1 a 2000 ms (200 ms por omissão).
+  - Só actua nas ofertas semelhantes e em «Para si». As superfícies com cursor keyset continuam sempre ordenadas por regras.
+  - Uma resposta que não seja uma permutação exacta, uma versão inválida, um erro ou uma expiração mantém a ordem das regras. Depois de uma falha, o modelo fica suspenso durante 30 segundos.
+  - Quando aplicada, a versão devolvida fica `v1+<modelo>` e é registada nos eventos.
+
+### Etapa 5 — preparação concluída
+
+- **Testes de domínio (5):** derivações estáveis dos IDs, validação de eventos e contexto, deduplicação diária, permutação aprendida e critérios de prontidão.
+- **Testes do cliente HTTP (5):** reordenação válida, superfícies desligadas, respostas inválidas, tempo limite e erro com pausa, e configuração insegura recusada.
+- **Testes de integração (4):** impressões e aberturas sem identificação e com deduplicação, ausência de registo sem visitante, IDs forjados e superfícies pessoais sem sessão, conversões só depois de um pedido real, e relatório só para gestores.
+- **`verify`:** 346 testes, com 30 específicos de PostgreSQL ignorados em H2; os 346 passaram numa base PostgreSQL isolada e nova.
+- **Frontend:** lint, tipos, 51 testes unitários e build Webpack passaram.
+- **E2E (11 testes):** passaram a medição de ofertas semelhantes até ao relatório da gestão, o BFF com DNT, «Para si», as ofertas semelhantes, as procuras e os fornecedores sugeridos, e o `mvp`, que inclui as conversões no checkout. O painel foi inspeccionado a 1440 e 390 px.
+
+### Próximos passos (cada um exige aprovação)
+
+1. Acompanhar `/operations/recommendations` até uma superfície cumprir os mínimos.
+2. Avaliar offline um modelo sobre os eventos registados, antes de o ligar.
+3. Ligar o serviço a uma parte do tráfego num teste A/B com métrica principal e ponto de paragem definidos. A atribuição determinística de grupos fica para essa decisão.
