@@ -27,8 +27,9 @@ services:
       retries: 15
     restart: unless-stopped
   keycloak:
+    # Imagem construída a partir de infra/keycloak/Dockerfile (inclui o provider de email).
     image: ${MUVI_KEYCLOAK_IMAGE:?Fixe a versão da imagem Keycloak}
-    command: [start]
+    command: [start, --spi-email-template--provider=muvi]
     environment:
       KC_DB: postgres
       KC_DB_URL: jdbc:postgresql://identity-db:5432/keycloak
@@ -40,7 +41,15 @@ services:
       KC_PROXY_HEADERS: xforwarded
       KC_HOSTNAME: https://${MUVI_AUTH_DOMAIN:?Defina o domínio da autenticação}
       MUVI_APP_ORIGIN: https://${MUVI_APP_DOMAIN:?Defina o domínio da aplicação}
-    volumes: ["./infra/keycloak/themes/muvi:/opt/keycloak/themes/muvi:ro"]
+      MUVI_GEOIP_DATABASE: ${MUVI_GEOIP_DATABASE:-/opt/keycloak/geoip/GeoLite2-City.mmdb}
+      MUVI_SUPPORT_EMAIL: ${MUVI_SUPPORT_EMAIL:-}
+      MUVI_LEGAL_NAME: ${MUVI_LEGAL_NAME:-}
+      MUVI_LEGAL_ADDRESS: ${MUVI_LEGAL_ADDRESS:-}
+      MUVI_TERMS_URL: ${MUVI_TERMS_URL:-}
+      MUVI_PRIVACY_URL: ${MUVI_PRIVACY_URL:-}
+    volumes:
+      - ./infra/keycloak/themes/muvi:/opt/keycloak/themes/muvi:ro
+      - ./var/geoip:/opt/keycloak/geoip:ro
     depends_on:
       identity-db: {condition: service_healthy}
     restart: unless-stopped

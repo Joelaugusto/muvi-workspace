@@ -60,6 +60,13 @@ def main():
         "ssl": "false",
         "starttls": "false",
     }
+    support = settings.get("MUVI_SUPPORT_EMAIL", "").strip()
+    if support:
+        if "@" not in support or any(c.isspace() for c in support):
+            raise SystemExit("Indique um endereço válido em MUVI_SUPPORT_EMAIL.")
+        # O email de recuperação convida a responder; as respostas vão para o apoio.
+        smtp["replyTo"] = support
+        smtp["replyToDisplayName"] = "Apoio Muvi"
     changes = {
         "verifyEmail": True,
         "emailTheme": "muvi",

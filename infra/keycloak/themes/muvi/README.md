@@ -20,6 +20,22 @@ Execute os comandos na raiz do workspace. O script usa as credenciais administra
 
 O Compose é para desenvolvimento e desactiva a cache de temas para permitir alterações imediatas. Em produção, empacote o tema com a versão do Keycloak, mantenha os ficheiros sem permissão de escrita para a aplicação e active a cache de temas. A pasta `email` contém os modelos HTML e de texto simples da recuperação de conta e as traduções dos idiomas do Muvi. O script `scripts/configure-keycloak-email.py` activa o tema de email e configura o SMTP num realm existente.
 
+## Email de recuperação
+
+O modelo segue o artboard “E-mail: recuperação da palavra-passe” do canvas de design. O Keycloak não entrega ao modelo a hora de expiração, o dispositivo, o local do pedido nem a página de segurança da conta; o provider `infra/keycloak/providers/muvi-email` acrescenta esses dados apenas ao email de recuperação. A imagem do Keycloak é construída por `infra/keycloak/Dockerfile` e o provider é activado com `--spi-email-template--provider=muvi`. Em produção, publique essa imagem e use-a em `MUVI_KEYCLOAK_IMAGE`.
+
+- Horas em `Africa/Maputo`, formatadas na língua do email. O dispositivo resume o User-Agent (navegador e sistema); o texto original não é guardado.
+- O local aproximado usa uma base MaxMind GeoLite2-City local e opcional. Descarregue `GeoLite2-City.mmdb` com uma conta MaxMind e coloque-a em `var/geoip/` (fora do Git), ou indique outro caminho em `MUVI_GEOIP_DATABASE`. Sem base, ou para IPs privados, a linha “Local” é omitida. Atrás do proxy, o Keycloak precisa de `KC_PROXY_HEADERS` para ver o IP real.
+- Logótipo e ícones vêm de `MUVI_APP_ORIGIN/brand/` (`full-logo.png` e `email/*.png` do repositório `muvi`), por isso a origem tem de ser pública em produção.
+- Rodapé: `MUVI_SUPPORT_EMAIL`, `MUVI_LEGAL_NAME`, `MUVI_LEGAL_ADDRESS`, `MUVI_TERMS_URL` e `MUVI_PRIVACY_URL`; cada parte só aparece quando definida. Com `MUVI_SUPPORT_EMAIL`, `scripts/configure-keycloak-email.py` define também o `replyTo` do SMTP.
+- A validade da ligação vem do realm (*Email action token lifespan*); o layout assume 30 minutos.
+
+Testes unitários do provider:
+
+```sh
+docker run --rm -v "$PWD/infra/keycloak/providers/muvi-email":/src -w /src maven:3.9.11-eclipse-temurin-25 mvn -B test
+```
+
 ## Verificação
 
 ```sh

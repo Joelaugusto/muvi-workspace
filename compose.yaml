@@ -13,10 +13,12 @@ services:
       interval: 5s
       retries: 15
   keycloak:
-    image: quay.io/keycloak/keycloak:26.7.4
+    image: ${MUVI_LOCAL_KEYCLOAK_IMAGE:-muvi-local-keycloak}
+    build: ./infra/keycloak
     command:
       - start-dev
       - --import-realm
+      - --spi-email-template--provider=muvi
       - --spi-theme--static-max-age=-1
       - --spi-theme--cache-themes=false
       - --spi-theme--cache-templates=false
@@ -30,10 +32,17 @@ services:
       MUVI_KEYCLOAK_EMAIL_FROM: ${MUVI_KEYCLOAK_EMAIL_FROM:-accounts@muvi.test}
       MUVI_KEYCLOAK_SMTP_USER: ${MUVI_KEYCLOAK_SMTP_USER:-keycloak}
       MUVI_KEYCLOAK_SMTP_PASSWORD: ${MUVI_KEYCLOAK_SMTP_PASSWORD:-muvi-local-keycloak-smtp}
+      MUVI_GEOIP_DATABASE: ${MUVI_GEOIP_DATABASE:-/opt/keycloak/geoip/GeoLite2-City.mmdb}
+      MUVI_SUPPORT_EMAIL: ${MUVI_SUPPORT_EMAIL:-}
+      MUVI_LEGAL_NAME: ${MUVI_LEGAL_NAME:-}
+      MUVI_LEGAL_ADDRESS: ${MUVI_LEGAL_ADDRESS:-}
+      MUVI_TERMS_URL: ${MUVI_TERMS_URL:-}
+      MUVI_PRIVACY_URL: ${MUVI_PRIVACY_URL:-}
     ports: ["127.0.0.1:8081:8080"]
     volumes:
       - ./infra/keycloak/muvi-realm.json:/opt/keycloak/data/import/muvi-realm.json:ro
       - ./infra/keycloak/themes/muvi:/opt/keycloak/themes/muvi:ro
+      - ./var/geoip:/opt/keycloak/geoip:ro
       - muvi-keycloak:/opt/keycloak/data
   mailhog:
     image: mailhog/mailhog:v1.0.1
