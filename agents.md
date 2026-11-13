@@ -241,3 +241,5 @@ A interface e o login disponibilizam português (por omissão), inglês, francê
 - Fornecedores sugeridos (`/api/recommendations/demands/{id}/suppliers`) são privados de quem pode consultar a procura como comprador, mostram um vendedor por oferta compatível, excluem o comprador, as empresas consultáveis e quem já propôs, e nunca avisam vendedores nem criam propostas. Convites exigem nova decisão documentada.
 
 - Ofertas semelhantes (`/api/recommendations/offers/{id}/similar`) são públicas e iguais para todos os visitantes: não usam sessão nem histórico. Mantêm os filtros públicos do feed relacionado, uma oferta por produto, a mesma subcategoria quando existe e a pontuação v1 documentada. O feed «Outras ofertas» mantém o seu contrato.
+
+- «Para si» é opt-in e desligado por omissão. Use apenas compras, favoritos, carrinho e pesquisas guardadas de ofertas da conta pessoal; nunca associe visualizações à conta. Calcule a afinidade em cada pedido sem a guardar e grave só a preferência versionada. Activar exige comprador; desactivar é sempre permitido; gestores ficam bloqueados.

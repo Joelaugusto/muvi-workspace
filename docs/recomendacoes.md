@@ -1,6 +1,6 @@
 # Recomendações
 
-Etapas 1 a 3 concluídas (a 2 sem convites, a 3 como secção própria); as etapas 4 e 5 continuam por aprovar. As recomendações estão fora do âmbito do MVP; este documento regista a decisão antes de qualquer automatização. Cada etapa exige aprovação explícita, testes de comportamento, validação de integração/interface, documentação e commits nos repositórios afectados antes de iniciar a seguinte.
+Etapas 1 a 3 concluídas (a 2 sem convites, a 3 como secção própria); etapa 4 concluída com a decisão de privacidade abaixo; a etapa 5 continua por aprovar. As recomendações estão fora do âmbito do MVP; este documento regista a decisão antes de qualquer automatização. Cada etapa exige aprovação explícita, testes de comportamento, validação de integração/interface, documentação e commits nos repositórios afectados antes de iniciar a seguinte.
 
 1. Procuras compatíveis para vendedores.
 2. Fornecedores sugeridos ao publicar uma procura.
@@ -85,9 +85,28 @@ Sem migrations. A rota pública foi acrescentada às leituras anónimas da segur
 
 Impressões e aberturas de recomendações guardam `recommendationId`, superfície, versão dos pesos e posição, com a mesma retenção de 90 dias e o mesmo respeito pelo DNT das observações existentes. Os indicadores são: taxa de abertura, propostas e pedidos atribuídos, tempo até à primeira proposta numa procura e distribuição de exposição por vendedor. A atribuição nunca altera históricos comerciais.
 
-## Personalização — decisão pendente
+## Personalização — decisão de privacidade
 
-A etapa 4 usa um perfil de afinidade por conta (subcategorias e unidades provinciais) derivado de compras, propostas e pesquisas guardadas, com decaimento temporal, e co-ocorrência entre ofertas compradas, calculada em lote no PostgreSQL. As visualizações estão hoje associadas a um cookie, respeitam DNT e não servem para personalizar. Associá-las à conta exige uma decisão de privacidade documentada, com consentimento explícito, opção de desactivar a personalização e remoção do perfil a pedido, sem tocar em históricos comerciais.
+Decidido em 2026-11-13:
+
+- A personalização usa apenas factos comerciais que a própria conta pessoal já criou de forma explícita: compras como comprador, favoritos, artigos do carrinho e pesquisas guardadas de ofertas activas. As visualizações continuam anónimas (cookie diário, DNT, 90 dias) e nunca são associadas à conta.
+- Está desligada até a conta a activar, no Mercado ou em A minha conta. Sem activação, «Para si» não aparece e nenhum sinal é lido.
+- O perfil não é guardado: a afinidade é calculada em cada pedido a partir dos factos actuais e descartada. Desactivar volta a desligar a leitura; não há perfil por apagar e os históricos comerciais não mudam.
+- Só a preferência fica gravada (conta, estado, versão e instante). Não é partilhada com vendedores nem com a gestão.
+
+## Etapa 4 — contrato
+
+`GET /api/recommendations/preferences` devolve `{ personalized, version, updatedAt }` da conta (desligada e versão 0 sem registo). `PUT` com `{ personalized, version }` exige a versão actual (409 caso contrário); um reenvio com o mesmo valor e a versão anterior devolve o estado guardado. Activar exige o papel comprador; desactivar é sempre permitido. Gestores recebem 403 em ambas.
+
+`GET /api/recommendations/for-you` exige comprador e devolve `{ personalized, items, rankingVersion }`. Desligada, devolve `personalized: false` e nenhum item, sem ler sinais. Ligada, devolve até doze ofertas, cada uma com `recommendationId`, a vista pública da oferta e o motivo (`category` e `subcategory` da afinidade, sem indicar que facto a originou).
+
+Afinidade v1: compras pesam 3, carrinho 2, favoritos 2 e pesquisas guardadas 1,5, com meia-vida de 60 dias e sinais com mais de 365 dias ignorados. A afinidade de uma oferta soma o peso da sua subcategoria, metade do peso da categoria sem subcategoria e um quarto do peso das outras subcategorias da mesma categoria, normalizada pela maior candidata. As candidatas são ofertas públicas elegíveis (activas, não suspensas, com stock para o mínimo) das cinco categorias de maior peso, excluindo as da conta e das empresas consultáveis e as que já estão no carrinho ou nos favoritos, até 200 escolhidas pela publicação mais recente. Fica uma oferta por produto; a k-ésima do mesmo vendedor é multiplicada por 0,8^k; desempate pela publicação mais recente e depois pelo ID. A co-ocorrência entre compras fica para uma etapa futura, por exigir cálculo em lote.
+
+O Mercado mostra, a compradores, a secção «Para si» quando activa, ou um convite discreto para a activar. A minha conta mostra o mesmo controlo, com a explicação dos sinais usados.
+
+### Etapa 4 concluída
+
+V70 cria só `recommendation_preferences`. Os testes de domínio (6) cobrem pesos, meia-vida e limite de idade dos sinais, perfil vazio, subcategoria versus categoria, uma oferta por produto, diversidade por vendedor, desempates e preferência versionada com reenvio. Os testes de integração (4) cobrem: desligada por omissão sem ler sinais nem gravar linhas; compras, favoritos, carrinho e pesquisas guardadas como únicos sinais; visualizações sem efeito; exclusão de ofertas próprias, pausadas, no carrinho e nos favoritos; versões e 409; activar só com comprador; desactivar sempre; bloqueio de gestores. `verify`: 332 testes, 30 específicos de PostgreSQL ignorados em H2; os 332 passaram numa base PostgreSQL isolada e nova. Frontend: lint, tipos, 51 testes unitários e build Webpack passaram. Os E2E de «Para si» (activar no Mercado, esconder durante pesquisas, desactivar em A minha conta, visitante sem secção), do `mvp` e de ofertas semelhantes passaram, com inspecção a 1440 e 390 px.
 
 ## Ordenação aprendida — critérios de entrada
 
