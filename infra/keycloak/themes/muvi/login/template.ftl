@@ -2,6 +2,7 @@
 <#import "footer.ftl" as loginFooter>
 <#import "theme-resources.ftl" as themeResourceTags>
 <#macro registrationLayout bodyClass="" displayInfo=false displayMessage=true displayRequiredFields=false>
+<#local accountUpdated = pageId == "info" && (messageHeader!"") == "accountUpdatedTitle" && message?? && message.type == "success">
 <!DOCTYPE html>
 <html class="${properties.kcHtmlClass!}" lang="${lang}"<#if realm.internationalizationEnabled> dir="${(locale.rtl)?then('rtl','ltr')}"</#if>>
 
@@ -209,10 +210,19 @@
               </div>
           </#if>
 
-          <#nested "form">
+          <#if accountUpdated>
+              <div class="muvi-auth-success">
+                  <span class="muvi-auth-success-icon" aria-hidden="true">✓</span>
+                  <span role="status">${msg("muviAccountUpdatedNextStep")}</span>
+              </div>
+              <a class="${properties.kcButtonClass!} ${properties.kcButtonPrimaryClass!} ${properties.kcButtonBlockClass!}" href="${properties.muviAppUrl?remove_ending('/')}/api/auth/login">${msg("backToLogin")}</a>
+          <#else>
+              <#nested "form">
+          </#if>
 
-          <#if pageId == "info" && (messageHeader!"") == "accountUpdatedTitle">
-              <p><a class="${properties.kcButtonClass!} ${properties.kcButtonPrimaryClass!} ${properties.kcButtonBlockClass!}" href="${properties.muviAppUrl?remove_ending('/')}/api/auth/login">${msg("backToLogin")}</a></p>
+          <#if pageId == "login-update-password">
+              <p id="muvi-password-progress" role="status" data-saving="${msg('muviPasswordSaving')}"></p>
+              <script type="module" src="${url.resourcesPath}/js/muvi-password-progress.js"></script>
           <#elseif pageId == "error" && realm.resetPasswordAllowed && message?? &&
               [msg("expiredActionMessage"), msg("expiredActionTokenNoSessionMessage"), msg("expiredActionTokenSessionExistsMessage"), msg("staleCodeMessage"), msg("invalidCodeMessage")]?seq_contains(message.summary)>
               <p><a class="${properties.kcButtonClass!} ${properties.kcButtonPrimaryClass!} ${properties.kcButtonBlockClass!}" href="${properties.muviAppUrl?remove_ending('/')}/recover-account">${msg("doForgotPassword")}</a></p>
