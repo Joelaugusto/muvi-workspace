@@ -1,6 +1,6 @@
 # Recomendações
 
-Proposta por aprovar. As recomendações estão fora do âmbito do MVP; este documento regista a decisão antes de qualquer automatização. Cada etapa exige aprovação explícita, testes de comportamento, validação de integração/interface, documentação e commits nos repositórios afectados antes de iniciar a seguinte.
+Etapa 1 aprovada e concluída; as etapas 2 a 5 continuam por aprovar. As recomendações estão fora do âmbito do MVP; este documento regista a decisão antes de qualquer automatização. Cada etapa exige aprovação explícita, testes de comportamento, validação de integração/interface, documentação e commits nos repositórios afectados antes de iniciar a seguinte.
 
 1. Procuras compatíveis para vendedores.
 2. Fornecedores sugeridos ao publicar uma procura.
@@ -39,11 +39,19 @@ score = w1·relevância_texto + w2·decaimento(distância) + w3·reputação_bay
 - A diversidade limita os itens por vendedor em cada página e reserva uma posição de exploração para vendedores recentes com conta válida.
 - Sem histórico, a ordem usa a popularidade na mesma subcategoria e unidade provincial.
 
-## Etapa 1 — contrato proposto
+## Etapa 1 — contrato
 
-Vendedores autorizados vêem procuras abertas compatíveis com pelo menos uma oferta activa que possam gerir. A compatibilidade é a mesma dos avisos das pesquisas guardadas: categoria, subcategoria e unidade compatíveis e stock suficiente para a quantidade mínima. As permissões de empresa são verificadas novamente ao ler a página e ao abrir a proposta. Gestores não recebem recomendações comerciais. A lista é paginada por cursor estável e ignora respostas antigas no frontend. Abrir uma recomendação não cria propostas. Todas as interfaces novas têm os idiomas suportados e RTL.
+`GET /api/recommendations/demands?cursor=` exige o papel vendedor e bloqueia gestores, como as restantes rotas comerciais. Devolve até vinte procuras por página, cada uma com `recommendationId` estável, os campos públicos da procura (sem identificar o comprador), a oferta escolhida (`id`, título actual), `distanceKm` arredondada ou nula, `coversQuantity`, `exactSubcategory`, `nextCursor` e `rankingVersion`.
 
-Testes: exclusões (próprias, mesma empresa, pausadas, suspensas, expiradas, sem stock), revogação de permissões de empresa, isolamento entre contas, paginação estável sob novas publicações e pontuação com moedas e unidades distintas, no PostgreSQL isolado.
+As ofertas consideradas são as da conta e das empresas em que pode negociar (OWNER/TRADER); VIEWER não conta. Cada oferta tem de estar activa, sem suspensão própria nem do vendedor, e com stock não expirado (Africa/Maputo), descontadas as reservas, suficiente para o mínimo. A compatibilidade é a dos avisos das pesquisas guardadas: categoria e unidade iguais, subcategoria igual quando a procura a tem e mínimo da oferta não superior à quantidade pedida. As procuras têm de estar abertas e dentro do prazo. São excluídas as procuras da própria conta e das empresas que pode consultar, e aquelas a que a conta ou essas empresas já enviaram proposta. Estes filtros são aplicados na base antes do limite de 200 procuras candidatas, escolhidas pelo prazo mais próximo e pelo ID. Quando a procura tem várias ofertas compatíveis, é escolhida a de maior cobertura e proximidade.
+
+A pontuação v1 não depende do relógio. A continuação é keyset sobre pontuação, prazo e ID: não repete nem salta procuras já ordenadas, e as procuras novas mais bem pontuadas aparecem só nas páginas iniciais. Um cursor alterado devolve 400. Abrir uma recomendação não cria propostas; a proposta continua a verificar permissões e compatibilidade.
+
+O frontend mostra a lista em `/demands/recommended`, só a vendedores, com ligação a partir de Pedidos de compra e do rodapé «Vender». Cada cartão mostra a oferta compatível, a distância, a cobertura do stock e o prazo; «Carregar mais» continua manualmente, ignora respostas antigas e conserva os cartões após falhas. Os textos estão nos sete idiomas, com RTL.
+
+### Etapa 1 concluída
+
+Sem migrations. Testes de domínio (8) cobrem a escolha da oferta, a cobertura, a distância desconhecida, a subcategoria, a diversidade por comprador, os desempates e os cursores. Os testes de integração (5) cobrem exclusões, stock esgotado, suspensão, pausa, permissões de empresa TRADER/VIEWER, procuras da empresa, paginação de 23 procuras sem duplicados e papéis. `verify`: 305 testes, 30 específicos de PostgreSQL ignorados em H2; os 305 passaram numa base PostgreSQL isolada e nova. Frontend: lint, 51 testes unitários e build Webpack passaram. O E2E de recomendações passou contra a API e o Keycloak locais, e o layout foi inspeccionado a 1440 e 390 px. As três falhas de `platform-roles.spec.ts` (links do menu da conta no cabeçalho) são anteriores a esta etapa e não tocam nos ficheiros alterados.
 
 ## Medição
 
