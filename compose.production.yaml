@@ -56,6 +56,20 @@ services:
     image: ${MUVI_CHAT_IMAGE:?Defina a imagem imutável do chat}
     environment:
       MUVI_CHAT_RELAY_TOKEN: ${MUVI_CHAT_RELAY_TOKEN:?Defina MUVI_CHAT_RELAY_TOKEN}
+      MUVI_CHAT_ENV: production
+      MUVI_CHAT_MONGODB_URI: ${MUVI_CHAT_MONGODB_URI:?Defina a ligação ao MongoDB}
+      MUVI_CHAT_MONGODB_DATABASE: ${MUVI_CHAT_MONGODB_DATABASE:-muvi_chat}
+      MUVI_CHAT_AMQP_URL: ${MUVI_CHAT_AMQP_URL:?Defina a ligação AMQPS ao RabbitMQ}
+      MUVI_CHAT_EMAIL_QUEUE: ${MUVI_CHAT_EMAIL_QUEUE:-muvi.email}
+      MUVI_CHAT_SMTP_HOST: ${MUVI_CHAT_SMTP_HOST:?Defina o servidor SMTP}
+      MUVI_CHAT_SMTP_PORT: ${MUVI_CHAT_SMTP_PORT:-587}
+      MUVI_CHAT_SMTP_MODE: ${MUVI_CHAT_SMTP_MODE:-starttls}
+      MUVI_CHAT_SMTP_USERNAME: ${MUVI_CHAT_SMTP_USERNAME:-}
+      MUVI_CHAT_SMTP_PASSWORD: ${MUVI_CHAT_SMTP_PASSWORD:-}
+      MUVI_CHAT_SMTP_ADDR: ":2525"
+      MUVI_CHAT_KEYCLOAK_FROM: ${MUVI_KEYCLOAK_EMAIL_FROM:?Defina o remetente do Keycloak}
+      MUVI_CHAT_KEYCLOAK_SMTP_USER: ${MUVI_KEYCLOAK_SMTP_USER:-keycloak}
+      MUVI_CHAT_KEYCLOAK_SMTP_PASSWORD: ${MUVI_KEYCLOAK_SMTP_PASSWORD:?Defina a credencial SMTP privada do Keycloak}
     restart: unless-stopped
   api:
     image: ${MUVI_API_IMAGE:?Defina a imagem imutável da API}

@@ -2,23 +2,23 @@
 
 ## Email e SMS
 
-Os serviços estão desligados por omissão. A API lê variáveis do processo: os exemplos do `.env` da raiz são encaminhados pelo Compose e pelo script `scripts/run-api-local.py`. Num serviço próprio, acrescente as mesmas variáveis ao ambiente desse serviço antes de reiniciar. Não coloque segredos em `NEXT_PUBLIC_*` nem no Git.
+Os avisos comerciais por email e SMS estão desligados por omissão. A confirmação de email da conta é enviada pelo Keycloak no registo. A API lê variáveis do processo. Os exemplos do `.env` da raiz são encaminhados pelo Compose e pelo script `scripts/run-api-local.py`. Não coloque segredos em `NEXT_PUBLIC_*` nem no Git.
 
 Configure `MUVI_NOTIFICATION_SECRET_KEY` com 32 bytes aleatórios em Base64 (`openssl rand -base64 32`), guarde-a num cofre e preserve-a nas cópias de segurança. Não rode a chave sem um plano para substituir os desafios pendentes. A aplicação recusa activar canais sem esta chave.
 
-- Email: `MUVI_EMAIL_ENABLED`, `MUVI_SMTP_HOST`, `MUVI_SMTP_PORT`, `MUVI_SMTP_USERNAME`, `MUVI_SMTP_PASSWORD`, `MUVI_SMTP_AUTH`, `MUVI_SMTP_STARTTLS`, `MUVI_SMTP_SSL`, `MUVI_EMAIL_FROM`.
+- Email no Compose: `MUVI_EMAIL_ENABLED`, `MUVI_EMAIL_FROM`, `MUVI_CHAT_RELAY_URL` e `MUVI_CHAT_RELAY_TOKEN`. Configure RabbitMQ e SMTP no [muvi-chat](../muvi-chat/README.md). A API também suporta SMTP directo com `MUVI_SMTP_*` em instalações autónomas sem `MUVI_CHAT_RELAY_URL`.
 - SMS: `MUVI_SMS_ENABLED`, `MUVI_SMS_GATEWAY_URL` e `MUVI_SMS_GATEWAY_TOKEN`. O gateway é um contrato configurável a adaptar ao fornecedor que vier a ser escolhido.
 - `MUVI_INTEGRATIONS_ALLOW_HTTP=true` permite HTTP e SMTP sem TLS apenas nos perfis local/test para servidores de captura. Em produção use HTTPS/TLS.
 
 Contrato SMS: `POST` no URL configurado, `Authorization: Bearer <token>`, `Idempotency-Key: <UUID estável>`, JSON `{ "id": "UUID", "to": "+258…", "message": "texto" }`. O gateway deve deduplicar pelo ID e responder 200, 202 ou 204 após aceitação durável. Redireccionamentos não são seguidos. Timeout ou erro provoca reintento durável, com mensagem de erro sanitizada. O fornecedor deve suportar esse contrato directamente ou através de uma ponte própria.
 
-O utilizador confirma cada contacto em Conta → Notificações e activa avisos explicitamente. Cinco códigos errados bloqueiam o desafio; cada código expira em dez minutos. Há um intervalo mínimo de um minuto entre desafios. O aviso externo informa apenas que existe uma actualização; os detalhes permanecem na aplicação. O contacto do perfil não é automaticamente subscrito. Uma alteração de contacto desactiva avisos até nova confirmação. Trabalhos pendentes verificam novamente preferência, contacto e participação antes da entrega.
+O utilizador confirma cada contacto em Conta → Notificações e activa avisos explicitamente. Cinco códigos errados bloqueiam o desafio. Cada código expira em dez minutos e o consumidor do chat descarta códigos cujo prazo tenha terminado. Há um intervalo mínimo de um minuto entre desafios. O aviso externo informa apenas que existe uma actualização. Os detalhes permanecem na aplicação. Uma alteração de contacto desactiva avisos até nova confirmação. A API revalida preferência, contacto e participação antes de publicar na fila de email.
 
 A outbox guarda referências, sem códigos nem contactos. O envio SMTP usa Message-ID estável e pode duplicar se a confirmação de aceitação se perder; não há garantia de entrega exactamente uma vez. Avisos internos permanecem disponíveis mesmo se o transporte externo falhar. A gestão pode consultar/repetir trabalhos falhados com motivo, sem obter os códigos.
 
 ## Recuperação de palavra-passe
 
-É gerida pelo Keycloak, sem guardar palavras-passe na aplicação. Depois de preparar SMTP, configure `MUVI_KEYCLOAK_RESET_PASSWORD=true` e execute `python3 scripts/configure-keycloak-email.py` no servidor. O script lê `.env` e variáveis de ambiente, usa a credencial administrativa existente e actualiza somente SMTP e a opção de recuperação no realm. `MUVI_KEYCLOAK_ADMIN_URL` e `MUVI_SELLER_REALM` seleccionam a instância/realm. Não alarga a conta de serviço de inscrição de vendedores. Verifique entrega com uma conta de teste antes de disponibilizar recuperação. Não foi aplicado ao realm local porque ainda não existe fornecedor configurado.
+É gerida pelo Keycloak. Depois de preparar o SMTP do chat, configure `MUVI_KEYCLOAK_RESET_PASSWORD=true` e execute `python3 scripts/configure-keycloak-email.py` no servidor. O script lê `.env` e variáveis de ambiente e usa a credencial administrativa existente para configurar SMTP, activar a confirmação de email e aplicar a opção de recuperação indicada. `MUVI_KEYCLOAK_ADMIN_URL` e `MUVI_KEYCLOAK_REALM` seleccionam a instância e o realm. O ambiente local usa MailHog.
 
 Referências: [SMTP no Spring Boot](https://docs.spring.io/spring-boot/reference/io/email.html), [administração e email no Keycloak](https://www.keycloak.org/docs/latest/server_admin/index.html).
 
@@ -52,6 +52,8 @@ python3 scripts/restore-check.py /caminho/do/backup --database muvi_restore_vali
 O script valida hashes e percursos dos arquivos, recusa nomes fora de `muvi_restore_*`, nunca substitui uma base existente, restaura numa transacção e verifica tabelas essenciais e equilíbrio do journal. Só remove a sua base isolada após sucesso quando `--drop-after-check` foi pedido; em falha preserva-a para diagnóstico. A base original não é alterada. A recuperação dos volumes de ficheiros/identidade deve ser ensaiada em **volumes novos e vazios**, com as imagens registadas, antes de apontar uma aplicação isolada para eles; não extraia arquivos sobre volumes activos. Valide login, fotografias, permissões e referências dos pedidos antes de qualquer troca operacional.
 
 Preserve `.env` e `MUVI_NOTIFICATION_SECRET_KEY` separadamente num cofre; os scripts não copiam segredos. Copie backups para armazenamento cifrado fora do host e defina retenção e frequência no agendador de infra-estrutura. Nenhum agendamento ou envio para armazenamento externo foi activado nesta implementação. Não apague cópias antigas até verificar uma recuperação recente.
+
+O modo `--scope full` copia PostgreSQL, ficheiros e dados Keycloak. Inclua MongoDB e RabbitMQ nas cópias da infra-estrutura de comunicações. O PostgreSQL recupera o histórico apresentado pela API, mas restaurá-lo sozinho não volta a executar tarefas de arquivo concluídas. Preserve a base do MongoDB com `messages` e `email_receipts`, e o estado do broker com os emails pendentes e a fila de falhas.
 
 ## Monitorização privada
 

@@ -132,7 +132,7 @@ pnpm exec playwright install chromium
 pnpm test:e2e
 ```
 
-Os testes E2E precisam da aplicação, API, Keycloak e MinIO activos com as contas locais. Criam ofertas, endereços, pedidos e uma conta de teste para validar a inscrição de vendedor; esse percurso exige a integração acima configurada. Configure `PLAYWRIGHT_CHROMIUM_PATH` para usar um Chrome já instalado e `PLAYWRIGHT_BASE_URL` para outro endereço. O build Webpack é a alternativa validada neste ambiente; `pnpm build` mantém o padrão Turbopack do Next.js.
+Os testes E2E precisam da aplicação, API, Keycloak e MinIO activos com as contas locais. Criam ofertas, endereços, pedidos e uma conta de teste para validar a inscrição de vendedor; esse percurso exige a integração acima configurada. Configure `PLAYWRIGHT_CHROMIUM_PATH` para usar um Chrome já instalado e `PLAYWRIGHT_BASE_URL` para outro endereço. Defina `PLAYWRIGHT_EMAIL_ENABLED=true` ou `PLAYWRIGHT_SMS_ENABLED=true` se o canal correspondente estiver activo na API durante o teste das preferências. O build Webpack é a alternativa validada neste ambiente; `pnpm build` mantém o padrão Turbopack do Next.js.
 
 ## Proxy e CI
 
@@ -172,8 +172,6 @@ Teste as guardas de recuperação com `python3 -m unittest discover -s tests -v`
 
 A aplicação web inclui manifesto, ícones e instalação pelo navegador. Em produção exige HTTPS. O conteúdo offline é público e limitado a quarenta ofertas/procuras abertas nos últimos sete dias, com data e indicação de desactualização; nunca inclui HTML autenticado, APIs privadas ou documentos de pedidos. Ofertas/procuras têm recuperação explícita de rascunhos de texto por conta/navegador; fotografias precisam de nova selecção. Compras e pagamentos continuam online, revistos e confirmados, sem fila de reenvio.
 
-### Chat em tempo real
+### Chat e email
 
-O perfil `app` do Compose inclui o serviço Go `chat`. A API publica um aviso após gravar uma mensagem. O navegador recebe o aviso via SSE pelo frontend, que verifica a sessão e os participantes autorizados na API. Mensagens, anexos e histórico continuam na API. O chat reconcilia o histórico ao voltar a ligar e consulta periodicamente se a ligação estiver indisponível.
-
-Para executar os processos fora do Compose, inicie o serviço com `cd muvi-chat && go run .`. Defina o mesmo `MUVI_CHAT_RELAY_TOKEN` (pelo menos 24 caracteres) no serviço Go, na API e no frontend, e `MUVI_CHAT_RELAY_URL=http://127.0.0.1:8091` na API e no frontend. Em produção, publique uma imagem a partir de `muvi-chat/Dockerfile` e configure `MUVI_CHAT_IMAGE` e um segredo próprio no ambiente do Compose. Mantenha uma instância do relay na rede interna, pois as ligações são mantidas em memória.
+O perfil `app` inclui o serviço Go de comunicações, MongoDB e RabbitMQ. O chat guarda mensagens de ofertas e pedidos no MongoDB, distribui actualizações SSE e entrega emails do Keycloak e os avisos opt-in da API. O MailHog captura o correio no ambiente local. Consulte [configuração, persistência e testes](muvi-chat/README.md).

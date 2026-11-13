@@ -9,6 +9,18 @@
   ],
   "defaultLocale": "pt",
   "registrationAllowed": true,
+  "verifyEmail": true,
+  "smtpServer": {
+    "host": "${MUVI_KEYCLOAK_SMTP_HOST}",
+    "port": "${MUVI_KEYCLOAK_SMTP_PORT}",
+    "from": "${MUVI_KEYCLOAK_EMAIL_FROM}",
+    "fromDisplayName": "Muvi",
+    "auth": "true",
+    "user": "${MUVI_KEYCLOAK_SMTP_USER}",
+    "password": "${MUVI_KEYCLOAK_SMTP_PASSWORD}",
+    "ssl": "false",
+    "starttls": "false"
+  },
   "resetPasswordAllowed": true,
   "sslRequired": "none",
   "roles": {

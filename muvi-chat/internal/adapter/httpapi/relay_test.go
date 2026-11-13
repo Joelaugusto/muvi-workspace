@@ -1,4 +1,4 @@
-package main
+package httpapi
 
 import (
 	"context"
@@ -26,7 +26,7 @@ func TestStreamDeliversUpdateAndReleasesSubscription(t *testing.T) {
 	const auth = "Bearer internal-test-secret"
 	const participant = "00000000-0000-0000-0000-000000000001"
 	const conversation = "00000000-0000-0000-0000-000000000002"
-	r := relay{
+	r := Relay{
 		token:     sha256.Sum256([]byte(auth)),
 		listeners: make(map[chan string]map[string]bool),
 	}
@@ -36,7 +36,8 @@ func TestStreamDeliversUpdateAndReleasesSubscription(t *testing.T) {
 	req.Header.Set("Authorization", auth)
 	w := &streamRecorder{httptest.NewRecorder(), make(chan struct{}, 2)}
 	done := make(chan struct{})
-	handler := r.routes()
+	handler := http.NewServeMux()
+	r.Routes(handler)
 	go func() {
 		handler.ServeHTTP(w, req)
 		close(done)
@@ -75,7 +76,7 @@ func TestPublishOnlyToConversationParticipants(t *testing.T) {
 		id       = "00000000-0000-0000-0000-000000000004"
 	)
 	buyerEvents, sellerEvents, strangerEvents := make(chan string, 2), make(chan string, 2), make(chan string, 2)
-	r := relay{
+	r := Relay{
 		token: sha256.Sum256([]byte(auth)),
 		listeners: map[chan string]map[string]bool{
 			buyerEvents:    {buyer: true},
@@ -83,7 +84,8 @@ func TestPublishOnlyToConversationParticipants(t *testing.T) {
 			strangerEvents: {stranger: true},
 		},
 	}
-	handler := r.routes()
+	handler := http.NewServeMux()
+	r.Routes(handler)
 	publish := func(token string) int {
 		body := `{"conversationId":"` + id + `","participants":["` + buyer + `","` + seller + `"]}`
 		req := httptest.NewRequest(http.MethodPost, "/events", strings.NewReader(body))
