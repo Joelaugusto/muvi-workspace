@@ -7,6 +7,7 @@
 
 <head>
     <meta charset="utf-8">
+    <meta name="referrer" content="no-referrer">
     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
 
     <#if properties.meta?has_content>
@@ -209,6 +210,13 @@
           </#if>
 
           <#nested "form">
+
+          <#if pageId == "info" && (messageHeader!"") == "accountUpdatedTitle">
+              <p><a class="${properties.kcButtonClass!} ${properties.kcButtonPrimaryClass!} ${properties.kcButtonBlockClass!}" href="${properties.muviAppUrl?remove_ending('/')}/api/auth/login">${msg("backToLogin")}</a></p>
+          <#elseif pageId == "error" && realm.resetPasswordAllowed && message?? &&
+              [msg("expiredActionMessage"), msg("expiredActionTokenNoSessionMessage"), msg("expiredActionTokenSessionExistsMessage"), msg("staleCodeMessage"), msg("invalidCodeMessage")]?seq_contains(message.summary)>
+              <p><a class="${properties.kcButtonClass!} ${properties.kcButtonPrimaryClass!} ${properties.kcButtonBlockClass!}" href="${properties.muviAppUrl?remove_ending('/')}/recover-account">${msg("doForgotPassword")}</a></p>
+          </#if>
 
           <#if auth?has_content && auth.showTryAnotherWayLink()>
               <form id="kc-select-try-another-way-form" action="${url.loginAction}" method="post">

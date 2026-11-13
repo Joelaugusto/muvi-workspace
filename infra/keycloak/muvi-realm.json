@@ -3,6 +3,7 @@
   "enabled": true,
   "displayName": "Muvi",
   "loginTheme": "muvi",
+  "emailTheme": "muvi",
   "internationalizationEnabled": true,
   "supportedLocales": [
     "pt", "en", "fr", "zh-CN", "ar", "hi", "tr"

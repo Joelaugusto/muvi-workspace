@@ -18,7 +18,7 @@ python3 scripts/configure-keycloak-theme.py
 
 Execute os comandos na raiz do workspace. O script usa as credenciais administrativas locais de `.env` sem as imprimir. Actualiza apenas o tema e a configuração de idiomas do realm `muvi`, preservando contas, clientes, permissões, callbacks e configurações de recuperação. É seguro voltar a executá-lo. Instalações novas recebem o tema e o idioma através de `infra/keycloak/muvi-realm.json`; a importação não substitui um realm existente.
 
-O Compose é para desenvolvimento e desactiva a cache de temas para permitir alterações imediatas. Em produção, empacote o tema com a versão do Keycloak, mantenha os ficheiros sem permissão de escrita para a aplicação e active a cache de temas. O aspecto visual da recuperação está incluído; enviar emails continua a depender da configuração SMTP do realm.
+O Compose é para desenvolvimento e desactiva a cache de temas para permitir alterações imediatas. Em produção, empacote o tema com a versão do Keycloak, mantenha os ficheiros sem permissão de escrita para a aplicação e active a cache de temas. A pasta `email` personaliza a mensagem de recuperação em português. O script `scripts/configure-keycloak-email.py` activa o tema de email e configura o SMTP num realm existente.
 
 ## Verificação
 
@@ -27,6 +27,6 @@ cd muvi
 PLAYWRIGHT_BASE_URL=http://localhost:8088 PLAYWRIGHT_CHROMIUM_PATH=/usr/bin/google-chrome pnpm test:e2e tests/e2e/auth-theme.spec.ts
 ```
 
-Valide login, erros, visibilidade da palavra-passe, navegação de registo/recuperação e a apresentação em desktop e telemóvel. Os testes não registam utilizadores nem enviam emails. Preserve Authorization Code com PKCE e os cookies HttpOnly do BFF.
+O teste do tema valida login, registo, recuperação e apresentação em desktop e telemóvel. Para o percurso de envio, execute também `tests/e2e/account-recovery.spec.ts` com `PLAYWRIGHT_KEYCLOAK_ADMIN_PASSWORD` e, se necessário, `PLAYWRIGHT_KEYCLOAK_ADMIN_USERNAME`, `PLAYWRIGHT_KEYCLOAK_ISSUER` e `PLAYWRIGHT_MAILHOG_URL`. Use serviços locais de teste. O cenário cria uma conta descartável, lê o email no MailHog e remove a conta e o email ao terminar.
 
 [Documentação oficial de temas](https://www.keycloak.org/ui-customization/themes).

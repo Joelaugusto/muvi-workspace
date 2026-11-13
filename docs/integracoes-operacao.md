@@ -18,7 +18,9 @@ A outbox guarda referências, sem códigos nem contactos. O envio SMTP usa Messa
 
 ## Recuperação de palavra-passe
 
-É gerida pelo Keycloak. Depois de preparar o SMTP do chat, configure `MUVI_KEYCLOAK_RESET_PASSWORD=true` e execute `python3 scripts/configure-keycloak-email.py` no servidor. O script lê `.env` e variáveis de ambiente e usa a credencial administrativa existente para configurar SMTP, activar a confirmação de email e aplicar a opção de recuperação indicada. `MUVI_KEYCLOAK_ADMIN_URL` e `MUVI_KEYCLOAK_REALM` seleccionam a instância e o realm. O ambiente local usa MailHog.
+A ligação «Esqueceu-se da palavra-passe?» no login e a rota `/recover-account` abrem o fluxo nativo do Keycloak. O formulário apresenta a mesma confirmação para contas existentes e desconhecidas. O Keycloak emite a ligação temporária de utilização única e valida a nova palavra-passe. A recuperação utiliza o endereço da conta Keycloak e funciona independentemente das preferências de avisos comerciais.
+
+Depois de preparar o SMTP do chat, execute `python3 scripts/configure-keycloak-email.py` para configurar um realm existente. O script lê `.env` e variáveis de ambiente, configura SMTP e o tema de email Muvi e activa a confirmação de email. A recuperação fica activa por omissão e `MUVI_KEYCLOAK_RESET_PASSWORD=false` permite desactivá-la. `MUVI_KEYCLOAK_ADMIN_URL` e `MUVI_KEYCLOAK_REALM` seleccionam a instância e o realm. Valide a entrega com uma conta de teste no MailHog local ou no SMTP de staging.
 
 Referências: [SMTP no Spring Boot](https://docs.spring.io/spring-boot/reference/io/email.html), [administração e email no Keycloak](https://www.keycloak.org/docs/latest/server_admin/index.html).
 

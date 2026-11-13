@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Actualiza a verificação de email num realm Muvi existente pela API de administração."""
+"""Configura a verificação de email e a recuperação de conta num realm Muvi existente."""
 import json
 import os
 from pathlib import Path
@@ -18,6 +18,9 @@ def main():
             if sep and key and not key.startswith("#"):
                 settings[key] = value.strip().strip("\"'")
     settings.update(os.environ)
+    reset_password = settings.get("MUVI_KEYCLOAK_RESET_PASSWORD", "true").lower()
+    if reset_password not in ("true", "false"):
+        raise SystemExit("Use true ou false em MUVI_KEYCLOAK_RESET_PASSWORD.")
     base = settings.get("MUVI_KEYCLOAK_ADMIN_URL", "http://localhost:8081").rstrip("/")
     if not base.startswith("https://") and urllib.parse.urlsplit(base).hostname not in (
         "localhost", "127.0.0.1", "::1"
@@ -57,9 +60,12 @@ def main():
         "ssl": "false",
         "starttls": "false",
     }
-    changes = {"verifyEmail": True, "smtpServer": smtp}
-    if "MUVI_KEYCLOAK_RESET_PASSWORD" in settings:
-        changes["resetPasswordAllowed"] = settings["MUVI_KEYCLOAK_RESET_PASSWORD"].lower() == "true"
+    changes = {
+        "verifyEmail": True,
+        "emailTheme": "muvi",
+        "smtpServer": smtp,
+        "resetPasswordAllowed": reset_password == "true",
+    }
     request = urllib.request.Request(
         base + "/admin/realms/" + realm,
         data=json.dumps(changes).encode(),
@@ -69,7 +75,7 @@ def main():
     with urllib.request.urlopen(request, timeout=15) as response:
         if response.status != 204:
             raise SystemExit("O Keycloak não confirmou a configuração SMTP.")
-    print("Verificação de email e SMTP configurados no Keycloak.")
+    print("SMTP, confirmação de email e opção de recuperação configurados no Keycloak.")
 
 
 if __name__ == "__main__":
