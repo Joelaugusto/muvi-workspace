@@ -67,6 +67,8 @@ Métricas de negócio sem dados pessoais: `muvi_payments_pending`, `muvi_payment
 
 `compose.production.yaml` é uma configuração independente para um **novo host/projecto**, com imagens fixadas por variáveis, PostgreSQL separado para Keycloak, armazenamento privado e HTTPS por Caddy em `MUVI_APP_DOMAIN` e `MUVI_AUTH_DOMAIN`. Não importa o realm local nem contas demo. Não aplique sobre os volumes locais e não use o `.env.example` de desenvolvimento como credencial de produção. Crie um `.env.production` privado, use um nome de projecto distinto e valide sem iniciar:
 
+Para criar o realm, os papéis, os clientes e o SMTP do Keycloak de produção sem importar o realm local, use o Terraform em `infra/terraform/keycloak`; o procedimento está em [keycloak-producao.md](keycloak-producao.md).
+
 ```sh
 docker compose --env-file .env.production -f compose.production.yaml config --quiet
 ```

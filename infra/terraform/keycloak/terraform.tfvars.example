@@ -1,0 +1,10 @@
+# Copie para terraform.tfvars (ignorado pelo Git). Segredos vão por TF_VAR_*:
+#   export TF_VAR_admin_password=...      # KEYCLOAK_ADMIN_PASSWORD
+#   export TF_VAR_smtp_password=...       # MUVI_KEYCLOAK_SMTP_PASSWORD
+keycloak_url = "https://auth.exemplo.com" # https://MUVI_AUTH_DOMAIN
+app_origin   = "https://app.exemplo.com"  # https://MUVI_APP_DOMAIN
+
+smtp_host     = "chat"
+smtp_port     = 2525
+smtp_from     = "accounts@exemplo.com"
+smtp_reply_to = "apoio@exemplo.com"

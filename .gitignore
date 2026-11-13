@@ -36,3 +36,8 @@ logs/
 
 # Private backups and local runtime data
 /var/
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
