@@ -1,5 +1,13 @@
 # Compras, logística e relatórios
 
+## Confirmação de transporte por terceiros
+
+- Uma cotação de transportadora permite pedir confirmação da carga. O pedido de confirmação não cria uma compra nem reserva stock. O transportador tem até cinco minutos, limitados pela validade da cotação, para aceitar ou recusar. O comprador pode cancelar o pedido de confirmação antes de o usar.
+- O transportador vê mercadoria, quantidade, atributos, medidas declaradas, preço e pontos aproximados. Os dados privados de entrega seguem a regra de acesso após pagamento confirmado.
+- A confirmação aceite vale para a cotação, a quantidade, a morada e a versão exactas. É consumida uma única vez na transacção que cria o pedido, que volta a validar preço, disponibilidade e stock. Levantamento e entrega própria mantêm o percurso normal.
+- Recusa e expiração permitem escolher outra opção e receber uma nova cotação. O preço do frete é o maior valor entre a tarifa calculada e o frete mínimo do transportador. Categoria e medidas declaradas filtram os resultados antes da paginação. Se faltarem medidas, o transportador pode avaliar a carga antes de aceitar.
+- Se a transportadora desistir antes da expedição, o comprador e o vendedor são avisados. O pagamento ainda não iniciado e a expedição ficam bloqueados. Para um pedido pago, o comprador pode abrir uma disputa para pedir reembolso pelo fluxo existente. Uma nova contratação é revista numa nova compra, com a tarifa actual.
+
 ## Carrinho
 
 O carrinho da interface é guardado no `localStorage` deste navegador, separado por conta autenticada, com até 20 ofertas e quantidades inteiras. Adicionar define a quantidade escolhida, sem acumular reenvios, reservar stock ou chamar a API do carrinho. O contador e os subtotais estimados são actualizados no navegador. Ofertas de demonstração podem aparecer neste carrinho, mas impedem a finalização até serem removidas. A API continua a validar permissões, ofertas próprias, stock, preço e mínimo quando o comprador inicia o checkout.

@@ -40,9 +40,10 @@ def main():
     endpoint = base + "/admin/realms/muvi"
     with urllib.request.urlopen(urllib.request.Request(endpoint, headers=headers), timeout=15) as response:
         realm = json.load(response)
-    locales = list(dict.fromkeys([*(realm.get("supportedLocales") or []), "pt", "en", "fr", "zh-CN", "ar", "hi"]))
+    locales = list(dict.fromkeys([*(realm.get("supportedLocales") or []), "pt", "en", "fr", "zh-CN", "ar", "hi", "tr"]))
     changes = {
         "loginTheme": "muvi",
+        "registrationEmailAsUsername": True,
         "internationalizationEnabled": True,
         "defaultLocale": "pt",
         "supportedLocales": locales,
@@ -62,7 +63,7 @@ def main():
         for key, value in changes.items()
     ):
         raise SystemExit("A configuração do tema não ficou aplicada como esperado.")
-    print("Tema Muvi activo com pt, en, fr, zh-CN, ar e hi; português por omissão.")
+    print("Tema Muvi activo com pt, en, fr, zh-CN, ar, hi e tr; português por omissão.")
 
 
 if __name__ == "__main__":

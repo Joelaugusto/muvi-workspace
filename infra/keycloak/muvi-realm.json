@@ -5,10 +5,11 @@
   "loginTheme": "muvi",
   "internationalizationEnabled": true,
   "supportedLocales": [
-    "pt", "en", "fr", "zh-CN", "ar", "hi"
+    "pt", "en", "fr", "zh-CN", "ar", "hi", "tr"
   ],
   "defaultLocale": "pt",
   "registrationAllowed": true,
+  "registrationEmailAsUsername": true,
   "verifyEmail": true,
   "smtpServer": {
     "host": "${MUVI_KEYCLOAK_SMTP_HOST}",
