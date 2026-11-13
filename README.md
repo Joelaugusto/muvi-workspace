@@ -160,6 +160,8 @@ A pesquisa tolera erros de escrita com índices de trigramas e distância de edi
 
 O mercado e as procuras oferecem 16 categorias e 81 subcategorias, incluindo Electrónica/Telemóveis, Veículos e peças/Automóveis e Moda e acessórios/Calçado. Seleccione a categoria e depois a subcategoria para refinar a pesquisa ou classificar uma publicação. Os nomes estão disponíveis nos seis idiomas; mudar de categoria limpa a subcategoria. A categoria geral continua a mostrar anúncios antigos sem subcategoria. Consulte [o contrato e a política](docs/mvp-experiencia.md#categorias-e-subcategorias).
 
+As recomendações ainda não estão implementadas. A [proposta de recomendações](docs/recomendacoes.md) aguarda aprovação e define as etapas, os filtros obrigatórios, a medição e a decisão de privacidade pendente.
+
 ## Expansão e integrações configuráveis
 
 Produtos podem ser editados com revisão e galeria; o mercado combina filtros de preço, disponibilidade e atributos. Vendedores têm página pública e apresentação própria. Clientes abrem reclamações privadas e gestores respondem/decidem com histórico. Conta → Notificações permite contactos verificados e opt-in quando email/SMS estiverem configurados.
