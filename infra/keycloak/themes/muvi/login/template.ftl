@@ -215,7 +215,7 @@
                   <span class="muvi-auth-success-icon" aria-hidden="true">✓</span>
                   <span role="status">${msg("muviAccountUpdatedNextStep")}</span>
               </div>
-              <a class="${properties.kcButtonClass!} ${properties.kcButtonPrimaryClass!} ${properties.kcButtonBlockClass!}" href="${properties.muviAppUrl?remove_ending('/')}/api/auth/login">${msg("backToLogin")}</a>
+              <a id="muvi-recovery-login" class="${properties.kcButtonClass!} ${properties.kcButtonPrimaryClass!} ${properties.kcButtonBlockClass!}" href="${properties.muviAppUrl?remove_ending('/')}/api/auth/login">${msg("backToLogin")}</a>
           <#else>
               <#nested "form">
           </#if>
@@ -266,6 +266,14 @@
     </div>
 </main>
 <footer class="muvi-footer"><div class="muvi-container"><div><strong>Muvi.</strong><span>${msg("muviFooterTagline")}</span></div><span>${msg("muviFooterDescription")}</span></div></footer>
+<#if accountUpdated>
+    <div id="muvi-recovery-toast" class="muvi-recovery-toast">
+        <span class="muvi-auth-success-icon" aria-hidden="true">✓</span>
+        <strong role="status">${msg("muviRecoveryToast")}</strong>
+        <button type="button" aria-label="${msg('muviDismissToast')}" hidden>×</button>
+    </div>
+    <script type="module" src="${url.resourcesPath}/js/muvi-recovery-toast.js"></script>
+</#if>
 </body>
 </html>
 </#macro>

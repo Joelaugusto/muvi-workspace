@@ -610,6 +610,42 @@ html.muvi-theme {
   background: #d8eacd;
   font-weight: 700;
 }
+.muvi-recovery-toast {
+  position: fixed;
+  inset-block-end: max(16px, env(safe-area-inset-bottom));
+  inset-inline-end: 16px;
+  z-index: 40;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  inline-size: min(380px, calc(100% - 32px));
+  padding: 10px 12px;
+  border: 1px solid #d8eacd;
+  border-radius: 12px;
+  background: #fff;
+  color: #295a2d;
+  box-shadow: 0 8px 32px #0525511f;
+}
+.muvi-recovery-toast button {
+  display: grid;
+  place-items: center;
+  inline-size: 44px;
+  block-size: 44px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muvi-navy);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.muvi-recovery-toast button[hidden] {
+  display: none;
+}
+.muvi-recovery-toast button:hover {
+  background: var(--muvi-surface);
+}
 .muvi-theme #muvi-password-progress {
   margin: 0;
   color: var(--muvi-muted);

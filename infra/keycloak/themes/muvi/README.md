@@ -18,7 +18,7 @@ python3 scripts/configure-keycloak-theme.py
 
 Execute os comandos na raiz do workspace. O script usa as credenciais administrativas locais de `.env` sem as imprimir. Actualiza apenas o tema e a configuração de idiomas do realm `muvi`, preservando contas, clientes, permissões, callbacks e configurações de recuperação. É seguro voltar a executá-lo. Instalações novas recebem o tema e o idioma através de `infra/keycloak/muvi-realm.json`; a importação não substitui um realm existente.
 
-O Compose é para desenvolvimento e desactiva a cache de temas para permitir alterações imediatas. Em produção, empacote o tema com a versão do Keycloak, mantenha os ficheiros sem permissão de escrita para a aplicação e active a cache de temas. A pasta `email` personaliza a mensagem de recuperação em português. O script `scripts/configure-keycloak-email.py` activa o tema de email e configura o SMTP num realm existente.
+O Compose é para desenvolvimento e desactiva a cache de temas para permitir alterações imediatas. Em produção, empacote o tema com a versão do Keycloak, mantenha os ficheiros sem permissão de escrita para a aplicação e active a cache de temas. A pasta `email` contém os modelos HTML e de texto simples da recuperação de conta e as traduções dos idiomas do Muvi. O script `scripts/configure-keycloak-email.py` activa o tema de email e configura o SMTP num realm existente.
 
 ## Verificação
 
