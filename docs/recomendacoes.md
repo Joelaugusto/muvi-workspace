@@ -1,6 +1,6 @@
 # Recomendações
 
-Etapas 1 e 2 concluídas (a 2 sem convites); as etapas 3 a 5 continuam por aprovar. As recomendações estão fora do âmbito do MVP; este documento regista a decisão antes de qualquer automatização. Cada etapa exige aprovação explícita, testes de comportamento, validação de integração/interface, documentação e commits nos repositórios afectados antes de iniciar a seguinte.
+Etapas 1 a 3 concluídas (a 2 sem convites, a 3 como secção própria); as etapas 4 e 5 continuam por aprovar. As recomendações estão fora do âmbito do MVP; este documento regista a decisão antes de qualquer automatização. Cada etapa exige aprovação explícita, testes de comportamento, validação de integração/interface, documentação e commits nos repositórios afectados antes de iniciar a seguinte.
 
 1. Procuras compatíveis para vendedores.
 2. Fornecedores sugeridos ao publicar uma procura.
@@ -66,6 +66,20 @@ O detalhe da procura mostra a secção «Fornecedores sugeridos» só a quem pod
 ### Etapa 2 concluída
 
 Sem migrations. A pontuação v1 passou para `MatchScore`, partilhada pelas duas etapas sem alterar os resultados da etapa 1. Os testes de domínio (5) cobrem uma oferta por vendedor, cobertura, distância desconhecida, subcategoria, desempates e cursores. Os testes de integração (4) cobrem ofertas pausadas, esgotadas e de vendedores suspensos, vendedores que já propuseram, ofertas do próprio comprador e da empresa, consulta por VIEWER da empresa compradora, 403 para outras contas e gestores, 404, procura encerrada, subcategoria exacta e paginação de 13 vendedores. `verify`: 314 testes, 30 específicos de PostgreSQL ignorados em H2; os 314 passaram numa base PostgreSQL isolada e nova. Frontend: lint, tipos dos ficheiros novos, 51 testes unitários e build Webpack passaram. Os E2E de fornecedores sugeridos, recomendações, proposta e revisão de procuras passaram contra a API e o Keycloak locais, com inspecção a 1440 e 390 px.
+
+## Etapa 3 — contrato
+
+`GET /api/recommendations/offers/{id}/similar` é público e igual para todos os visitantes: não usa sessão nem histórico. Devolve até oito ofertas alternativas à oferta aberta, com `recommendationId`, a vista pública da oferta (a mesma de `GET /api/offers/{id}`) e `rankingVersion`. Oferta inexistente devolve 404.
+
+As candidatas são outras ofertas activas, não suspensas e com stock não expirado suficiente para o mínimo, de outros produtos, com a mesma categoria e unidade e, quando a oferta aberta tem subcategoria, a mesma subcategoria. Estes filtros são aplicados na base antes do limite de 200 candidatas, escolhidas pela proximidade à oferta aberta quando esta tem localização e, depois, pelo ID. Fica uma oferta por produto.
+
+A pontuação de semelhança v1 soma a semelhança dos títulos (palavras normalizadas sem acentos, 0,40), a proximidade em linha recta (0,30, ou 0,075 sem localização) e a proximidade do preço base na mesma moeda (0,30, nula a partir de quatro vezes mais caro ou mais barato). A k-ésima oferta do mesmo vendedor é multiplicada por 0,8^k. O desempate é pelo ID da oferta. A ordem não depende do relógio.
+
+A página da oferta mostra «Ofertas semelhantes» acima do feed «Outras ofertas em {categoria}», que não muda. Sem resultados ou com falha, a secção não aparece. Recomendar não altera preços, stock nem compras.
+
+### Etapa 3 concluída
+
+Sem migrations. A rota pública foi acrescentada às leituras anónimas da segurança. Os testes de domínio (5) cobrem palavras sem acentos, maiúsculas nem palavras curtas, a simetria e o limite do preço, outra moeda, uma oferta por produto, a diversidade por vendedor, o limite e os desempates. Os testes de integração (3) cobrem o acesso anónimo, a ordem por título, proximidade e preço, a exclusão do mesmo produto, de outra unidade, de ofertas pausadas, esgotadas e suspensas, a subcategoria exacta, o limite de oito e o 404. `verify`: 322 testes, 30 específicos de PostgreSQL ignorados em H2; os 322 passaram numa base PostgreSQL isolada e nova. Frontend: lint, tipos, 51 testes unitários e build Webpack passaram. Os E2E de ofertas semelhantes, fornecedores sugeridos e recomendações de procuras passaram, com inspecção a 1440 e 390 px. Os specs `related-products` e `offer-detail` falham porque a oferta de demonstração «Vasos de cerâmica», de que dependem, já não existe na base local; não dependem desta etapa.
 
 ## Medição
 
