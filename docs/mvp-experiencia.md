@@ -277,3 +277,5 @@ Cada página mostra uma seta “Voltar” à esquerda do seu título principal, 
 ## Gestão em ecrãs pequenos
 
 Até 900 px, a barra lateral da gestão deixa de ser uma faixa horizontal e abre num painel lateral pelo botão de menu, como a navbar pública: mostra os grupos Por decidir, Mercado e Plataforma com os contadores, a Equipa de gestão e o idioma no fim. O painel recebe o foco, mantém o Tab dentro dele, bloqueia o scroll da página e fecha com Escape, toque no fundo, navegação ou ao alargar o ecrã; em árabe abre do lado direito. A barra superior fica com o logótipo, os avisos e as iniciais da conta numa linha e a pesquisa na linha seguinte. As tabelas fazem scroll dentro do próprio painel, sem alargar a página.
+
+Enquanto a sessão carrega, as páginas privadas mostram apenas o logótipo e o indicador de carregamento, sem navbar pública nem rodapé, para que um gestor ou vendedor não veja a barra pública antes da sua.
