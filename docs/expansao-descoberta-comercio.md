@@ -17,7 +17,7 @@ As pesquisas são privadas da conta pessoal, até 50 não removidas, com nome, a
 
 Novas publicações gravam tarefas de descoberta na mesma transacção. O worker percorre subscrições em lotes de cem, com continuação durável e deduplicação por pesquisa/anúncio. Não avisa sobre anúncios anteriores à activação, anúncios próprios, pausados/suspensos, procuras encerradas/expiradas, nem sobre subscrições pausadas/removidas. Reutiliza FTS/aproximação e filtros no PostgreSQL sobre o anúncio concreto, sem depender dos 200 resultados recentes. A opção de compatibilidade para vendedores exige uma oferta activa autorizada com categoria/unidade/subcategoria compatíveis e stock suficiente para a quantidade mínima. Volta a verificar permissões de empresa e restrições antes de criar o aviso.
 
-Avisos internos têm ligação ao anúncio; email/SMS continuam sujeitos ao opt-in e contacto confirmado existentes, sem activar fornecedores. Criar um aviso nunca publica propostas nem reserva stock ou inicia compras. Todas as interfaces novas têm seis idiomas e RTL.
+Avisos internos têm ligação ao anúncio; email/SMS continuam sujeitos ao opt-in e contacto confirmado existentes, sem activar fornecedores. Criar um aviso nunca publica propostas nem reserva stock ou inicia compras. Todas as interfaces novas têm sete idiomas e RTL.
 
 ### Etapa 1 concluída
 
@@ -101,7 +101,7 @@ API com duas descargas privadas por pedido e rotas separadas para participantes/
 
 ## Etapa 8 — contrato
 
-PWA instalável por manifesto/ícones e service worker no mesmo domínio, com HTTPS em produção (localhost para desenvolvimento). A instalação é iniciada pelo utilizador; oferece instruções quando o navegador não expõe um diálogo de instalação. Mantém navegação normal e seis idiomas/RTL.
+PWA instalável por manifesto/ícones e service worker no mesmo domínio, com HTTPS em produção (localhost para desenvolvimento). A instalação é iniciada pelo utilizador; oferece instruções quando o navegador não expõe um diálogo de instalação. Mantém navegação normal e sete idiomas/RTL.
 
 Sem ligação, uma página pública própria permite consultar cópias de até quarenta ofertas/procuras abertas anteriormente, por sete dias, com data de carregamento e indicação explícita de desactualização. Apenas campos públicos seleccionados; obtém-os por GET anónimo, sem cookies/tokens. Não guarda HTML autenticado, pesquisas, localização do visitante, documentos, mensagens ou APIs privadas. Cache estático limitado à página offline e aos seus recursos. Remoção explícita das cópias públicas e limpeza de versões antigas. Nunca enfileira nem repete mutações, compras ou pagamentos; exige ligação, revisão e confirmação existentes.
 

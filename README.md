@@ -144,7 +144,7 @@ Os exemplos HTTPS estão em `infra/traefik/`. Configure domínios, certificados,
 
 Gerencie alterações com `git -C muvi status` e `git -C muvi-api status`. Consulte as instruções imperativas em [agents.md](agents.md).
 
-A interface Muvi e o login suportam português, inglês, francês, mandarim (simplificado), árabe e hindi. A escolha fica no cartão da conta em **Idioma**, também para visitantes. Para activar os idiomas num Keycloak local já existente, execute `python3 scripts/configure-keycloak-theme.py`; o script preserva contas, clientes e permissões. Português continua por omissão. Veja `muvi/README.md` para catálogos e validação.
+A interface Muvi e o login suportam português, inglês, francês, mandarim (simplificado), árabe, hindi e turco. A escolha fica no cartão da conta em **Idioma**, também para visitantes. Para activar os idiomas num Keycloak local já existente, execute `python3 scripts/configure-keycloak-theme.py`; o script preserva contas, clientes e permissões. Português continua por omissão. Veja `muvi/README.md` para catálogos e validação.
 
 A pesquisa do mercado e das procuras permite definir raio/distância a partir da localização actual ou de um ponto escolhido nas onze unidades provinciais. Consulte [a política de proximidade](docs/mvp-experiencia.md#pesquisa-por-raio-e-distância); distâncias são aproximadas em linha recta.
 
@@ -158,7 +158,7 @@ A pesquisa tolera erros de escrita com índices de trigramas e distância de edi
 
 ## Categorias e subcategorias
 
-O mercado e as procuras oferecem 16 categorias e 81 subcategorias, incluindo Electrónica/Telemóveis, Veículos e peças/Automóveis e Moda e acessórios/Calçado. Seleccione a categoria e depois a subcategoria para refinar a pesquisa ou classificar uma publicação. Os nomes estão disponíveis nos seis idiomas; mudar de categoria limpa a subcategoria. A categoria geral continua a mostrar anúncios antigos sem subcategoria. Consulte [o contrato e a política](docs/mvp-experiencia.md#categorias-e-subcategorias).
+O mercado e as procuras oferecem 16 categorias e 81 subcategorias, incluindo Electrónica/Telemóveis, Veículos e peças/Automóveis e Moda e acessórios/Calçado. Seleccione a categoria e depois a subcategoria para refinar a pesquisa ou classificar uma publicação. Os nomes estão disponíveis nos sete idiomas; mudar de categoria limpa a subcategoria. A categoria geral continua a mostrar anúncios antigos sem subcategoria. Consulte [o contrato e a política](docs/mvp-experiencia.md#categorias-e-subcategorias).
 
 As recomendações ainda não estão implementadas. A [proposta de recomendações](docs/recomendacoes.md) aguarda aprovação e define as etapas, os filtros obrigatórios, a medição e a decisão de privacidade pendente.
 

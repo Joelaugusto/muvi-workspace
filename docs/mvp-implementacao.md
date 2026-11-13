@@ -147,7 +147,7 @@ Passaram 22 cenários de navegador focados na pesquisa: erros de escrita reais n
 
 ## Hierarquia do catálogo
 
-A API define 16 categorias e 81 subcategorias num catálogo público partilhado. Produtos e procuras guardam o código opcional; ofertas projectam a classificação do produto. V21 acrescenta os campos/índices e V22 inclui o nome público no FTS e na pesquisa aproximada transaccional. A árvore alimenta os selectores dependentes do frontend e os seis idiomas. O filtro é aplicado antes da contagem/paginação/limite. Procuras classificadas exigem ofertas da mesma subcategoria, sem alterar a compatibilidade das antigas. Consulte [a política](mvp-experiencia.md#categorias-e-subcategorias).
+A API define 16 categorias e 81 subcategorias num catálogo público partilhado. Produtos e procuras guardam o código opcional; ofertas projectam a classificação do produto. V21 acrescenta os campos/índices e V22 inclui o nome público no FTS e na pesquisa aproximada transaccional. A árvore alimenta os selectores dependentes do frontend e os sete idiomas. O filtro é aplicado antes da contagem/paginação/limite. Procuras classificadas exigem ofertas da mesma subcategoria, sem alterar a compatibilidade das antigas. Consulte [a política](mvp-experiencia.md#categorias-e-subcategorias).
 
 Os nove novos testes cobrem a hierarquia, compatibilidade, pertença, propostas e pesquisa. A suite PostgreSQL isolada passou com 130 testes, sem ignorados; `./mvnw verify` passou com 19 verificações específicas de PostgreSQL ignoradas no H2. Passaram lint, TypeScript, testes unitários e build Webpack. V21/V22 foram aplicadas localmente e nenhuma oferta/procura ficou sem projecção de pesquisa. A base isolada desta actividade foi removida e os JARs anteriores foram preservados.
 
