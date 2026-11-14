@@ -84,9 +84,16 @@ services:
     image: ${MUVI_CLAMAV_IMAGE:-clamav/clamav:1.4}
     volumes: [clamav-signatures:/var/lib/clamav]
     restart: unless-stopped
+  # Distâncias por estrada: sem este serviço não há preços por distância.
+  osrm:
+    image: ${MUVI_OSRM_IMAGE:-ghcr.io/project-osrm/osrm-backend:v5.27.1}
+    command: ["osrm-routed", "--algorithm", "mld", "--max-table-size", "100", "/data/mozambique-latest.osrm"]
+    volumes: ["${MUVI_OSRM_DATA:?Defina a pasta com o mapa OSRM preparado}:/data:ro"]
+    restart: unless-stopped
   api:
     image: ${MUVI_API_IMAGE:?Defina a imagem imutável da API}
     environment:
+      MUVI_ROUTING_URL: http://osrm:5000
       MUVI_CHAT_RELAY_URL: http://chat:8091
       MUVI_CHAT_RELAY_TOKEN: ${MUVI_CHAT_RELAY_TOKEN}
       SPRING_PROFILES_ACTIVE: production,observability

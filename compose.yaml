@@ -101,6 +101,15 @@ services:
       mongo: { condition: service_healthy }
       rabbitmq: { condition: service_healthy }
       mailhog: { condition: service_started }
+  # Distâncias por estrada (docs/modulo-transportador.md). Prepare o mapa com
+  # scripts/prepare-osrm.py e active com --profile routing e MUVI_ROUTING_URL.
+  osrm:
+    profiles: ["routing"]
+    image: ${MUVI_OSRM_IMAGE:-ghcr.io/project-osrm/osrm-backend:v5.27.1}
+    command: ["osrm-routed", "--algorithm", "mld", "--max-table-size", "100", "/data/mozambique-latest.osrm"]
+    volumes: ["./var/osrm:/data:ro"]
+    ports: ["127.0.0.1:${MUVI_OSRM_PORT:-5001}:5000"]
+    restart: unless-stopped
   api:
     profiles: ["app"]
     build: ./muvi-api
@@ -128,6 +137,7 @@ services:
       MUVI_S3_SECRET_KEY: ${MUVI_S3_SECRET_KEY}
       MUVI_S3_CREATE_BUCKET: "true"
       MUVI_COMMISSION_RATE: ${MUVI_COMMISSION_RATE:-0}
+      MUVI_ROUTING_URL: ${MUVI_ROUTING_URL:-}
       MUVI_PAYMENT_MODE: ${MUVI_PAYMENT_MODE:-simulator}
       MUVI_PAYMENT_GATEWAY_URL: ${MUVI_PAYMENT_GATEWAY_URL:-}
       MUVI_PAYMENT_GATEWAY_TOKEN: ${MUVI_PAYMENT_GATEWAY_TOKEN:-}

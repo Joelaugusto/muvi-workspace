@@ -35,6 +35,8 @@ env.update({
     "KEYCLOAK_JWKS": "http://localhost:8081/realms/muvi/protocol/openid-connect/certs",
 })
 env["MUVI_COMMISSION_RATE"] = values.get("MUVI_COMMISSION_RATE", "0")
+if values.get("MUVI_ROUTING_URL"):
+    env["MUVI_ROUTING_URL"] = values["MUVI_ROUTING_URL"]
 # O arranque local respeita os mesmos parâmetros de integração do Compose.
 # Os canais continuam desligados quando as variáveis não estiverem definidas.
 integration_prefixes = (
