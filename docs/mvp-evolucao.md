@@ -43,6 +43,7 @@ A evolução mantém o monólito modular, Clean Architecture, DDD, JPA, TDD, aut
 - Abra `/my-offers` para pesquisar ofertas activas ou pausadas, editar condições, adicionar lotes e corrigir contagens com justificação.
 - Abra `/demands` e escolha “As minhas procuras” para consultar também necessidades encerradas. Envie uma proposta com preço e condições próprios, negocie e aceite o acordo para criar o pedido.
 - Abra os detalhes em `/orders` para filtrar compras/vendas, consultar transições e enviar mensagens com imagens ou PDF privados.
+- Os avisos de pedidos, pagamentos, entregas e mensagens de pedido abrem o detalhe em `/orders?order={id}`. Os links antigos `/orders/{id}` continuam a funcionar. A API verifica o acesso ao pedido mesmo quando ele fica fora da primeira página.
 - Abra `/operations` com a role `operator` para consultar pedidos, comprovativos e conversas, decidir disputas e repetir tarefas com falha.
 
 ## Contratos HTTP acrescentados
