@@ -25,6 +25,7 @@ env.update({
     "SPRING_DATASOURCE_URL": "jdbc:postgresql://localhost:" + values.get("MUVI_DB_PORT", "5434") + "/muvi",
     "SPRING_DATASOURCE_USERNAME": "muvi",
     "SPRING_DATASOURCE_PASSWORD": values["MUVI_DB_PASSWORD"],
+    "SPRING_FLYWAY_OUT_OF_ORDER": values.get("MUVI_LOCAL_FLYWAY_OUT_OF_ORDER", "true"),
     "MUVI_FILES_STORAGE": "s3",
     "MUVI_S3_ENDPOINT": "http://localhost:9000",
     "MUVI_S3_ACCESS_KEY": values["MUVI_S3_ACCESS_KEY"],
@@ -38,7 +39,7 @@ env["MUVI_COMMISSION_RATE"] = values.get("MUVI_COMMISSION_RATE", "0")
 # Os canais continuam desligados quando as variáveis não estiverem definidas.
 integration_prefixes = (
     "MUVI_SELLER_", "MUVI_PAYMENT_", "MUVI_EMAIL_", "MUVI_SMS_",
-    "MUVI_SMTP_", "MUVI_NOTIFICATION_", "MUVI_METRICS_",
+    "MUVI_SMTP_", "MUVI_NOTIFICATION_", "MUVI_METRICS_", "MUVI_CLAMD_",
     "MUVI_MANAGEMENT_", "MUVI_INTEGRATIONS_", "MUVI_CHAT_",
 )
 for key, value in values.items():

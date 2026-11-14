@@ -1,5 +1,14 @@
 {$MUVI_APP_DOMAIN} {
-    reverse_proxy web:3000
+    @paymentWebhook {
+        method POST
+        path /api/payment-webhooks/gateway
+    }
+    reverse_proxy @paymentWebhook api:8080 {
+        header_up X-Muvi-Client-IP {remote_host}
+    }
+    reverse_proxy web:3000 {
+        header_up X-Muvi-Client-IP {remote_host}
+    }
 }
 {$MUVI_AUTH_DOMAIN} {
     reverse_proxy keycloak:8080

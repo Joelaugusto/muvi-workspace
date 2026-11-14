@@ -27,7 +27,7 @@ docker compose --profile app up --build -d
 | Serviço | Endereço local |
 | --- | --- |
 | Aplicação | http://localhost:3000 |
-| API / OpenAPI | http://localhost:8080/swagger-ui/index.html |
+| API / OpenAPI | http://localhost:8080/swagger-ui/index.html (desligado por omissão; ver `muvi-api/README.md`) |
 | Keycloak | http://localhost:8081 |
 | MinIO | http://localhost:9001 |
 | PostgreSQL | localhost:5434 |

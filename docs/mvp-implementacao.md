@@ -101,7 +101,7 @@ O Next.js utiliza Authorization Code com PKCE, state e cookies HttpOnly. Iniciar
 
 O realm local inclui os scopes básicos de identidade e roles. Num cliente já existente, associe-os pelos endpoints de default client scopes da [Admin REST API do Keycloak](https://www.keycloak.org/docs-api/26.7.4/rest-api/index.html); alterar a representação do cliente não substitui essa associação.
 
-Uploads aceitam PNG, JPEG, WEBP e PDF até 5 MB, com verificação da assinatura do formato. Os ficheiros ficam num bucket privado; a API serve imagens públicas ou comprovativos mediante autorização. O adapter filesystem permite desenvolvimento sem S3.
+Uploads aceitam PNG, JPEG, WebP e PDF até 5 MB. A API descodifica imagens, limita a dimensão a 16 megapíxeis, verifica a quota da conta e exige ClamAV em produção. Os ficheiros ficam num bucket privado e a API serve imagens públicas e comprovativos autorizados. O adapter filesystem permite desenvolvimento sem S3.
 
 ## Execução e operação
 

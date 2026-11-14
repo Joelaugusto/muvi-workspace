@@ -111,6 +111,10 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/muvi
       SPRING_DATASOURCE_USERNAME: muvi
       SPRING_DATASOURCE_PASSWORD: ${MUVI_DB_PASSWORD}
+      SPRING_FLYWAY_OUT_OF_ORDER: ${MUVI_LOCAL_FLYWAY_OUT_OF_ORDER:-true}
+      MUVI_PAYMENT_WEBHOOK_SECRET: ${MUVI_PAYMENT_WEBHOOK_SECRET:-}
+      MUVI_CLAMD_HOST: ${MUVI_CLAMD_HOST:-}
+      MUVI_CLAMD_PORT: ${MUVI_CLAMD_PORT:-3310}
       KEYCLOAK_ISSUER: http://localhost:8081/realms/muvi
       KEYCLOAK_JWKS: http://keycloak:8080/realms/muvi/protocol/openid-connect/certs
       MUVI_SELLER_KEYCLOAK_URL: http://keycloak:8080

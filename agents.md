@@ -132,6 +132,9 @@
 - Marque imagens públicas de produtos explicitamente e valide a propriedade ao associá-las.
 - Valide tamanho, formato e nome dos uploads.
 - Não registe credenciais, tokens ou conteúdo privado nos logs.
+- Declare as rotas públicas individualmente e mantenha a autorização dos recursos privados. A API e o BFF devolvem 429 com `Retry-After` ao atingir os limites.
+- Descodifique imagens antes de as publicar, aplique a quota por conta e exija a verificação ClamAV no perfil de produção.
+- Aceite confirmações externas apenas com assinatura válida e correspondência à operação durável. Faça chamadas ao gateway fora da transacção e aplique o resultado com o lock do pedido.
 
 ## Preserve a marca e as convenções do frontend
 

@@ -51,12 +51,13 @@ Cada módulo deve possuir as suas regras, tabelas e interfaces de acesso.
 | `disputes` | Reclamações, evidências e resolução |
 | `reputation` | Avaliações associadas a operações reais |
 | `notifications` | Avisos aos participantes |
+| `marketplace` | Página pública dos vendedores e painel comercial composto |
 
 Contratos recorrentes, contratação de armazenamento, optimização de rotas e financiamento entram posteriormente.
 
 **Módulos não significam aplicações separadas:** inicialmente, tudo isso é entregue num único backend.
 
-Usaria **Spring Modulith** para verificar fronteiras entre módulos, dependências e testes de integração por módulo. Ele oferece suporte específico para essa organização. [1]
+O teste de arquitectura verifica as fronteiras entre pacotes e rejeita ciclos entre módulos. Os testes de integração estão agrupados por funcionalidade.
 
 ## 3. Organização interna do código
 
@@ -140,6 +141,8 @@ Usaria dois mecanismos:
 Por exemplo, ao confirmar uma recepção, a mesma transacção grava a alteração e uma tarefa durável. O worker processa essa tarefa depois. Assim, uma falha entre gravar a entrega e iniciar o processamento financeiro não perde a operação.
 
 Pode-se implementar isso com uma **outbox transaccional**. O Spring Modulith também dispõe de um registo persistente de publicações de eventos e mecanismos de recuperação. [5]
+
+Na implementação, a configuração da aplicação coordena o worker e os módulos publicam através das portas de `shared/application`. As transacções dos casos de uso são configuradas na composição da aplicação, incluindo quando o worker chama esses casos de uso.
 
 RabbitMQ pode entrar quando houver vários consumidores ou processos independentes. Para o início, PostgreSQL e um worker persistente são suficientes para a proposta.
 
