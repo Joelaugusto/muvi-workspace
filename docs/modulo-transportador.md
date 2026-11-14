@@ -45,3 +45,17 @@ Todas as rotas exigem conta comercial (gestores bloqueados), salvo as de `/api/o
 | `PUT /api/delivery/carriers/{id}/rates` | Escalões por peso, com `Idempotency-Key` e `version` do cadastro |
 
 `/api/accounts/me` devolve `canDrive`. V86 cria `carrier_vehicles`, `carrier_drivers`, `carrier_trips`, `delivery_codes`, `carrier_documents` e `fleet_requests`; V87, exclusiva do PostgreSQL, garante uma matrícula activa e um registo activo por conta em cada transportador.
+
+## Acompanhamento da mercadoria
+
+Decisões confirmadas pelo utilizador em 14/11/2026 para os ecrãs «Acompanhamento» do canvas (comprador, vendedor, gestor e ligação partilhada).
+
+- **Posição.** Vem do GPS do telemóvel do motorista na vista `/driver`, só entre a recolha e a entrega, com permissão do navegador e aviso visível enquanto partilha. Aceita-se no máximo uma posição por minuto por viagem. O progresso é a distância aproximada em linha recta entre o ponto de recolha e o destino, com o nome da referência provincial mais próxima; não há cálculo de estrada nem de tempo de chegada.
+- **Quem vê.** Comprador, vendedor, membros do transportador, motorista atribuído e gestão. A ligação partilhada mostra só o progresso e a referência mais próxima, nunca coordenadas, endereço, preços ou contactos.
+- **Ocorrências.** Motorista ou transportador registam atraso (com nova previsão obrigatória), avaria, recusa, dano ou outra ocorrência, com nota. São imutáveis, avisam o comprador e o vendedor e nunca alteram fundos, stock ou o pedido. A previsão actual é a última indicada pelo transportador; a original fica guardada.
+- **Prova de recolha.** Na recolha registam-se número inteiro de volumes, nº da guia de remessa, nº do selo e até seis fotografias. As fotografias ficam visíveis ao comprador e ao vendedor e servem de prova numa disputa.
+- **Ligação partilhada.** O comprador (ou quem negoceia pela empresa compradora) gera uma ligação privada para quem recebe sem conta. O token tem 256 bits, aparece uma vez e só o hash é guardado. Até cinco ligações activas por pedido; podem ser revogadas e deixam de funcionar quando o pedido é recebido ou cancelado, ou ao fim de 30 dias. O código de entrega só aparece se o comprador o incluir.
+- **Avisos.** O comprador escolhe, por pedido, avisos de atraso, de chegada próxima e de entrega (ligados por omissão). São avisos internos; e-mail e SMS seguem as preferências e confirmações existentes. O aviso de chegada é agendado 30 minutos antes da previsão do transportador e volta a ser validado no envio.
+- **Vendedor.** Vê as etapas, a prova de recolha e o valor dos produtos a receber; a data de libertação mostrada é uma estimativa pelas janelas de recepção e transferência em vigor, não uma promessa.
+- **Gestão.** `/operations/deliveries` lista todas as entregas com transportador, com filtros e contagens calculados na base antes de paginar em grupos de 20. Precisa de atenção: previsão mais de 1 h depois do prazo, ou mais de 2 h em trânsito sem posição. A gestão consulta; não altera fundos nem viagens a partir deste ecrã.
+- **Fora desta entrega:** mensagens com o transportador ou a três partes e o botão «Ligar», porque não existe canal nem contacto público do transportador.
