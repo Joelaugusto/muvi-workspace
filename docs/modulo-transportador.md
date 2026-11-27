@@ -12,7 +12,41 @@ Entra:
 
 Fica para fases seguintes: oportunidades de frete e cotação competitiva, agenda semanal, avaliações e desempenho, equipa com perfis próprios, localização em tempo real, envio sem rede e avisos automáticos de validade.
 
-## Decisões
+## Fase 2 — oportunidades de frete e cotação competitiva
+
+Decisões confirmadas pelo utilizador em 27/11/2026: esta etapa inclui só as oportunidades de frete com cotação competitiva; o transportador propõe qualquer preço; a oportunidade nasce do comprador no checkout; as propostas ficam abertas 24 horas e o comprador escolhe livremente. Agenda semanal, avaliações e desempenho, equipa com perfis, localização em tempo real, envio sem rede e avisos automáticos de validade continuam para depois.
+
+Também confirmados: destinatários fixados na abertura, escolha até 24 horas depois do fecho com 30 minutos para pagar, e propostas revisáveis até à escolha. A regra de «Mudanças entretanto» foi adoptada como proposta, sem objecção.
+
+- **Abrir.** Na revisão da compra, com entrega da plataforma (`PLATFORM`), o comprador pode «Pedir propostas» em vez de pedir confirmação a um só transportador. A oportunidade guarda um snapshot imutável: artigos (oferta, versão, título, quantidade inteira, unidade, categoria), carga, ponto de recolha, destino (endereço e coordenadas) e distância por estrada. Um artigo isolado ou um grupo de transporte partilhado (mesmo vendedor, recolha e destino) abre uma oportunidade. A tarifa automática continua disponível como opção imediata.
+- **Quem vê.** os transportadores elegíveis no momento da abertura, pelas mesmas regras das cotações automáticas (aprovados, activos, não suspensos, raio de recolha, distância máxima, categorias e limites de carga), ficam registados na oportunidade e recebem um aviso. Vêem a mercadoria, a quantidade, a carga, o ponto de recolha, o destino arredondado a duas casas decimais, a distância e o prazo, como nos pedidos de confirmação actuais; nunca o comprador, o endereço ou o valor dos produtos.
+- **Proposta.** OWNER/TRADER do transportador (ou o próprio) envia um preço em MZN inteiro positivo, sem IVA nem comissão, e as datas previstas de recolha e de entrega. uma proposta activa por transportador; pode substituí-la (nova versão) ou retirá-la enquanto a oportunidade está aberta e não foi escolhida. VIEWER consulta. Gestores não participam. Chave de idempotência em cada envio.
+- **Prazos.** As propostas entram durante 24 horas. o comprador pode escolher logo que haja uma proposta e até 24 horas depois do fecho; sem escolha, a oportunidade expira e os transportadores são avisados. O comprador pode cancelar a oportunidade enquanto não escolheu.
+- **Escolha.** O comprador vê todas as propostas (preço, datas, nome público e avaliação do transportador quando existir) e escolhe uma. A proposta escolhida torna-se uma cotação CARRIER já confirmada: o preço é o da proposta, a confirmação fica registada como aceite por quem a enviou, e o comprador tem 30 minutos para concluir a compra pelo fluxo existente. Se esse prazo passar, pode voltar a escolher enquanto a janela de escolha estiver aberta. Os outros transportadores são avisados de que não foram escolhidos.
+- **Mudanças entretanto.** a escolha usa a versão actual da oferta se o ponto de recolha, a categoria e a unidade não mudaram; o preço dos produtos é sempre revisto no checkout, como hoje. Se a oferta estiver inactiva, sem stock para a quantidade ou com outra origem, a escolha é recusada e o comprador abre nova oportunidade. O transportador tem de continuar aprovado, activo e não suspenso; alterar tarifas ou escalões não invalida uma proposta, porque o preço é o da proposta.
+- **Dinheiro.** O pagamento continua `PLATFORM`: o comprador paga produtos e transporte juntos e, depois da recepção e autorização explícitas, o transporte é transferido ao transportador com a operação `TRANSPORT` existente. Num grupo, o preço único divide-se pelos pedidos em proporção ao valor de cada artigo, como no transporte partilhado. Nenhuma proposta reserva stock nem cobra o comprador.
+- **Onde aparece.** Comprador: na revisão da compra e no carrinho, com a lista de propostas e o prazo. Transportador: nova secção «Oportunidades» em `/carrier`, com as abertas, as propostas enviadas e o resultado. Avisos internos ao abrir, ao receber proposta, ao escolher, ao não ser escolhido e ao expirar.
+
+### Contratos da fase 2
+
+Rotas comerciais (gestores bloqueados). As do comprador usam a conta pessoal; as do transportador exigem OWNER/TRADER do transportador (ou o próprio) para escrever.
+
+| Rota | Uso |
+| --- | --- |
+| `POST /api/delivery/freight` | O comprador abre o pedido de propostas com `lines` (oferta, quantidade inteira, versão, carga), destino e `Idempotency-Key`; um pedido pendente por artigo |
+| `GET /api/delivery/freight?offerId=` | Pedido pendente do comprador para a oferta; 204 quando não há |
+| `GET /api/delivery/freight/{id}` | Vista do comprador: propostas activas, mais baratas primeiro, e cotações da escolha |
+| `POST /api/delivery/freight/{id}/cancel` | Cancela antes de escolher |
+| `POST /api/delivery/freight/{id}/choose` | Escolhe `bidId`; cria cotações CARRIER já confirmadas, válidas 30 minutos |
+| `GET /api/delivery/freight/opportunities` | Oportunidades recebidas pelos transportadores da conta, em páginas de 20, sem comprador nem endereço |
+| `PUT /api/delivery/freight/{id}/bids` | Envia (`version` ausente) ou revê a proposta: `carrierId`, `price` inteiro em MZN, `pickupOn`, `deliverBy`, `Idempotency-Key` |
+| `POST /api/delivery/freight/bids/{id}/withdraw` | Retira a proposta com `version`, antes da escolha |
+
+A compra continua por `POST /api/orders` ou pelo checkout do carrinho com a cotação escolhida; usá-la conclui a oportunidade na mesma transacção. Escolha e propostas disputam o lock da oportunidade, por isso o preço cobrado é sempre o da proposta em vigor no momento da escolha. V92 cria `freight_opportunities`, `freight_opportunity_items`, `freight_recipients`, `freight_bids`, `freight_quotes` e `freight_requests`. Avisos: ao transportador ligam a `/carrier/opportunities`; ao comprador, à caixa de compra da oferta (`/offers/{id}?freight={id}#comprar`) ou ao carrinho (`/cart?freight={id}`). A expiração é uma tarefa da outbox agendada para o fim da janela de escolha.
+
+Interface: «Pedir propostas» aparece na revisão da compra com entrega, quando há cotações por estrada para o destino, e mostra as propostas, o prazo e a escolha; o carrinho usa o mesmo controlo por artigo. A página «Oportunidades» do escritório do transportador lista os pedidos recebidos, com envio, alteração e retirada da proposta. O pedido de propostas para um grupo de transporte partilhado já é aceite pela API; o carrinho ainda não o oferece.
+
+## Decisões da fase 1
 
 - **Preço.** Mantém-se a tarifa automática: base + preço por quilómetro inteiro sobre distância aproximada em linha recta, frete mínimo e confirmação do transportador. O transportador pode definir até dez escalões por peso (por exemplo «Carrinha até 1 500 kg»), cada um com base e preço por km. Uma cotação com peso conhecido usa o escalão mais pequeno que leva a carga; sem peso, ou acima de todos os escalões, usa a tarifa geral. Alterar escalões muda a versão do cadastro, o que obriga a nova cotação e revisão. Não há IVA nem comissão sobre o frete: a comissão continua só nos produtos.
 - **Quem gere.** O próprio transportador (pessoa) ou OWNER/TRADER da empresa transportadora gere frota, motoristas, escalões, documentos e atribuições; VIEWER consulta. Não há perfis novos de empresa nesta fase.
