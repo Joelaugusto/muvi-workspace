@@ -2,14 +2,16 @@
 
 MVP com contas pessoais e empresas, catálogo, ofertas, stock, procura e propostas, pedidos, entregas, disputas, avaliações e painel operacional. O processo de pagamento é simulado, conforme solicitado: cobrança, retenção, comissão, transferência, reembolso, timeout e reconciliação têm estado persistente.
 
-Este workspace contém dois repositórios Git independentes:
+## Estrutura do workspace
 
-| Projecto | Base |
-| --- | --- |
-| [muvi](muvi/README.md) | Next.js 16, React 19, TypeScript, Node.js 24 |
-| [muvi-api](muvi-api/README.md) | Java 25, Spring Boot 4, Clean Architecture, DDD, JPA, PostgreSQL, Flyway |
+| Área | Directório | Base |
+| --- | --- | --- |
+| Frontend | [`muvi/`](muvi/README.md) | Next.js 16, React 19, TypeScript, Node.js 24 |
+| API | [`muvi-api/`](muvi-api/README.md) | Java 25, Spring Boot 4, JPA, PostgreSQL, Flyway |
+| Chat e email | [`muvi-chat/`](muvi-chat/README.md) | Go, MongoDB, RabbitMQ, SMTP |
+| Infraestrutura e documentação | Raiz, `infra/`, `scripts/`, `docs/` e `assets/` | Compose, Keycloak, monitoria e guias |
 
-A raiz tem um repositório próprio para documentação, assets, Compose, scripts e o tema Keycloak. Os directórios `muvi/` e `muvi-api/` são ignorados nesse repositório e mantêm os seus históricos independentes; não são submódulos. Faça commits em cada repositório afectado.
+O frontend e a API têm repositórios Git próprios em `muvi/` e `muvi-api/`. O repositório da raiz versiona o chat, os ficheiros Compose, a infraestrutura, a documentação e os recursos partilhados. Execute os comandos Git no directório do repositório que pretende alterar.
 
 Consulte [a análise dos documentos, assets e decisões do MVP](docs/mvp-implementacao.md) e [a evolução funcional](docs/mvp-evolucao.md) e [compras, logística e relatórios](docs/mvp-experiencia.md). Os logótipos originais estão em `assets/`; a interface usa a sua paleta azul, verde e ciano.
 
@@ -166,7 +168,9 @@ As recomendações ainda não estão implementadas. A [proposta de recomendaçõ
 
 Produtos podem ser editados com revisão e galeria; o mercado combina filtros de preço, disponibilidade e atributos. Vendedores têm página pública e apresentação própria. Clientes abrem reclamações privadas e gestores respondem/decidem com histórico. Conta → Notificações permite contactos verificados e opt-in quando email/SMS estiverem configurados.
 
-Os fornecedores são seleccionados por variáveis de ambiente; integrações reais ficam desligadas até configuração e homologação. Consulte [contratos, pagamentos, SMTP/SMS, backups e monitorização](docs/integracoes-operacao.md) e [as seis etapas e validações](docs/expansao-lancamento.md). `compose.production.yaml` é um modelo independente para nova implantação com imagens/domínios/credenciais próprios; os exemplos estão em `infra/production/env.example`. Nenhuma publicação ou serviço externo foi activado.
+Os fornecedores são seleccionados por variáveis de ambiente; integrações reais ficam desligadas até configuração e homologação. Consulte [contratos, pagamentos, SMTP/SMS, backups e monitorização](docs/integracoes-operacao.md) e [as seis etapas e validações](docs/expansao-lancamento.md). `compose.production.yaml` é um modelo independente para nova implantação com imagens/domínios/credenciais próprios; os exemplos estão em `infra/production/env.example`.
+
+Para o ambiente de desenvolvimento em `/opt/apps/dev/muvi`, consulte [o deploy com Traefik, PostgreSQL e RabbitMQ partilhados](docs/deploy-dev.md).
 
 Teste as guardas de recuperação com `python3 -m unittest discover -s tests -v`. Uma cópia da base pode ser criada com `python3 scripts/backup.py`; o modo integral requer manutenção documentada. A recuperação de teste só aceita uma base nova `muvi_restore_*`.
 

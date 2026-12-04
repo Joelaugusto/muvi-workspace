@@ -57,8 +57,9 @@ services:
     image: ${MUVI_MINIO_IMAGE:?Fixe a versão da imagem MinIO}
     command: [server, /data]
     environment:
-      MINIO_ROOT_USER: ${MUVI_S3_ACCESS_KEY:?Defina uma credencial de armazenamento}
-      MINIO_ROOT_PASSWORD: ${MUVI_S3_SECRET_KEY:?Defina uma credencial de armazenamento}
+      # Credenciais do MinIO interno; sem valores próprios, usa as da API.
+      MINIO_ROOT_USER: ${MUVI_MINIO_ROOT_USER:-${MUVI_S3_ACCESS_KEY:?Defina uma credencial de armazenamento}}
+      MINIO_ROOT_PASSWORD: ${MUVI_MINIO_ROOT_PASSWORD:-${MUVI_S3_SECRET_KEY:?Defina uma credencial de armazenamento}}
     volumes: [files:/data]
     restart: unless-stopped
   chat:
@@ -102,16 +103,17 @@ services:
       SPRING_DATASOURCE_PASSWORD: ${MUVI_DB_PASSWORD}
       KEYCLOAK_ISSUER: https://${MUVI_AUTH_DOMAIN}/realms/muvi
       KEYCLOAK_JWKS: http://keycloak:8080/realms/muvi/protocol/openid-connect/certs
-      MUVI_FILES_STORAGE: s3
+      MUVI_FILES_STORAGE: ${MUVI_FILES_STORAGE:-s3}
       MUVI_CLAMD_REQUIRED: "true"
       MUVI_TRUST_EDGE_CLIENT_IP: "true"
       MUVI_CLAMD_HOST: ${MUVI_CLAMD_HOST:-clamav}
       MUVI_CLAMD_PORT: ${MUVI_CLAMD_PORT:-3310}
-      MUVI_S3_ENDPOINT: http://files:9000
+      # Armazenamento S3 configurável em .env.production (MinIO interno por omissão, Cloudflare R2...).
+      MUVI_S3_ENDPOINT: ${MUVI_S3_ENDPOINT:-http://files:9000}
       MUVI_S3_ACCESS_KEY: ${MUVI_S3_ACCESS_KEY}
       MUVI_S3_SECRET_KEY: ${MUVI_S3_SECRET_KEY}
-      MUVI_S3_BUCKET: muvi
-      MUVI_S3_CREATE_BUCKET: "true"
+      MUVI_S3_BUCKET: ${MUVI_S3_BUCKET:-muvi}
+      MUVI_S3_CREATE_BUCKET: ${MUVI_S3_CREATE_BUCKET:-true}
       MUVI_SELLER_KEYCLOAK_URL: http://keycloak:8080
       MUVI_SELLER_CLIENT_ID: ${MUVI_SELLER_CLIENT_ID:-muvi-seller-onboarding}
       MUVI_SELLER_CLIENT_SECRET: ${MUVI_SELLER_CLIENT_SECRET:-}
@@ -123,6 +125,7 @@ services:
       MUVI_PAYMENT_WEBHOOK_SECRET: ${MUVI_PAYMENT_WEBHOOK_SECRET:-}
       MUVI_PAYMENT_TIMEOUT_MS: ${MUVI_PAYMENT_TIMEOUT_MS:-10000}
       MUVI_EMAIL_ENABLED: ${MUVI_EMAIL_ENABLED:-false}
+      MUVI_APP_ORIGIN: https://${MUVI_APP_DOMAIN}
       MUVI_SMS_ENABLED: ${MUVI_SMS_ENABLED:-false}
       MUVI_NOTIFICATION_SECRET_KEY: ${MUVI_NOTIFICATION_SECRET_KEY:-}
       MUVI_SMTP_HOST: ${MUVI_SMTP_HOST:-}

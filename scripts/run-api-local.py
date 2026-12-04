@@ -26,15 +26,19 @@ env.update({
     "SPRING_DATASOURCE_USERNAME": "muvi",
     "SPRING_DATASOURCE_PASSWORD": values["MUVI_DB_PASSWORD"],
     "SPRING_FLYWAY_OUT_OF_ORDER": values.get("MUVI_LOCAL_FLYWAY_OUT_OF_ORDER", "true"),
-    "MUVI_FILES_STORAGE": "s3",
-    "MUVI_S3_ENDPOINT": "http://localhost:9000",
+    # Armazenamento do .env; vazio usa o MinIO local exposto em localhost:9000.
+    "MUVI_FILES_STORAGE": values.get("MUVI_FILES_STORAGE") or "s3",
+    "MUVI_S3_ENDPOINT": values.get("MUVI_S3_ENDPOINT") or "http://localhost:9000",
     "MUVI_S3_ACCESS_KEY": values["MUVI_S3_ACCESS_KEY"],
     "MUVI_S3_SECRET_KEY": values["MUVI_S3_SECRET_KEY"],
-    "MUVI_S3_CREATE_BUCKET": "true",
+    "MUVI_S3_BUCKET": values.get("MUVI_S3_BUCKET") or "muvi",
+    "MUVI_S3_CREATE_BUCKET": values.get("MUVI_S3_CREATE_BUCKET") or "true",
     "KEYCLOAK_ISSUER": "http://localhost:8081/realms/muvi",
     "KEYCLOAK_JWKS": "http://localhost:8081/realms/muvi/protocol/openid-connect/certs",
 })
 env["MUVI_COMMISSION_RATE"] = values.get("MUVI_COMMISSION_RATE", "0")
+# Links in order e-mails point to the local web app unless .env says otherwise.
+env["MUVI_APP_ORIGIN"] = values.get("MUVI_APP_ORIGIN", "http://localhost:3000")
 if values.get("MUVI_ROUTING_URL"):
     env["MUVI_ROUTING_URL"] = values["MUVI_ROUTING_URL"]
 # O arranque local respeita os mesmos parâmetros de integração do Compose.
