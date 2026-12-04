@@ -41,3 +41,6 @@ logs/
 .terraform/
 *.tfstate
 *.tfstate.*
+
+# Configuração local das ferramentas de desenvolvimento
+.claude/
