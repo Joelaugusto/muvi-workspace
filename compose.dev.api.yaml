@@ -1,0 +1,12 @@
+services:
+  muvi-api:
+    networks:
+      proxy:
+    labels:
+      traefik.enable: "true"
+      traefik.docker.network: proxy
+      traefik.http.routers.muvi-dev-api.rule: Host(`${MUVI_API_DOMAIN:?Defina MUVI_API_DOMAIN}`) && PathPrefix(`/api/`)
+      traefik.http.routers.muvi-dev-api.entrypoints: websecure
+      traefik.http.routers.muvi-dev-api.tls.certresolver: letsencrypt
+      traefik.http.routers.muvi-dev-api.service: muvi-dev-api
+      traefik.http.services.muvi-dev-api.loadbalancer.server.port: "8080"

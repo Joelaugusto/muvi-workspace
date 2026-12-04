@@ -1,0 +1,198 @@
+name: muvi-dev
+
+x-chat-relay: &chat-relay
+  MUVI_CHAT_RELAY_URL: http://muvi-chat:8091
+  MUVI_CHAT_RELAY_TOKEN: ${MUVI_CHAT_RELAY_TOKEN:?Execute scripts/provision-dev.py}
+
+x-oidc: &oidc
+  KEYCLOAK_ISSUER: https://${MUVI_AUTH_DOMAIN:?Defina MUVI_AUTH_DOMAIN}/realms/muvi
+
+services:
+  muvi-web:
+    image: muvi-dev-web
+    build: ./muvi
+    environment:
+      <<: [*chat-relay, *oidc]
+      API_URL: http://muvi-api:8080
+      APP_ORIGIN: https://${MUVI_APP_DOMAIN:?Defina MUVI_APP_DOMAIN}
+      KEYCLOAK_INTERNAL_ISSUER: http://muvi-auth:8080/realms/muvi
+      SEO_INDEXING_ENABLED: "false"
+    networks: [default, proxy]
+    labels:
+      traefik.enable: "true"
+      traefik.docker.network: proxy
+      traefik.http.routers.muvi-dev-web.rule: Host(`${MUVI_APP_DOMAIN}`)
+      traefik.http.routers.muvi-dev-web.entrypoints: websecure
+      traefik.http.routers.muvi-dev-web.tls.certresolver: letsencrypt
+      traefik.http.services.muvi-dev-web.loadbalancer.server.port: "3000"
+    depends_on: [muvi-api, muvi-auth, muvi-chat]
+    restart: unless-stopped
+
+  muvi-api:
+    image: muvi-dev-api
+    build: ./muvi-api
+    environment:
+      <<: [*chat-relay, *oidc]
+      SPRING_PROFILES_ACTIVE: production,observability
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres-dev:5432/muvi_dev
+      SPRING_DATASOURCE_USERNAME: muvi_dev
+      SPRING_DATASOURCE_PASSWORD: ${MUVI_DB_PASSWORD:?Execute scripts/provision-dev.py}
+      KEYCLOAK_JWKS: http://muvi-auth:8080/realms/muvi/protocol/openid-connect/certs
+      MUVI_SELLER_KEYCLOAK_URL: http://muvi-auth:8080
+      MUVI_SELLER_CLIENT_SECRET: ${MUVI_SELLER_CLIENT_SECRET:?Execute scripts/provision-dev.py}
+      MUVI_SELLER_ROLE_ID: ${MUVI_SELLER_ROLE_ID:-}
+      MUVI_APP_ORIGIN: https://${MUVI_APP_DOMAIN}
+      # Armazenamento S3 configurável em .env.dev (MinIO interno por omissão, Cloudflare R2...).
+      MUVI_FILES_STORAGE: ${MUVI_FILES_STORAGE:-s3}
+      MUVI_S3_ENDPOINT: ${MUVI_S3_ENDPOINT:-http://files:9000}
+      MUVI_S3_ACCESS_KEY: ${MUVI_S3_ACCESS_KEY:-muvi-dev}
+      MUVI_S3_SECRET_KEY: ${MUVI_S3_SECRET_KEY:?Execute scripts/provision-dev.py}
+      MUVI_S3_BUCKET: ${MUVI_S3_BUCKET:-muvi}
+      MUVI_S3_CREATE_BUCKET: ${MUVI_S3_CREATE_BUCKET:-true}
+      MUVI_CLAMD_REQUIRED: "true"
+      MUVI_CLAMD_HOST: clamav
+      MUVI_ROUTING_URL: http://osrm:5000
+      MUVI_PAYMENT_MODE: unconfigured
+      MUVI_EMAIL_ENABLED: "true"
+      MUVI_EMAIL_FROM: notifications@muvi.test
+      MUVI_NOTIFICATION_SECRET_KEY: ${MUVI_NOTIFICATION_SECRET_KEY:?Execute scripts/provision-dev.py}
+      MUVI_METRICS_ENABLED: "true"
+      MUVI_METRICS_TOKEN: ${MUVI_METRICS_TOKEN:?Execute scripts/provision-dev.py}
+      MUVI_MANAGEMENT_ADDRESS: 0.0.0.0
+      MUVI_MANAGEMENT_PORT: "9091"
+    networks:
+      default:
+        aliases: [api]
+      postgres:
+    depends_on: [files, muvi-chat, muvi-auth, clamav]
+    restart: unless-stopped
+
+  muvi-auth:
+    image: muvi-dev-keycloak
+    build: ./infra/keycloak
+    command: [start, --import-realm, --spi-email-template--provider=muvi]
+    environment:
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://postgres-dev:5432/muvi_keycloak_dev
+      KC_DB_USERNAME: muvi_keycloak_dev
+      KC_DB_PASSWORD: ${MUVI_KEYCLOAK_DB_PASSWORD:?Execute scripts/provision-dev.py}
+      KC_BOOTSTRAP_ADMIN_USERNAME: muvi-admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?Execute scripts/provision-dev.py}
+      KC_HTTP_ENABLED: "true"
+      KC_PROXY_HEADERS: xforwarded
+      KC_HOSTNAME: https://${MUVI_AUTH_DOMAIN}
+      MUVI_APP_ORIGIN: https://${MUVI_APP_DOMAIN}
+      MUVI_KEYCLOAK_SMTP_HOST: chat
+      MUVI_KEYCLOAK_SMTP_PORT: "2525"
+      MUVI_KEYCLOAK_EMAIL_FROM: accounts@muvi.test
+      MUVI_KEYCLOAK_SMTP_USER: keycloak
+      MUVI_KEYCLOAK_SMTP_PASSWORD: ${MUVI_KEYCLOAK_SMTP_PASSWORD:?Execute scripts/provision-dev.py}
+      MUVI_SELLER_CLIENT_SECRET: ${MUVI_SELLER_CLIENT_SECRET}
+    volumes:
+      - ./var/deploy/muvi-realm.json:/opt/keycloak/data/import/muvi-realm.json:ro
+      - ./infra/keycloak/themes/muvi:/opt/keycloak/themes/muvi:ro
+    networks: [default, postgres, proxy]
+    labels:
+      traefik.enable: "true"
+      traefik.docker.network: proxy
+      traefik.http.routers.muvi-dev-auth.rule: Host(`${MUVI_AUTH_DOMAIN}`)
+      traefik.http.routers.muvi-dev-auth.entrypoints: websecure
+      traefik.http.routers.muvi-dev-auth.tls.certresolver: letsencrypt
+      traefik.http.services.muvi-dev-auth.loadbalancer.server.port: "8080"
+    restart: unless-stopped
+
+  muvi-chat:
+    image: muvi-dev-chat
+    build: ./muvi-chat
+    environment:
+      MUVI_CHAT_ENV: development
+      MUVI_CHAT_RELAY_TOKEN: ${MUVI_CHAT_RELAY_TOKEN}
+      MUVI_CHAT_MONGODB_URI: mongodb://mongo:27017
+      MUVI_CHAT_MONGODB_DATABASE: muvi_chat_dev
+      MUVI_CHAT_AMQP_URL: amqp://muvi_dev:${MUVI_RABBITMQ_PASSWORD:?Execute scripts/provision-dev.py}@rabbitmq:5672/muvi-dev
+      MUVI_CHAT_SMTP_HOST: mailpit
+      MUVI_CHAT_SMTP_PORT: "1025"
+      MUVI_CHAT_SMTP_MODE: plain
+      MUVI_CHAT_SMTP_ADDR: :2525
+      MUVI_CHAT_KEYCLOAK_FROM: accounts@muvi.test
+      MUVI_CHAT_KEYCLOAK_SMTP_USER: keycloak
+      MUVI_CHAT_KEYCLOAK_SMTP_PASSWORD: ${MUVI_KEYCLOAK_SMTP_PASSWORD}
+    networks:
+      default:
+        aliases: [chat]
+      rabbitmq:
+    depends_on:
+      mongo: {condition: service_healthy}
+      mailpit: {condition: service_started}
+    restart: unless-stopped
+
+  files:
+    image: quay.io/minio/minio:RELEASE.2025-09-07T16-13-09Z
+    command: [server, /data]
+    environment:
+      # Sem valores próprios, mantém as credenciais provisionadas para a API.
+      MINIO_ROOT_USER: ${MUVI_MINIO_ROOT_USER:-muvi-dev}
+      MINIO_ROOT_PASSWORD: ${MUVI_MINIO_ROOT_PASSWORD:-${MUVI_S3_SECRET_KEY}}
+    volumes: [files:/data]
+    restart: unless-stopped
+
+  mongo:
+    image: mongo:7.0
+    volumes: [mongo:/data/db]
+    healthcheck:
+      test: [CMD, mongosh, --quiet, --eval, "db.adminCommand('ping').ok"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  mailpit:
+    image: axllent/mailpit:v1.31.1
+    environment:
+      MP_DATABASE: /data/mailpit.db
+      MP_MAX_MESSAGES: "100"
+    ports: ["127.0.0.1:18025:8025"]
+    volumes: [mailpit:/data]
+    restart: unless-stopped
+
+  clamav:
+    image: clamav/clamav:1.4-debian13-slim
+    volumes: [clamav:/var/lib/clamav]
+    restart: unless-stopped
+
+  osrm:
+    image: ghcr.io/project-osrm/osrm-backend:v5.27.1
+    command: [osrm-routed, --algorithm, mld, --max-table-size, "100", /data/mozambique-latest.osrm]
+    volumes: [./var/osrm:/data:ro]
+    restart: unless-stopped
+
+  prometheus:
+    image: prom/prometheus:v3.13.5
+    ports: ["127.0.0.1:19090:9090"]
+    volumes:
+      - ./infra/monitoring/prometheus.yaml:/etc/prometheus/prometheus.yml:ro
+      - ./infra/monitoring/alerts.yaml:/etc/prometheus/alerts.yaml:ro
+      - prometheus:/prometheus
+    secrets: [muvi_metrics_token]
+    restart: unless-stopped
+
+secrets:
+  muvi_metrics_token:
+    file: ./var/deploy/muvi-metrics-token
+
+networks:
+  proxy:
+    external: true
+  postgres:
+    external: true
+    name: postgres-dev-net
+  rabbitmq:
+    external: true
+    name: rabbitmq-net
+
+volumes:
+  files:
+  mongo:
+  mailpit:
+  clamav:
+  prometheus:

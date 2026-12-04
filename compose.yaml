@@ -72,8 +72,9 @@ services:
     image: minio/minio:RELEASE.2025-09-07T16-13-09Z
     command: ["server", "/data", "--console-address", ":9001"]
     environment:
-      MINIO_ROOT_USER: ${MUVI_S3_ACCESS_KEY:?Defina MUVI_S3_ACCESS_KEY}
-      MINIO_ROOT_PASSWORD: ${MUVI_S3_SECRET_KEY:?Defina MUVI_S3_SECRET_KEY}
+      # Credenciais do MinIO local; sem valores próprios, usa as da API.
+      MINIO_ROOT_USER: ${MUVI_MINIO_ROOT_USER:-${MUVI_S3_ACCESS_KEY:?Defina MUVI_S3_ACCESS_KEY}}
+      MINIO_ROOT_PASSWORD: ${MUVI_MINIO_ROOT_PASSWORD:-${MUVI_S3_SECRET_KEY:?Defina MUVI_S3_SECRET_KEY}}
     ports: ["127.0.0.1:9000:9000", "127.0.0.1:9001:9001"]
     volumes: ["muvi-files:/data"]
   chat:
@@ -131,11 +132,13 @@ services:
       MUVI_SELLER_CLIENT_ID: ${MUVI_SELLER_CLIENT_ID:-muvi-seller-onboarding}
       MUVI_SELLER_CLIENT_SECRET: ${MUVI_SELLER_CLIENT_SECRET:-}
       MUVI_SELLER_ROLE_ID: ${MUVI_SELLER_ROLE_ID:-}
-      MUVI_FILES_STORAGE: s3
-      MUVI_S3_ENDPOINT: http://minio:9000
+      # Armazenamento S3 configurável no .env (MinIO local, Cloudflare R2, AWS S3...).
+      MUVI_FILES_STORAGE: ${MUVI_FILES_STORAGE:-s3}
+      MUVI_S3_ENDPOINT: ${MUVI_S3_ENDPOINT:-http://minio:9000}
       MUVI_S3_ACCESS_KEY: ${MUVI_S3_ACCESS_KEY}
       MUVI_S3_SECRET_KEY: ${MUVI_S3_SECRET_KEY}
-      MUVI_S3_CREATE_BUCKET: "true"
+      MUVI_S3_BUCKET: ${MUVI_S3_BUCKET:-muvi}
+      MUVI_S3_CREATE_BUCKET: ${MUVI_S3_CREATE_BUCKET:-true}
       MUVI_COMMISSION_RATE: ${MUVI_COMMISSION_RATE:-0}
       MUVI_ROUTING_URL: ${MUVI_ROUTING_URL:-}
       MUVI_PAYMENT_MODE: ${MUVI_PAYMENT_MODE:-simulator}
@@ -146,6 +149,7 @@ services:
       MUVI_METRICS_TOKEN: ${MUVI_METRICS_TOKEN:-}
       MUVI_MANAGEMENT_PORT: 9091
       MUVI_EMAIL_ENABLED: ${MUVI_EMAIL_ENABLED:-false}
+      MUVI_APP_ORIGIN: ${MUVI_APP_ORIGIN:-http://localhost:3000}
       MUVI_SMS_ENABLED: ${MUVI_SMS_ENABLED:-false}
       MUVI_NOTIFICATION_SECRET_KEY: ${MUVI_NOTIFICATION_SECRET_KEY:-}
       MUVI_SMTP_HOST: ${MUVI_SMTP_HOST:-}
