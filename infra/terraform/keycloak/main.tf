@@ -148,3 +148,30 @@ resource "terraform_data" "seller_permissions" {
     }
   }
 }
+
+# Entrada com Google (opcional). O Google verifica o email; ligar a uma conta
+# existente continua a exigir o email dessa conta ou a palavra-passe.
+resource "keycloak_oidc_google_identity_provider" "google" {
+  count = var.google_client_id != "" ? 1 : 0
+
+  realm         = keycloak_realm.muvi.id
+  enabled       = true
+  client_id     = var.google_client_id
+  client_secret = var.google_client_secret
+  hosted_domain = var.google_hosted_domain != "" ? var.google_hosted_domain : null
+
+  default_scopes                          = "openid profile email"
+  trust_email                             = true
+  store_token                             = false
+  sync_mode                               = "IMPORT"
+  first_broker_login_flow_alias           = "first broker login"
+  accepts_prompt_none_forward_from_client = false
+  gui_order                               = "1"
+
+  lifecycle {
+    precondition {
+      condition     = try(length(var.google_client_secret) >= 16, false)
+      error_message = "Defina TF_VAR_google_client_secret quando google_client_id estiver preenchido."
+    }
+  }
+}

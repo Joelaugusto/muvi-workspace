@@ -173,6 +173,7 @@ services:
       API_URL: http://api:8080
       APP_ORIGIN: http://localhost:3000
       SEO_INDEXING_ENABLED: ${MUVI_SEO_INDEXING_ENABLED:-false}
+      GOOGLE_LOGIN_ENABLED: ${MUVI_GOOGLE_LOGIN_ENABLED:-false}
       KEYCLOAK_ISSUER: http://localhost:8081/realms/muvi
       KEYCLOAK_INTERNAL_ISSUER: http://keycloak:8080/realms/muvi
     ports: ["127.0.0.1:3000:3000"]

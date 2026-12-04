@@ -4,6 +4,8 @@ Tema de autenticação baseado no Keycloak **26.7.4**, com os logótipos origina
 
 Os formulários, acções, validações, acessibilidade e scripts de autenticação são herdados do tema `keycloak`. Apenas `login/template.ftl` altera a estrutura visual comum, partindo do template `theme/base/login/template.ftl` incluído no JAR 26.7.4. Compare este ficheiro com o template da nova versão antes de actualizar o Keycloak. Não copie os formulários para este tema.
 
+Nas páginas de entrada e registo, `template.ftl` mostra os fornecedores externos (Google) antes do formulário, como entrada principal, e deixa de mostrar o bloco `socialProviders` herdado. As restantes páginas mantêm o bloco herdado; `theme.properties` troca o ícone FontAwesome por `muvi-google-mark`, um «G» local em `muvi.css`. Ver [entrada com Google](../../../../docs/login-google.md).
+
 Os recursos são locais: `full-logo.png` e `symbol.png` vêm de `muvi/public/brand/`; o favicon vem de `muvi/app/favicon.ico`. Não há fontes, bibliotecas ou imagens carregadas de terceiros. `muvi.css` mantém os tokens de `muvi/app/globals.css`. Mantenha as cópias da marca sincronizadas quando substituir os originais.
 
 ## Aplicar localmente
