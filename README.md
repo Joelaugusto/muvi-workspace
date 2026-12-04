@@ -57,6 +57,8 @@ O script cria a conta de serviço confidencial `muvi-seller-onboarding`, com per
 
 O Keycloak usa o [tema Muvi](infra/keycloak/themes/muvi/README.md), com a identidade visual da aplicação e português por omissão. Para actualizar uma instalação existente, execute `docker compose up -d --no-deps keycloak` e, depois do arranque, `python3 scripts/configure-keycloak-theme.py`. As contas e configurações existentes são preservadas. Configure `MUVI_APP_ORIGIN` em `.env` com a origem pública da app para os links de regresso ao mercado; use `http://localhost:8088` quando essa for a porta em utilização.
 
+A [entrada com Google](docs/login-google.md) é opcional: crie um cliente OAuth no Google Cloud, preencha `MUVI_GOOGLE_CLIENT_ID`/`MUVI_GOOGLE_CLIENT_SECRET` no `.env` e execute `python3 scripts/configure-keycloak-google.py`. `MUVI_GOOGLE_LOGIN_ENABLED=true` mostra também «Continuar com Google» na app.
+
 ## Desenvolver nos dois projectos
 
 Inicie apenas os serviços de infraestrutura:

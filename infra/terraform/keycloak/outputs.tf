@@ -22,3 +22,8 @@ output "seller_role_id" {
   description = "MUVI_SELLER_ROLE_ID"
   value       = keycloak_role.muvi["vendedor"].id
 }
+
+output "google_redirect_uri" {
+  description = "URI de redireccionamento autorizado a registar no cliente OAuth do Google."
+  value       = "${var.keycloak_url}/realms/${keycloak_realm.muvi.realm}/broker/google/endpoint"
+}

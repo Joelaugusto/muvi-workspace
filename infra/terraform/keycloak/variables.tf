@@ -143,3 +143,27 @@ variable "apply_seller_permissions" {
   type        = bool
   default     = true
 }
+
+variable "google_client_id" {
+  description = "ID do cliente OAuth do Google (….apps.googleusercontent.com). Vazio desactiva a entrada com Google."
+  type        = string
+  default     = ""
+
+  validation {
+    condition     = var.google_client_id == "" || endswith(var.google_client_id, ".apps.googleusercontent.com")
+    error_message = "Use o ID do cliente OAuth do Google (termina em .apps.googleusercontent.com)."
+  }
+}
+
+variable "google_client_secret" {
+  description = "Segredo do cliente OAuth do Google. Use TF_VAR_google_client_secret; nunca o grave em ficheiros."
+  type        = string
+  default     = null
+  sensitive   = true
+}
+
+variable "google_hosted_domain" {
+  description = "Domínio Google Workspace opcional para restringir as contas aceites. Vazio aceita qualquer conta Google."
+  type        = string
+  default     = ""
+}

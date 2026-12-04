@@ -2,6 +2,7 @@
 <#import "footer.ftl" as loginFooter>
 <#import "theme-resources.ftl" as themeResourceTags>
 <#macro registrationLayout bodyClass="" displayInfo=false displayMessage=true displayRequiredFields=false>
+<#local muviSocialFirst = (pageId == "login" || pageId == "register") && realm.password && social?? && social.providers?has_content>
 <#local accountUpdated = pageId == "info" && (messageHeader!"") == "accountUpdatedTitle" && message?? && message.type == "success">
 <!DOCTYPE html>
 <html class="${properties.kcHtmlClass!}" lang="${lang}"<#if realm.internationalizationEnabled> dir="${(locale.rtl)?then('rtl','ltr')}"</#if>>
@@ -193,7 +194,7 @@
             <p class="muvi-form-description">${msg("muviResetDescription")}</p>
         </#if>
       </header>
-      <div id="kc-content" tabindex="-1">
+      <div id="kc-content" tabindex="-1"<#if muviSocialFirst> class="muvi-social-led"</#if>>
         <div id="kc-content-wrapper">
 
           <#-- App-initiated actions should not see warning messages about the need to complete the action -->
@@ -217,6 +218,18 @@
               </div>
               <a id="muvi-recovery-login" class="${properties.kcButtonClass!} ${properties.kcButtonPrimaryClass!} ${properties.kcButtonBlockClass!}" href="${properties.muviAppUrl?remove_ending('/')}/api/auth/login">${msg("backToLogin")}</a>
           <#else>
+              <#-- Entrada externa (Google) primeiro: é a forma principal de entrar na Muvi. -->
+              <#if muviSocialFirst>
+                  <div id="muvi-social-first" class="muvi-social-first">
+                      <#list social.providers as p>
+                          <a data-once-link id="social-${p.alias}" class="muvi-social-button muvi-social-${p.alias}" href="${p.loginUrl}">
+                              <span class="muvi-social-logo muvi-social-logo-${p.alias}" aria-hidden="true"></span>
+                              <span>${msg("muviContinueWith", p.displayName!)}</span>
+                          </a>
+                      </#list>
+                      <p class="muvi-auth-divider"><span>${msg((pageId == "register")?then("muviOrRegisterWithEmail", "muviOrWithEmail"))}</span></p>
+                  </div>
+              </#if>
               <#nested "form">
           </#if>
 
@@ -248,7 +261,9 @@
               </form>
           </#if>
 
-          <#nested "socialProviders">
+          <#if !muviSocialFirst>
+              <#nested "socialProviders">
+          </#if>
 
           <#if displayInfo>
               <div id="kc-info" class="${properties.kcSignUpClass!}">

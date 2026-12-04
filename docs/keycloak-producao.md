@@ -12,6 +12,7 @@ Guia para publicar o Keycloak do Muvi num novo host com o Terraform de `infra/te
 | Papéis | `comprador` (por omissão), `vendedor`, `gestor`, `operator` (compatibilidade). `gestor` nunca é por omissão |
 | Cliente `muvi-web` | Público, authorization code + PKCE S256, sem fluxos directos, mapper de audience `muvi-api`; redirect `https://MUVI_APP_DOMAIN/api/auth/callback` |
 | Cliente `muvi-seller-onboarding` | Conta de serviço confidencial, sem papéis de administração; só mapeia o papel `vendedor` (script `scripts/configure-seller-permissions.py`) |
+| Fornecedor `google` (opcional) | Só com `google_client_id`; segredo por `TF_VAR_google_client_secret`; email confiável e ligação a contas existentes com verificação. Ver [entrada com Google](login-google.md) |
 
 Fora do âmbito: utilizadores, PostgreSQL do Keycloak, imagem/tema/provider de email e proxy HTTPS (ficam no `compose.production.yaml`).
 
