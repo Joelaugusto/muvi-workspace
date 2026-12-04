@@ -17,6 +17,8 @@ Consulte [a análise dos documentos, assets e decisões do MVP](docs/mvp-impleme
 
 ## Executar com Docker
 
+Para disponibilizar notificações da PWA com a aplicação fechada, configure o [Web Push](docs/notificacoes-web-push.md) na API.
+
 Configure `.env` a partir do exemplo; mantenha este ficheiro fora do Git.
 
 SEO e partilha de ofertas/vendedores usam a origem pública configurada, metadados próprios, imagens PNG e `/sitemap.xml`. A indexação fica desligada por omissão: active `MUVI_SEO_INDEXING_ENABLED=true` apenas no domínio público validado; no frontend sem Compose use `SEO_INDEXING_ENABLED=true` e `APP_ORIGIN`. Consulte [a política de SEO](docs/mvp-experiencia.md#seo-e-partilha-pública).

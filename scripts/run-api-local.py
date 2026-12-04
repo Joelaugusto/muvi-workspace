@@ -44,7 +44,7 @@ if values.get("MUVI_ROUTING_URL"):
 # O arranque local respeita os mesmos parâmetros de integração do Compose.
 # Os canais continuam desligados quando as variáveis não estiverem definidas.
 integration_prefixes = (
-    "MUVI_SELLER_", "MUVI_PAYMENT_", "MUVI_EMAIL_", "MUVI_SMS_",
+    "MUVI_SELLER_", "MUVI_PAYMENT_", "MUVI_EMAIL_", "MUVI_SMS_", "MUVI_PUSH_",
     "MUVI_SMTP_", "MUVI_NOTIFICATION_", "MUVI_METRICS_", "MUVI_CLAMD_",
     "MUVI_MANAGEMENT_", "MUVI_INTEGRATIONS_", "MUVI_CHAT_",
 )

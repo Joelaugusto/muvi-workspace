@@ -56,6 +56,10 @@ services:
       MUVI_EMAIL_ENABLED: "true"
       MUVI_EMAIL_FROM: notifications@muvi.test
       MUVI_NOTIFICATION_SECRET_KEY: ${MUVI_NOTIFICATION_SECRET_KEY:?Execute scripts/provision-dev.py}
+      MUVI_PUSH_ENABLED: ${MUVI_PUSH_ENABLED:-false}
+      MUVI_PUSH_PUBLIC_KEY: ${MUVI_PUSH_PUBLIC_KEY:-}
+      MUVI_PUSH_PRIVATE_KEY: ${MUVI_PUSH_PRIVATE_KEY:-}
+      MUVI_PUSH_SUBJECT: ${MUVI_PUSH_SUBJECT:-}
       MUVI_METRICS_ENABLED: "true"
       MUVI_METRICS_TOKEN: ${MUVI_METRICS_TOKEN:?Execute scripts/provision-dev.py}
       MUVI_MANAGEMENT_ADDRESS: 0.0.0.0
