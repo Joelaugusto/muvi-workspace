@@ -10,11 +10,11 @@
 
 ## Carrinho
 
-O carrinho da interface é guardado no `localStorage` deste navegador, separado por conta autenticada, com até 20 ofertas e quantidades inteiras. Adicionar define a quantidade escolhida, sem acumular reenvios, reservar stock ou chamar a API do carrinho. O contador e os subtotais estimados são actualizados no navegador. Ofertas de demonstração podem aparecer neste carrinho, mas impedem a finalização até serem removidas. A API continua a validar permissões, ofertas próprias, stock, preço e mínimo quando o comprador inicia o checkout.
+O carrinho é guardado no servidor para a conta autenticada, com até 20 ofertas e quantidades inteiras. Adicionar define a quantidade escolhida, sem a acumular em reenvios e sem reservar stock. Actualizar lê preços, condições e disponibilidade na API. Os artigos de versões anteriores guardados neste navegador podem ser recuperados individualmente, sem substituir quantidades já existentes no servidor. As ofertas de demonstração ficam numa lista local separada.
 
 Uma alteração posterior de preço que faça o subtotal ou total ultrapassar a precisão monetária impede a confirmação, mantendo os artigos consultáveis e removíveis. O valor afectado é `null` na API e aparece como “Acima do limite” na interface, sem arredondar nem apresentar totais parciais.
 
-Ao iniciar a revisão, a interface sincroniza os artigos locais com o carrinho da API usando as versões devolvidas pelo servidor. A revisão apresenta preços e condições actuais e um identificador dessa revisão. Confirmar exige endereço, versão e revisão actual; mudanças posteriores exigem nova revisão. A confirmação cria um pedido por oferta, preservando snapshots e reservas de 15 minutos, sem efectuar pagamentos. Todas as reservas e pedidos do carrinho são criados na mesma transacção: uma falha conserva o carrinho local e não cria compras parciais. Uma chave de idempotência por confirmação recupera os mesmos pedidos após uma resposta perdida; reutilizar a chave com outro conteúdo entra em conflito. O carrinho local é esvaziado apenas após sucesso. O acesso fica na navbar e na página do carrinho.
+Ao iniciar a revisão, a interface consulta o carrinho da API e apresenta preços, condições e o identificador da revisão. Confirmar exige endereço, versão e revisão actual; mudanças posteriores exigem nova revisão. A confirmação cria um pedido por oferta, com snapshots e reservas de 15 minutos a partir da criação, sem efectuar pagamentos. A mesma transacção cria todos os pedidos e esvazia o carrinho do servidor. Uma chave de idempotência por confirmação recupera os mesmos pedidos após uma resposta perdida; reutilizar a chave com outro conteúdo entra em conflito. O carrinho está acessível na navbar e em `/cart`.
 
 ## Tornar-se vendedor
 
@@ -48,7 +48,7 @@ Esta etapa acrescenta favoritos e comparação, endereços por participante, aco
 
 ## Regras adoptadas antes da implementação
 
-- Novas compras pertencem sempre à conta autenticada. O checkout e a publicação de procura não permitem escolher outro comprador. A API rejeita a criação de pedidos ou procuras para outra conta ou organização, mesmo quando o utilizador é proprietário ou negociador. A mesma restrição aplica-se ao aceitar propostas. Pedidos e procuras históricos conservam os participantes originais; consultar e processar pedidos existentes mantém as permissões já acordadas.
+- Novas compras e procuras pertencem à conta autenticada ou a uma empresa em que o actor tenha permissão OWNER/TRADER. A API valida o participante quando cria o pedido ou a procura e quando aceita a proposta. Os negócios históricos mantêm os participantes e as permissões originais.
 
 - Por decisão do utilizador, novas quantidades de compra, procura, mínimos de oferta, stock e ajustes aceitam apenas números inteiros. Valores como `1.005` são rejeitados, sem arredondamento. Representações equivalentes de inteiros, como `1.000`, continuam válidas na API. Preços mantêm os cêntimos. Os valores fraccionários históricos continuam legíveis e os pedidos existentes mantêm os seus snapshots e transições.
 

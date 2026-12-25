@@ -38,7 +38,7 @@ docker compose --profile app up --build -d
 
 As credenciais em `.env.example` e as contas do realm são exclusivamente de demonstração local. As contas `comprador`, `vendedor` e `operador` usam a password `muvi-demo-2026`. O operador tem acesso ao painel em `/operations`. O perfil `local` cria seis ofertas e uma procura na base de dados.
 
-Os papéis comerciais **comprador** e **vendedor** podem ser acumulados. **Gestor** é exclusivo de gestão: prevalece sobre quaisquer papéis comerciais e bloqueia compras, procuras e outras operações comerciais. O vendedor actua individualmente ou por uma empresa; o gestor administra as operações da plataforma em `/operations`. A conta de demonstração `operador` tem o papel de gestor e usa `/operations` como entrada por omissão; o logótipo e a página inicial regressam à gestão. Compras novas continuam associadas à conta autenticada; as permissões de empresa e de pedidos existentes são preservadas.
+Os papéis comerciais **comprador** e **vendedor** podem ser acumulados. **Gestor** é exclusivo de gestão: prevalece sobre quaisquer papéis comerciais e bloqueia compras, procuras e outras operações comerciais. O vendedor actua individualmente ou por uma empresa; o gestor administra as operações da plataforma em `/operations`. A conta de demonstração `operador` tem o papel de gestor e usa `/operations` como entrada por omissão; o logótipo e a página inicial regressam à gestão. Compras novas podem pertencer à conta autenticada ou a uma empresa em que o actor seja OWNER/TRADER. Os pedidos existentes conservam as suas permissões.
 
 Num Keycloak já existente, configure os papéis sem recriar contas:
 
