@@ -46,7 +46,7 @@
           <tr>
             <td class="muvi-pad" align="${start}" style="padding:28px 40px;border-bottom:1px solid #EEF2F7;">
               <#if appUrl?has_content>
-                <a href="${appUrl}" style="text-decoration:none;"><img src="${appUrl}/brand/full-logo.png" width="90" height="30" alt="Muvi" style="display:block;width:90px;height:30px;border:0;outline:none;font-size:24px;font-weight:800;color:#052551;"></a>
+                <a href="${appUrl}" style="text-decoration:none;"><img src="${appUrl}/brand/full-logo.png" width="77" height="30" alt="Muvi" style="display:block;width:77px;height:30px;border:0;outline:none;font-size:24px;font-weight:800;color:#052551;"></a>
               <#else>
                 <span style="font-size:24px;line-height:30px;font-weight:800;color:#052551;">Muvi</span>
               </#if>

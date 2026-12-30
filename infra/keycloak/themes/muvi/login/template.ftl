@@ -107,7 +107,7 @@
 <div class="muvi-topbar"><div class="muvi-container"><span>${msg("muviTagline")}</span><span>${msg("muviCountry")}</span></div></div>
 <header class="muvi-header">
     <div class="muvi-container">
-        <a href="${properties.muviAppUrl}" aria-label="${msg('muviHomeLabel')}"><img class="muvi-logo" src="${url.resourcesPath}/img/full-logo.png" alt="Muvi" width="132" height="44" /></a>
+        <a href="${properties.muviAppUrl}" aria-label="${msg('muviHomeLabel')}"><img class="muvi-logo" src="${url.resourcesPath}/img/full-logo.png" alt="Muvi" width="114" height="44" /></a>
         <a class="muvi-back-link" href="${properties.muviAppUrl}"><span aria-hidden="true">←</span> ${msg("muviBackToMarket")}</a>
     </div>
 </header>
@@ -116,7 +116,7 @@
         <p class="muvi-eyebrow"><span></span>${msg("muviWelcomeEyebrow")}</p>
         <h2 id="muvi-welcome-title">${msg("muviWelcomeTitleOne")}<br />${msg("muviWelcomeTitleTwo")}<br /><span>${msg("muviWelcomeTitleAccent")}</span></h2>
         <p class="muvi-welcome-description">${msg("muviWelcomeDescription")}</p>
-        <div class="muvi-brand-art" aria-hidden="true"><div class="muvi-orbit muvi-orbit-one"></div><div class="muvi-orbit muvi-orbit-two"></div><img src="${url.resourcesPath}/img/symbol.png" alt="" width="360" height="270" /><div class="muvi-art-note"><span>↗</span><div><strong>${msg("muviArtTitle")}</strong><small>${msg("muviArtDescription")}</small></div></div></div>
+        <div class="muvi-brand-art" aria-hidden="true"><div class="muvi-orbit muvi-orbit-one"></div><div class="muvi-orbit muvi-orbit-two"></div><img src="${url.resourcesPath}/img/symbol.png" alt="" width="153" height="150" /><div class="muvi-art-note"><span>↗</span><div><strong>${msg("muviArtTitle")}</strong><small>${msg("muviArtDescription")}</small></div></div></div>
         <p class="muvi-welcome-note"><span aria-hidden="true">✓</span>${msg("muviWelcomeNote")}</p>
     </aside>
     <div class="muvi-form-column">

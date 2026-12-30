@@ -90,7 +90,7 @@ html.muvi-theme {
 }
 .muvi-logo {
   display: block;
-  width: 132px;
+  width: 114px;
   height: 44px;
   object-fit: contain;
 }
@@ -181,10 +181,12 @@ html.muvi-theme {
 }
 .muvi-brand-art > img {
   position: relative;
-  width: 300px;
-  height: 225px;
+  /* Acima do cartão, para não tapar o aperto de mãos do símbolo. */
+  align-self: start;
+  margin-top: 18px;
+  width: 153px;
+  height: 150px;
   object-fit: contain;
-  transform: rotate(-7deg);
 }
 .muvi-orbit {
   position: absolute;
@@ -204,7 +206,7 @@ html.muvi-theme {
 .muvi-art-note {
   position: absolute;
   right: 0;
-  bottom: 23px;
+  bottom: 4px;
   display: flex;
   align-items: center;
   gap: 11px;
@@ -722,7 +724,7 @@ html.muvi-theme {
     min-height: 75px;
   }
   .muvi-logo {
-    width: 115px;
+    width: 101px;
     height: 39px;
   }
   .muvi-back-link {
