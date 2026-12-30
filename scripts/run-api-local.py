@@ -1,10 +1,15 @@
 #!/usr/bin/env python3
-"""Execute a API com o .env local do workspace, sem imprimir credenciais."""
+"""Execute a API com o .env local do workspace, sem imprimir credenciais.
+
+Com --demonstracao usa a base de dados muvi_showcase e guarda os ficheiros em
+var/demonstracao, sem tocar nos dados da base muvi.
+"""
 import os
 from pathlib import Path
 import subprocess
 import sys
 
+showcase = "--demonstracao" in sys.argv[1:]
 root = Path(__file__).resolve().parent.parent
 config = root / ".env"
 if not config.exists():
@@ -22,7 +27,8 @@ env = os.environ.copy()
 if env.get("JAVA_HOME"):
     env["PATH"] = str(Path(env["JAVA_HOME"]) / "bin") + os.pathsep + env.get("PATH", "")
 env.update({
-    "SPRING_DATASOURCE_URL": "jdbc:postgresql://localhost:" + values.get("MUVI_DB_PORT", "5434") + "/muvi",
+    "SPRING_DATASOURCE_URL": "jdbc:postgresql://localhost:" + values.get("MUVI_DB_PORT", "5434")
+        + ("/muvi_showcase" if showcase else "/muvi"),
     "SPRING_DATASOURCE_USERNAME": "muvi",
     "SPRING_DATASOURCE_PASSWORD": values["MUVI_DB_PASSWORD"],
     "SPRING_FLYWAY_OUT_OF_ORDER": values.get("MUVI_LOCAL_FLYWAY_OUT_OF_ORDER", "true"),
@@ -51,6 +57,13 @@ integration_prefixes = (
 for key, value in values.items():
     if key.startswith(integration_prefixes):
         env[key] = value
+if showcase:
+    env["MUVI_DEMO_SHOWCASE"] = str(root / "demonstracao")
+    env["MUVI_FILES_STORAGE"] = "filesystem"
+    env["MUVI_FILES_DIRECTORY"] = str(root / "var" / "demonstracao")
+    # Vendedores e compradores inventados não devem gerar mensagens para fora.
+    for channel in ("EMAIL", "SMS", "PUSH"):
+        env.pop(f"MUVI_{channel}_ENABLED", None)
 wrapper = "mvnw.cmd" if os.name == "nt" else "./mvnw"
 try:
     result = subprocess.run(

@@ -73,6 +73,15 @@ docker compose up -d postgres keycloak minio
 python3 scripts/run-api-local.py
 ```
 
+Para ver a aplicação com um catálogo de demonstração completo (44 ofertas com fotografia, dez vendedores e doze pedidos de compra), crie uma vez a base própria e arranque a API com `--demonstracao`. A base `muvi` não é alterada; os ficheiros ficam em `var/demonstracao`, os prazos dos pedidos voltam a contar em cada arranque e os avisos por email ficam desligados.
+
+```sh
+docker compose exec postgres createdb -U muvi muvi_showcase
+python3 scripts/run-api-local.py --demonstracao
+```
+
+O catálogo está em [`demonstracao/`](demonstracao/CREDITOS.md). Só existe no perfil `local`.
+
 Noutro terminal:
 
 ```sh

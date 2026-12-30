@@ -1,0 +1,1581 @@
+{
+  "sellers": [
+    {
+      "key": "vendedor",
+      "name": "Fornecedor Muvi",
+      "location": "Matola",
+      "area": "Matola e Maputo",
+      "description": "Produtos alimentares e de limpeza por grosso.",
+      "verified": true
+    },
+    {
+      "key": "limpopo",
+      "name": "Machamba Vale do Limpopo",
+      "location": "Xai-Xai",
+      "area": "Gaza e Maputo",
+      "description": "Hortícolas colhidos por encomenda e entregues em caixas ou sacos.",
+      "verified": true
+    },
+    {
+      "key": "baia",
+      "name": "Pescados Baía Azul",
+      "location": "Beira",
+      "area": "Sofala e Manica",
+      "description": "Marisco congelado com cadeia de frio até à entrega.",
+      "verified": true
+    },
+    {
+      "key": "cajueiro",
+      "name": "Cajueiro do Norte",
+      "location": "Nampula",
+      "area": "Nampula e Cabo Delgado",
+      "description": "Caju, amendoim e coco comprados a pequenos produtores.",
+      "verified": true
+    },
+    {
+      "key": "planalto",
+      "name": "Planalto Café e Mel",
+      "location": "Lichinga",
+      "area": "Niassa",
+      "description": "Café e mel de produção própria.",
+      "verified": false
+    },
+    {
+      "key": "miramar",
+      "name": "Casa Miramar Mobiliário",
+      "location": "Maputo",
+      "area": "Maputo e Matola",
+      "description": "Mobiliário, iluminação e loiça para casas, escritórios e hotéis.",
+      "verified": true
+    },
+    {
+      "key": "zambeze",
+      "name": "Ferragens Zambeze",
+      "location": "Tete",
+      "area": "Tete e Manica",
+      "description": "Materiais de construção e ferramentas para obra.",
+      "verified": true
+    },
+    {
+      "key": "sol",
+      "name": "Energia Sol Nascente",
+      "location": "Chimoio",
+      "area": "Todo o país",
+      "description": "Material solar com instalação combinada.",
+      "verified": true
+    },
+    {
+      "key": "acacia",
+      "name": "Papelaria Acácia",
+      "location": "Maputo",
+      "area": "Maputo",
+      "description": "Material escolar e de escritório para instituições.",
+      "verified": false
+    },
+    {
+      "key": "capulana",
+      "name": "Atelier Maré Viva",
+      "location": "Inhambane",
+      "area": "Inhambane e Gaza",
+      "description": "Roupa, calçado e cuidados pessoais.",
+      "verified": false
+    }
+  ],
+  "buyers": [
+    {
+      "key": "comprador",
+      "name": "Comprador Muvi"
+    },
+    {
+      "key": "cantina",
+      "name": "Cantina Horizonte"
+    },
+    {
+      "key": "hotel",
+      "name": "Hotel Praia Serena"
+    },
+    {
+      "key": "escola",
+      "name": "Escola Nova Esperança"
+    },
+    {
+      "key": "obras",
+      "name": "Construções Nkomati"
+    },
+    {
+      "key": "padaria",
+      "name": "Padaria Bom Dia"
+    },
+    {
+      "key": "mercearia",
+      "name": "Mercearia do Bairro"
+    }
+  ],
+  "offers": [
+    {
+      "key": "tomate",
+      "seller": "limpopo",
+      "title": "Tomate fresco em caixa",
+      "category": "Agricultura",
+      "subcategory": "vegetables",
+      "unit": "kg",
+      "price": "62",
+      "minimum": "20",
+      "stock": "3200",
+      "location": "Xai-Xai",
+      "description": "Tomate maduro, calibre médio, colhido na véspera da entrega.",
+      "attributes": {
+        "Calibre": "Médio",
+        "Embalagem": "Caixa de 20 kg"
+      },
+      "photos": [
+        "tomate2.jpg",
+        "tomate.jpg"
+      ],
+      "tiers": [
+        {
+          "from": "100",
+          "price": "57"
+        },
+        {
+          "from": "500",
+          "price": "52"
+        }
+      ],
+      "lead": [
+        1,
+        2
+      ],
+      "hoursAgo": 2
+    },
+    {
+      "key": "ovos",
+      "seller": "vendedor",
+      "title": "Ovos frescos, favo de 30",
+      "category": "Alimentação",
+      "subcategory": "dairy-eggs",
+      "unit": "caixa",
+      "price": "330",
+      "minimum": "2",
+      "stock": "900",
+      "location": "Matola",
+      "description": "Ovos castanhos classificados por tamanho.",
+      "attributes": {
+        "Unidades por favo": "30"
+      },
+      "photos": [
+        "ovos2.jpg",
+        "ovos.jpg"
+      ],
+      "tiers": [
+        {
+          "from": "20",
+          "price": "315"
+        },
+        {
+          "from": "60",
+          "price": "298"
+        }
+      ],
+      "lead": [
+        1,
+        2
+      ],
+      "hoursAgo": 5
+    },
+    {
+      "key": "camarao",
+      "seller": "baia",
+      "title": "Camarão congelado 16/20",
+      "category": "Alimentação",
+      "subcategory": "meat-fish",
+      "unit": "kg",
+      "price": "820",
+      "minimum": "5",
+      "stock": "640",
+      "location": "Beira",
+      "description": "Camarão inteiro, congelado no próprio dia.",
+      "attributes": {
+        "Calibre": "16/20",
+        "Conservação": "-18 °C"
+      },
+      "photos": [
+        "camarao.jpg"
+      ],
+      "tiers": [
+        {
+          "from": "50",
+          "price": "780"
+        }
+      ],
+      "lead": [
+        2,
+        4
+      ],
+      "hoursAgo": 7
+    },
+    {
+      "key": "cafe",
+      "seller": "planalto",
+      "title": "Café arábica em grão torrado",
+      "category": "Alimentação",
+      "subcategory": "drinks",
+      "unit": "kg",
+      "price": "940",
+      "minimum": "2",
+      "stock": "260",
+      "location": "Lichinga",
+      "description": "Torra média, embalado logo após a torrefacção.",
+      "attributes": {
+        "Torra": "Média"
+      },
+      "photos": [
+        "cafe.jpg",
+        "cafe2.jpg"
+      ],
+      "tiers": [
+        {
+          "from": "20",
+          "price": "890"
+        }
+      ],
+      "lead": [
+        3,
+        6
+      ],
+      "hoursAgo": 9
+    },
+    {
+      "key": "solar",
+      "seller": "sol",
+      "title": "Painel solar monocristalino 450 W",
+      "category": "Indústria e equipamentos",
+      "subcategory": "energy",
+      "unit": "un",
+      "price": "9800",
+      "minimum": "1",
+      "stock": "140",
+      "location": "Chimoio",
+      "description": "Painel para sistemas ligados à rede ou com baterias.",
+      "attributes": {
+        "Potência": "450 W"
+      },
+      "photos": [
+        "solar2.jpg",
+        "solar.jpg"
+      ],
+      "tiers": [
+        {
+          "from": "10",
+          "price": "9350"
+        },
+        {
+          "from": "40",
+          "price": "8900"
+        }
+      ],
+      "lead": [
+        4,
+        8
+      ],
+      "hoursAgo": 11
+    },
+    {
+      "key": "banco",
+      "seller": "miramar",
+      "title": "Banco de madeira lacada",
+      "category": "Casa e decoração",
+      "subcategory": "furniture",
+      "unit": "un",
+      "price": "1950",
+      "minimum": "1",
+      "stock": "85",
+      "location": "Maputo",
+      "description": "Banco alto para balcão, sala de aula ou oficina.",
+      "attributes": {
+        "Altura": "65 cm"
+      },
+      "photos": [
+        "cadeira.jpg"
+      ],
+      "tiers": [
+        {
+          "from": "10",
+          "price": "1790"
+        }
+      ],
+      "lead": [
+        3,
+        7
+      ],
+      "hoursAgo": 13
+    },
+    {
+      "key": "cebola",
+      "seller": "limpopo",
+      "title": "Cebola roxa em saco de 10 kg",
+      "category": "Agricultura",
+      "subcategory": "vegetables",
+      "unit": "saco",
+      "price": "560",
+      "minimum": "3",
+      "stock": "410",
+      "location": "Xai-Xai",
+      "description": "Cebola seca e escolhida à mão.",
+      "attributes": {
+        "Peso": "10 kg"
+      },
+      "photos": [
+        "cebola2.jpg"
+      ],
+      "tiers": [
+        {
+          "from": "30",
+          "price": "525"
+        }
+      ],
+      "lead": [
+        1,
+        3
+      ],
+      "hoursAgo": 16
+    },
+    {
+      "key": "manga",
+      "seller": "limpopo",
+      "title": "Manga madura",
+      "category": "Agricultura",
+      "subcategory": "fruits",
+      "unit": "kg",
+      "price": "75",
+      "minimum": "15",
+      "stock": "1100",
+      "location": "Xai-Xai",
+      "description": "Manga doce, pronta a consumir em dois a três dias.",
+      "attributes": {},
+      "photos": [
+        "manga.jpg"
+      ],
+      "tiers": [
+        {
+          "from": "100",
+          "price": "68"
+        }
+      ],
+      "lead": [
+        1,
+        2
+      ],
+      "hoursAgo": 18
+    },
+    {
+      "key": "berbequim",
+      "seller": "zambeze",
+      "title": "Berbequim sem fio 18 V com bateria",
+      "category": "Ferramentas e bricolage",
+      "subcategory": "power-tools",
+      "unit": "un",
+      "price": "6900",
+      "minimum": "1",
+      "stock": "36",
+      "location": "Tete",
+      "description": "Inclui bateria, carregador e mala.",
+      "attributes": {
+        "Tensão": "18 V"
+      },
+      "photos": [
+        "berbequim.jpg"
+      ],
+      "tiers": [],
+      "lead": [
+        1,
+        3
+      ],
+      "hoursAgo": 20
+    },
+    {
+      "key": "mel",
+      "seller": "planalto",
+      "title": "Mel puro de floresta",
+      "category": "Alimentação",
+      "subcategory": "groceries",
+      "unit": "kg",
+      "price": "460",
+      "minimum": "2",
+      "stock": "180",
+      "location": "Lichinga",
+      "description": "Mel cru, filtrado e sem mistura.",
+      "attributes": {},
+      "photos": [
+        "mel2.jpg"
+      ],
+      "tiers": [
+        {
+          "from": "25",
+          "price": "430"
+        }
+      ],
+      "lead": [
+        3,
+        6
+      ],
+      "hoursAgo": 22
+    },
+    {
+      "key": "sofa",
+      "seller": "miramar",
+      "title": "Sofá de três lugares em tecido",
+      "category": "Casa e decoração",
+      "subcategory": "furniture",
+      "unit": "un",
+      "price": "38500",
+      "minimum": "1",
+      "stock": "12",
+      "location": "Maputo",
+      "description": "Estrutura em madeira maciça, pés torneados.",
+      "attributes": {
+        "Largura": "210 cm"
+      },
+      "photos": [
+        "sofa.jpg"
+      ],
+      "tiers": [],
+      "lead": [
+        5,
+        10
+      ],
+      "hoursAgo": 26
+    },
+    {
+      "key": "amendoim",
+      "seller": "cajueiro",
+      "title": "Amendoim torrado",
+      "category": "Alimentação",
+      "subcategory": "groceries",
+      "unit": "kg",
+      "price": "145",
+      "minimum": "10",
+      "stock": "720",
+      "location": "Nampula",
+      "description": "Amendoim torrado sem sal.",
+      "attributes": {},
+      "photos": [
+        "amendoim.jpg"
+      ],
+      "tiers": [
+        {
+          "from": "100",
+          "price": "132"
+        }
+      ],
+      "lead": [
+        2,
+        5
+      ],
+      "hoursAgo": 28
+    },
+    {
+      "key": "caderno",
+      "seller": "acacia",
+      "title": "Cadernos lisos A5, conjunto",
+      "category": "Livros e papelaria",
+      "subcategory": "stationery",
+      "unit": "un",
+      "price": "185",
+      "minimum": "5",
+      "stock": "900",
+      "location": "Maputo",
+      "description": "Capa dura, 96 folhas.",
+      "attributes": {
+        "Folhas": "96"
+      },
+      "photos": [
+        "caderno.jpg"
+      ],
+      "tiers": [
+        {
+          "from": "50",
+          "price": "168"
+        },
+        {
+          "from": "200",
+          "price": "150"
+        }
+      ],
+      "lead": [
+        1,
+        3
+      ],
+      "hoursAgo": 30
+    },
+    {
+      "key": "pneu",
+      "seller": "zambeze",
+      "title": "Pneus para viatura ligeira",
+      "category": "Veículos e peças",
+      "subcategory": "tyres",
+      "unit": "un",
+      "price": "4200",
+      "minimum": "1",
+      "stock": "220",
+      "location": "Tete",
+      "description": "Medidas comuns para ligeiros. Indique a medida no pedido.",
+      "attributes": {},
+      "photos": [
+        "pneu.jpg"
+      ],
+      "tiers": [
+        {
+          "from": "4",
+          "price": "3990"
+        }
+      ],
+      "lead": [
+        1,
+        4
+      ],
+      "hoursAgo": 33
+    },
+    {
+      "key": "coco",
+      "seller": "cajueiro",
+      "title": "Coco seco",
+      "category": "Agricultura",
+      "subcategory": "fruits",
+      "unit": "un",
+      "price": "35",
+      "minimum": "30",
+      "stock": "4800",
+      "location": "Nampula",
+      "description": "Coco seco com casca, escolhido por tamanho.",
+      "attributes": {},
+      "photos": [
+        "coco2.jpg"
+      ],
+      "tiers": [
+        {
+          "from": "200",
+          "price": "31"
+        }
+      ],
+      "lead": [
+        2,
+        5
+      ],
+      "hoursAgo": 36
+    },
+    {
+      "key": "telemovel",
+      "seller": "miramar",
+      "title": "Telemóvel de 6,1 polegadas, 128 GB",
+      "category": "Electrónica",
+      "subcategory": "phones",
+      "unit": "un",
+      "price": "21500",
+      "minimum": "1",
+      "stock": "24",
+      "location": "Maputo",
+      "description": "Desbloqueado, com carregador.",
+      "attributes": {
+        "Memória": "128 GB"
+      },
+      "photos": [
+        "telemovel.jpg"
+      ],
+      "tiers": [],
+      "lead": [
+        1,
+        2
+      ],
+      "hoursAgo": 39
+    },
+    {
+      "key": "arroz",
+      "seller": "vendedor",
+      "title": "Arroz agulha em saco de 25 kg",
+      "category": "Alimentação",
+      "subcategory": "groceries",
+      "unit": "saco",
+      "price": "1680",
+      "minimum": "2",
+      "stock": "760",
+      "location": "Matola",
+      "description": "Arroz agulha de grão longo.",
+      "attributes": {
+        "Peso": "25 kg"
+      },
+      "photos": [
+        "arroz.jpg"
+      ],
+      "tiers": [
+        {
+          "from": "20",
+          "price": "1610"
+        },
+        {
+          "from": "100",
+          "price": "1540"
+        }
+      ],
+      "lead": [
+        1,
+        3
+      ],
+      "hoursAgo": 42
+    },
+    {
+      "key": "candeeiro",
+      "seller": "miramar",
+      "title": "Candeeiro de tecto em metal",
+      "category": "Casa e decoração",
+      "subcategory": "lighting",
+      "unit": "un",
+      "price": "2450",
+      "minimum": "1",
+      "stock": "64",
+      "location": "Maputo",
+      "description": "Casquilho E27, cabo de 1,5 m.",
+      "attributes": {
+        "Casquilho": "E27"
+      },
+      "photos": [
+        "candeeiro2.jpg"
+      ],
+      "tiers": [],
+      "lead": [
+        2,
+        5
+      ],
+      "hoursAgo": 46
+    },
+    {
+      "key": "roupa",
+      "seller": "capulana",
+      "title": "T-shirts de algodão, cores sortidas",
+      "category": "Moda e acessórios",
+      "subcategory": "men-clothing",
+      "unit": "un",
+      "price": "420",
+      "minimum": "10",
+      "stock": "1500",
+      "location": "Inhambane",
+      "description": "Algodão penteado, tamanhos S a XXL.",
+      "attributes": {
+        "Material": "Algodão"
+      },
+      "photos": [
+        "roupa.jpg"
+      ],
+      "tiers": [
+        {
+          "from": "50",
+          "price": "385"
+        },
+        {
+          "from": "200",
+          "price": "345"
+        }
+      ],
+      "lead": [
+        3,
+        7
+      ],
+      "hoursAgo": 50
+    },
+    {
+      "key": "galinha",
+      "seller": "limpopo",
+      "title": "Galinhas poedeiras",
+      "category": "Animais",
+      "subcategory": "livestock",
+      "unit": "un",
+      "price": "520",
+      "minimum": "10",
+      "stock": "340",
+      "location": "Xai-Xai",
+      "description": "Aves vacinadas, em início de postura.",
+      "attributes": {},
+      "photos": [
+        "galinha.jpg"
+      ],
+      "tiers": [
+        {
+          "from": "50",
+          "price": "490"
+        }
+      ],
+      "lead": [
+        2,
+        5
+      ],
+      "hoursAgo": 54
+    },
+    {
+      "key": "tinta",
+      "seller": "zambeze",
+      "title": "Tinta plástica azul, lata de 20 litros",
+      "category": "Materiais",
+      "subcategory": "paint",
+      "unit": "un",
+      "price": "3850",
+      "minimum": "1",
+      "stock": "96",
+      "location": "Tete",
+      "description": "Tinta lavável para interior e exterior.",
+      "attributes": {
+        "Volume": "20 L"
+      },
+      "photos": [
+        "tinta.jpg"
+      ],
+      "tiers": [
+        {
+          "from": "10",
+          "price": "3600"
+        }
+      ],
+      "lead": [
+        1,
+        3
+      ],
+      "hoursAgo": 58
+    },
+    {
+      "key": "banana",
+      "seller": "limpopo",
+      "title": "Banana madura",
+      "category": "Agricultura",
+      "subcategory": "fruits",
+      "unit": "kg",
+      "price": "48",
+      "minimum": "20",
+      "stock": "1900",
+      "location": "Xai-Xai",
+      "description": "Banana em cachos, amadurecida em câmara.",
+      "attributes": {},
+      "photos": [
+        "banana.jpg"
+      ],
+      "tiers": [
+        {
+          "from": "200",
+          "price": "43"
+        }
+      ],
+      "lead": [
+        1,
+        2
+      ],
+      "hoursAgo": 62
+    },
+    {
+      "key": "ceramica",
+      "seller": "miramar",
+      "title": "Pratos de cerâmica esmaltada",
+      "category": "Casa e decoração",
+      "subcategory": "kitchen",
+      "unit": "un",
+      "price": "310",
+      "minimum": "6",
+      "stock": "780",
+      "location": "Maputo",
+      "description": "Resistentes a máquina e micro-ondas.",
+      "attributes": {
+        "Diâmetro": "26 cm"
+      },
+      "photos": [
+        "ceramica2.jpg"
+      ],
+      "tiers": [
+        {
+          "from": "48",
+          "price": "280"
+        }
+      ],
+      "lead": [
+        2,
+        5
+      ],
+      "hoursAgo": 66
+    },
+    {
+      "key": "portatil",
+      "seller": "miramar",
+      "title": "Computador portátil de 15 polegadas",
+      "category": "Electrónica",
+      "subcategory": "computers",
+      "unit": "un",
+      "price": "46800",
+      "minimum": "1",
+      "stock": "18",
+      "location": "Maputo",
+      "description": "16 GB de memória e disco de 512 GB.",
+      "attributes": {
+        "Memória": "16 GB"
+      },
+      "photos": [
+        "portatil.jpg"
+      ],
+      "tiers": [],
+      "lead": [
+        1,
+        3
+      ],
+      "hoursAgo": 70
+    },
+    {
+      "key": "batata",
+      "seller": "limpopo",
+      "title": "Batata em saco de 10 kg",
+      "category": "Agricultura",
+      "subcategory": "vegetables",
+      "unit": "saco",
+      "price": "540",
+      "minimum": "3",
+      "stock": "620",
+      "location": "Xai-Xai",
+      "description": "Batata lavada para consumo.",
+      "attributes": {
+        "Peso": "10 kg"
+      },
+      "photos": [
+        "batata.jpg"
+      ],
+      "tiers": [
+        {
+          "from": "40",
+          "price": "505"
+        }
+      ],
+      "lead": [
+        1,
+        3
+      ],
+      "hoursAgo": 74
+    },
+    {
+      "key": "sapatos",
+      "seller": "capulana",
+      "title": "Sapatos clássicos em pele",
+      "category": "Moda e acessórios",
+      "subcategory": "footwear",
+      "unit": "un",
+      "price": "3650",
+      "minimum": "1",
+      "stock": "58",
+      "location": "Inhambane",
+      "description": "Pele castanha, sola cosida.",
+      "attributes": {},
+      "photos": [
+        "sapatos2.jpg"
+      ],
+      "tiers": [],
+      "lead": [
+        3,
+        6
+      ],
+      "hoursAgo": 78
+    },
+    {
+      "key": "bicicleta",
+      "seller": "zambeze",
+      "title": "Bicicleta urbana de aço",
+      "category": "Veículos e peças",
+      "subcategory": "bicycles",
+      "unit": "un",
+      "price": "14900",
+      "minimum": "1",
+      "stock": "21",
+      "location": "Tete",
+      "description": "Quadro de aço, roda 28.",
+      "attributes": {
+        "Roda": "28"
+      },
+      "photos": [
+        "bicicleta.jpg"
+      ],
+      "tiers": [],
+      "lead": [
+        2,
+        6
+      ],
+      "hoursAgo": 82
+    },
+    {
+      "key": "ananas",
+      "seller": "cajueiro",
+      "title": "Ananás doce",
+      "category": "Agricultura",
+      "subcategory": "fruits",
+      "unit": "un",
+      "price": "70",
+      "minimum": "20",
+      "stock": "860",
+      "location": "Nampula",
+      "description": "Peso médio de 1,5 kg.",
+      "attributes": {},
+      "photos": [
+        "ananas.jpg"
+      ],
+      "tiers": [
+        {
+          "from": "150",
+          "price": "62"
+        }
+      ],
+      "lead": [
+        2,
+        4
+      ],
+      "hoursAgo": 86
+    },
+    {
+      "key": "auscultador",
+      "seller": "miramar",
+      "title": "Auscultadores sem fio",
+      "category": "Electrónica",
+      "subcategory": "tv-audio",
+      "unit": "un",
+      "price": "2900",
+      "minimum": "1",
+      "stock": "74",
+      "location": "Maputo",
+      "description": "Autonomia até 30 horas.",
+      "attributes": {},
+      "photos": [
+        "auscultador.jpg"
+      ],
+      "tiers": [],
+      "lead": [
+        1,
+        2
+      ],
+      "hoursAgo": 90
+    },
+    {
+      "key": "madeira",
+      "seller": "zambeze",
+      "title": "Tábuas de madeira aplainada",
+      "category": "Materiais",
+      "subcategory": "wood",
+      "unit": "metro",
+      "price": "420",
+      "minimum": "10",
+      "stock": "2600",
+      "location": "Tete",
+      "description": "Cortadas à medida, com 15 cm de largura.",
+      "attributes": {
+        "Largura": "15 cm"
+      },
+      "photos": [
+        "madeira3.jpg"
+      ],
+      "tiers": [
+        {
+          "from": "100",
+          "price": "385"
+        }
+      ],
+      "lead": [
+        3,
+        8
+      ],
+      "hoursAgo": 95
+    },
+    {
+      "key": "couve",
+      "seller": "limpopo",
+      "title": "Repolho verde",
+      "category": "Agricultura",
+      "subcategory": "vegetables",
+      "unit": "un",
+      "price": "45",
+      "minimum": "20",
+      "stock": "1300",
+      "location": "Xai-Xai",
+      "description": "Repolho fechado, cerca de 1,5 kg.",
+      "attributes": {},
+      "photos": [
+        "couve.jpg"
+      ],
+      "tiers": [
+        {
+          "from": "100",
+          "price": "40"
+        }
+      ],
+      "lead": [
+        1,
+        2
+      ],
+      "hoursAgo": 100
+    },
+    {
+      "key": "sabao",
+      "seller": "capulana",
+      "title": "Sabonetes artesanais",
+      "category": "Beleza e cuidados pessoais",
+      "subcategory": "personal-hygiene",
+      "unit": "un",
+      "price": "120",
+      "minimum": "12",
+      "stock": "640",
+      "location": "Inhambane",
+      "description": "Feitos à mão com óleo de coco.",
+      "attributes": {},
+      "photos": [
+        "sabao2.jpg"
+      ],
+      "tiers": [
+        {
+          "from": "100",
+          "price": "105"
+        }
+      ],
+      "lead": [
+        3,
+        6
+      ],
+      "hoursAgo": 106
+    },
+    {
+      "key": "azeite",
+      "seller": "vendedor",
+      "title": "Azeite virgem extra",
+      "category": "Alimentação",
+      "subcategory": "groceries",
+      "unit": "litro",
+      "price": "690",
+      "minimum": "2",
+      "stock": "240",
+      "location": "Matola",
+      "description": "Garrafas de vidro de 1 litro.",
+      "attributes": {},
+      "photos": [
+        "oleo.jpg"
+      ],
+      "tiers": [
+        {
+          "from": "24",
+          "price": "655"
+        }
+      ],
+      "lead": [
+        1,
+        3
+      ],
+      "hoursAgo": 112
+    },
+    {
+      "key": "mochila",
+      "seller": "acacia",
+      "title": "Mochila escolar azul",
+      "category": "Moda e acessórios",
+      "subcategory": "bags",
+      "unit": "un",
+      "price": "1480",
+      "minimum": "1",
+      "stock": "130",
+      "location": "Maputo",
+      "description": "Compartimento almofadado para portátil.",
+      "attributes": {
+        "Capacidade": "22 L"
+      },
+      "photos": [
+        "mochila.jpg"
+      ],
+      "tiers": [
+        {
+          "from": "20",
+          "price": "1350"
+        }
+      ],
+      "lead": [
+        1,
+        3
+      ],
+      "hoursAgo": 118
+    },
+    {
+      "key": "cabra",
+      "seller": "limpopo",
+      "title": "Cabritos para criação",
+      "category": "Animais",
+      "subcategory": "livestock",
+      "unit": "un",
+      "price": "4300",
+      "minimum": "2",
+      "stock": "60",
+      "location": "Xai-Xai",
+      "description": "Animais desparasitados.",
+      "attributes": {},
+      "photos": [
+        "cabra.jpg"
+      ],
+      "tiers": [],
+      "lead": [
+        3,
+        7
+      ],
+      "hoursAgo": 124
+    },
+    {
+      "key": "piripiri",
+      "seller": "cajueiro",
+      "title": "Piripiri vermelho fresco",
+      "category": "Agricultura",
+      "subcategory": "vegetables",
+      "unit": "kg",
+      "price": "230",
+      "minimum": "3",
+      "stock": "150",
+      "location": "Nampula",
+      "description": "Picante, colhido à mão.",
+      "attributes": {},
+      "photos": [
+        "piripiri.jpg"
+      ],
+      "tiers": [],
+      "lead": [
+        2,
+        4
+      ],
+      "hoursAgo": 130
+    },
+    {
+      "key": "varao",
+      "seller": "zambeze",
+      "title": "Varão de aço de 12 mm",
+      "category": "Materiais",
+      "subcategory": "metals",
+      "unit": "un",
+      "price": "780",
+      "minimum": "10",
+      "stock": "1800",
+      "location": "Tete",
+      "description": "Barras de 12 metros para betão armado.",
+      "attributes": {
+        "Diâmetro": "12 mm"
+      },
+      "photos": [
+        "obra.jpg"
+      ],
+      "tiers": [
+        {
+          "from": "100",
+          "price": "735"
+        }
+      ],
+      "lead": [
+        2,
+        5
+      ],
+      "hoursAgo": 138
+    },
+    {
+      "key": "melancia",
+      "seller": "limpopo",
+      "title": "Melancia",
+      "category": "Agricultura",
+      "subcategory": "fruits",
+      "unit": "un",
+      "price": "165",
+      "minimum": "10",
+      "stock": "480",
+      "location": "Xai-Xai",
+      "description": "Peso entre 5 e 8 kg.",
+      "attributes": {},
+      "photos": [
+        "mel.jpg"
+      ],
+      "tiers": [
+        {
+          "from": "60",
+          "price": "148"
+        }
+      ],
+      "lead": [
+        1,
+        2
+      ],
+      "hoursAgo": 146
+    },
+    {
+      "key": "ferramenta",
+      "seller": "zambeze",
+      "title": "Jogo de chaves e pontas",
+      "category": "Ferramentas e bricolage",
+      "subcategory": "hand-tools",
+      "unit": "un",
+      "price": "1750",
+      "minimum": "1",
+      "stock": "88",
+      "location": "Tete",
+      "description": "Aço cromo-vanádio, em estojo.",
+      "attributes": {},
+      "photos": [
+        "ferramenta.jpg"
+      ],
+      "tiers": [],
+      "lead": [
+        1,
+        3
+      ],
+      "hoursAgo": 154
+    },
+    {
+      "key": "lapis",
+      "seller": "acacia",
+      "title": "Material de escrita sortido",
+      "category": "Livros e papelaria",
+      "subcategory": "school-supplies",
+      "unit": "caixa",
+      "price": "890",
+      "minimum": "1",
+      "stock": "210",
+      "location": "Maputo",
+      "description": "Lápis, canetas e marcadores.",
+      "attributes": {},
+      "photos": [
+        "livros.jpg"
+      ],
+      "tiers": [
+        {
+          "from": "20",
+          "price": "820"
+        }
+      ],
+      "lead": [
+        1,
+        3
+      ],
+      "hoursAgo": 162
+    },
+    {
+      "key": "creme",
+      "seller": "capulana",
+      "title": "Cremes de cuidado do corpo",
+      "category": "Beleza e cuidados pessoais",
+      "subcategory": "skin",
+      "unit": "un",
+      "price": "640",
+      "minimum": "3",
+      "stock": "170",
+      "location": "Inhambane",
+      "description": "Conjunto de três embalagens.",
+      "attributes": {},
+      "photos": [
+        "creme2.jpg"
+      ],
+      "tiers": [],
+      "lead": [
+        2,
+        5
+      ],
+      "hoursAgo": 170
+    },
+    {
+      "key": "jarras",
+      "seller": "miramar",
+      "title": "Jarras de cerâmica cinzenta",
+      "category": "Casa e decoração",
+      "subcategory": "decor",
+      "unit": "un",
+      "price": "980",
+      "minimum": "1",
+      "stock": "46",
+      "location": "Maputo",
+      "description": "Vendidas à unidade.",
+      "attributes": {},
+      "photos": [
+        "ceramica3.jpg"
+      ],
+      "tiers": [],
+      "lead": [
+        2,
+        5
+      ],
+      "hoursAgo": 178
+    },
+    {
+      "key": "pao",
+      "seller": "vendedor",
+      "title": "Pão de centeio fatiado",
+      "category": "Alimentação",
+      "subcategory": "bakery",
+      "unit": "un",
+      "price": "110",
+      "minimum": "10",
+      "stock": "300",
+      "location": "Matola",
+      "description": "Cozido de madrugada.",
+      "attributes": {},
+      "photos": [
+        "pao2.jpg"
+      ],
+      "tiers": [
+        {
+          "from": "50",
+          "price": "98"
+        }
+      ],
+      "lead": [
+        1,
+        1
+      ],
+      "hoursAgo": 186
+    },
+    {
+      "key": "abacate",
+      "seller": "planalto",
+      "title": "Abacate",
+      "category": "Agricultura",
+      "subcategory": "fruits",
+      "unit": "kg",
+      "price": "92",
+      "minimum": "10",
+      "stock": "560",
+      "location": "Lichinga",
+      "description": "Abacate firme, amadurece em três dias.",
+      "attributes": {},
+      "photos": [
+        "abacate.jpg"
+      ],
+      "tiers": [
+        {
+          "from": "100",
+          "price": "84"
+        }
+      ],
+      "lead": [
+        3,
+        5
+      ],
+      "hoursAgo": 194
+    }
+  ],
+  "demands": [
+    {
+      "key": "p-tomate",
+      "buyer": "cantina",
+      "title": "Tomate para cozinha de cantina",
+      "category": "Agricultura",
+      "subcategory": "vegetables",
+      "unit": "kg",
+      "quantity": "400",
+      "location": "Maputo",
+      "description": "Entrega às segundas e quintas, em caixas.",
+      "budget": "60",
+      "hoursAgo": 30,
+      "closesInHours": 19,
+      "proposals": [
+        {
+          "offer": "tomate",
+          "price": "55",
+          "message": "Entregamos em duas vezes, com caixas reutilizáveis."
+        }
+      ]
+    },
+    {
+      "key": "p-camarao",
+      "buyer": "hotel",
+      "title": "Camarão para restaurante de hotel",
+      "category": "Alimentação",
+      "subcategory": "meat-fish",
+      "unit": "kg",
+      "quantity": "120",
+      "location": "Inhambane",
+      "description": "Calibre grande, congelado e com factura.",
+      "budget": "800",
+      "hoursAgo": 40,
+      "closesInHours": 31,
+      "proposals": [
+        {
+          "offer": "camarao",
+          "price": "790",
+          "message": "Transporte refrigerado incluído até Inhambane."
+        }
+      ]
+    },
+    {
+      "key": "p-solar",
+      "buyer": "escola",
+      "title": "Painéis solares para sala de informática",
+      "category": "Indústria e equipamentos",
+      "subcategory": "energy",
+      "unit": "un",
+      "quantity": "24",
+      "location": "Quelimane",
+      "description": "Inclui aconselhamento sobre a instalação.",
+      "budget": "9500",
+      "hoursAgo": 52,
+      "closesInHours": 68,
+      "proposals": [
+        {
+          "offer": "solar",
+          "price": "9200",
+          "message": "Podemos visitar a escola antes da entrega."
+        }
+      ]
+    },
+    {
+      "key": "p-ovos",
+      "buyer": "padaria",
+      "title": "Ovos frescos todas as semanas",
+      "category": "Alimentação",
+      "subcategory": "dairy-eggs",
+      "unit": "caixa",
+      "quantity": "80",
+      "location": "Matola",
+      "description": "Favos de 30, entrega antes das 8 horas.",
+      "budget": "320",
+      "hoursAgo": 12,
+      "closesInHours": 44,
+      "proposals": [
+        {
+          "offer": "ovos",
+          "price": "300",
+          "message": "Entregamos todas as terças às 7 horas."
+        }
+      ]
+    },
+    {
+      "key": "p-cimento",
+      "buyer": "obras",
+      "title": "Cimento Portland 42,5 para fundações",
+      "category": "Materiais",
+      "subcategory": "cement",
+      "unit": "saco",
+      "quantity": "600",
+      "location": "Tete",
+      "description": "Descarga na obra, com grua no local.",
+      "budget": "550",
+      "hoursAgo": 20,
+      "closesInHours": 92,
+      "proposals": []
+    },
+    {
+      "key": "p-cafe",
+      "buyer": "hotel",
+      "title": "Café em grão para pequeno-almoço",
+      "category": "Alimentação",
+      "subcategory": "drinks",
+      "unit": "kg",
+      "quantity": "60",
+      "location": "Pemba",
+      "description": "Torra média ou escura.",
+      "budget": "930",
+      "hoursAgo": 60,
+      "closesInHours": 116,
+      "proposals": [
+        {
+          "offer": "cafe",
+          "price": "900",
+          "message": "Enviamos uma amostra de 250 g."
+        }
+      ]
+    },
+    {
+      "key": "p-bancos",
+      "buyer": "escola",
+      "title": "Bancos para laboratório",
+      "category": "Casa e decoração",
+      "subcategory": "furniture",
+      "unit": "un",
+      "quantity": "45",
+      "location": "Nampula",
+      "description": "Altura entre 60 e 70 cm.",
+      "budget": null,
+      "hoursAgo": 72,
+      "closesInHours": 140,
+      "proposals": []
+    },
+    {
+      "key": "p-cadernos",
+      "buyer": "escola",
+      "title": "Cadernos para novo ano lectivo",
+      "category": "Livros e papelaria",
+      "subcategory": "stationery",
+      "unit": "un",
+      "quantity": "1200",
+      "location": "Nampula",
+      "description": "Capa dura, folhas lisas ou pautadas.",
+      "budget": "175",
+      "hoursAgo": 80,
+      "closesInHours": 190,
+      "proposals": []
+    },
+    {
+      "key": "p-cebola",
+      "buyer": "mercearia",
+      "title": "Cebola para revenda",
+      "category": "Agricultura",
+      "subcategory": "vegetables",
+      "unit": "saco",
+      "quantity": "90",
+      "location": "Maputo",
+      "description": "Sacos de 10 kg, cebola seca.",
+      "budget": "540",
+      "hoursAgo": 8,
+      "closesInHours": 56,
+      "proposals": [
+        {
+          "offer": "cebola",
+          "price": "530",
+          "message": "Temos 410 sacos prontos a sair."
+        }
+      ]
+    },
+    {
+      "key": "p-pneus",
+      "buyer": "obras",
+      "title": "Pneus para frota de cinco viaturas",
+      "category": "Veículos e peças",
+      "subcategory": "tyres",
+      "unit": "un",
+      "quantity": "20",
+      "location": "Beira",
+      "description": "Medida 205/65 R16.",
+      "budget": "4000",
+      "hoursAgo": 96,
+      "closesInHours": 240,
+      "proposals": []
+    },
+    {
+      "key": "p-tinta",
+      "buyer": "obras",
+      "title": "Tinta para pintura exterior",
+      "category": "Materiais",
+      "subcategory": "paint",
+      "unit": "un",
+      "quantity": "35",
+      "location": "Chimoio",
+      "description": "Latas de 20 litros, cor clara.",
+      "budget": null,
+      "hoursAgo": 110,
+      "closesInHours": 300,
+      "proposals": []
+    },
+    {
+      "key": "p-arroz",
+      "buyer": "cantina",
+      "title": "Arroz para refeições escolares",
+      "category": "Alimentação",
+      "subcategory": "groceries",
+      "unit": "saco",
+      "quantity": "150",
+      "location": "Beira",
+      "description": "Sacos de 25 kg, entrega faseada.",
+      "budget": "1600",
+      "hoursAgo": 26,
+      "closesInHours": 80,
+      "proposals": [
+        {
+          "offer": "arroz",
+          "price": "1560",
+          "message": "Preço válido para os 150 sacos."
+        }
+      ]
+    }
+  ]
+}
