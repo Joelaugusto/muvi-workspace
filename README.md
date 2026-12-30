@@ -13,7 +13,7 @@ MVP com contas pessoais e empresas, catálogo, ofertas, stock, procura e propost
 
 O frontend e a API têm repositórios Git próprios em `muvi/` e `muvi-api/`. O repositório da raiz versiona o chat, os ficheiros Compose, a infraestrutura, a documentação e os recursos partilhados. Execute os comandos Git no directório do repositório que pretende alterar.
 
-Consulte [a análise dos documentos, assets e decisões do MVP](docs/mvp-implementacao.md) e [a evolução funcional](docs/mvp-evolucao.md) e [compras, logística e relatórios](docs/mvp-experiencia.md). Os logótipos originais estão em `assets/`; a interface usa a sua paleta azul, verde e ciano.
+Consulte [a análise dos documentos, assets e decisões do MVP](docs/mvp-implementacao.md) e [a evolução funcional](docs/mvp-evolucao.md) e [compras, logística e relatórios](docs/mvp-experiencia.md). Os logótipos originais estão em `assets/`; a interface usa uma paleta azul, verde e ciano.
 
 ## Executar com Docker
 

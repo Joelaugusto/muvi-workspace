@@ -16,9 +16,9 @@ Os dois projectos têm repositórios Git próprios. As configurações locais ex
 
 ## Assets e paleta
 
-Foram inspeccionados os quatro PNGs de `assets/`. `full_logo.png` contém a assinatura completa, com transparência e dimensões de 2172 × 724. `logo_transparent.png` contém o símbolo transparente em 2000 × 1500. As outras duas versões têm fundo branco.
+Os originais da marca estão em `assets/`, com o prefixo `muvi_final_`. A assinatura completa (`logo`, 2400 × 930) e o símbolo (`simbolo`, 1024 × 1001) são transparentes e existem para fundo claro, fundo escuro (`_fundo_escuro`), cores planas (`_plano`), uma cor (`_uma_cor`) e branco (`_branco`). `icone_app` é o ícone quadrado da aplicação, com fundo azul-escuro, em 1024 × 1024.
 
-O logótipo combina azul escuro no nome com um gradiente verde, turquesa e azul no símbolo. Os tokens foram escolhidos a partir dessas cores; um gradiente não corresponde a uma única cor plana.
+O logótipo combina azul-escuro no nome com gradientes laranja e azul no símbolo. Os tokens da interface foram escolhidos a partir do logótipo anterior (verde, turquesa e azul) e mantêm-se.
 
 | Token | Cor | Utilização |
 | --- | --- | --- |
@@ -31,7 +31,7 @@ O logótipo combina azul escuro no nome com um gradiente verde, turquesa e azul 
 | Muted | `#617184` | Informação secundária |
 | Surface | `#F5F8FA` | Superfícies e fundos neutros |
 
-Os PNGs originais são utilizados em `muvi/public/brand/`. O favicon deriva do símbolo. As ilustrações dos seis produtos de demonstração são SVGs em `public/products/`; a publicação permite substituir a ilustração por uma imagem real guardada em S3. A interface tem navegação móvel, estados de carregamento, formulários, mensagens de erro e apresentação pt-MZ/MZN.
+`muvi/public/brand/` tem cópias exactas dos originais: `full-logo.png` (`logo`), `full-logo-dark.png` (`logo_fundo_escuro`) e `symbol.png` (`simbolo`). O favicon deriva do símbolo e os ícones de `muvi/public/icons/` derivam de `icone_app`. O tema Keycloak tem as suas cópias do logótipo, do símbolo e do favicon. Ao mudar um destes ficheiros, suba a versão de `STATIC_CACHE` em `muvi/public/pwa-policy.js` para renovar a cópia offline. As ilustrações dos seis produtos de demonstração são SVGs em `public/products/`; a publicação permite substituir a ilustração por uma imagem real guardada em S3. A interface tem navegação móvel, estados de carregamento, formulários, mensagens de erro e apresentação pt-MZ/MZN.
 
 ## Funcionalidades entregues
 
