@@ -15,6 +15,7 @@ services:
       <<: [*chat-relay, *oidc]
       API_URL: http://muvi-api:8080
       APP_ORIGIN: https://${MUVI_APP_DOMAIN:?Defina MUVI_APP_DOMAIN}
+      MAP_STYLE_URL: ${MUVI_MAP_STYLE_URL:-}
       KEYCLOAK_INTERNAL_ISSUER: http://muvi-auth:8080/realms/muvi
       SEO_INDEXING_ENABLED: "false"
     networks: [default, proxy]
