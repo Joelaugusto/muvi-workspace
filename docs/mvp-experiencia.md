@@ -53,7 +53,7 @@ Esta etapa acrescenta favoritos e comparação, endereços por participante, aco
 - Por decisão do utilizador, novas quantidades de compra, procura, mínimos de oferta, stock e ajustes aceitam apenas números inteiros. Valores como `1.005` são rejeitados, sem arredondamento. Representações equivalentes de inteiros, como `1.000`, continuam válidas na API. Preços mantêm os cêntimos. Os valores fraccionários históricos continuam legíveis e os pedidos existentes mantêm os seus snapshots e transições.
 
 - Guarde favoritos na conta pessoal, com operações idempotentes e um máximo de 200 ofertas. Mostre os preços e a disponibilidade actuais, incluindo ofertas entretanto pausadas. Compare até quatro ofertas, identificando as unidades para evitar comparações enganadoras.
-- Mantenha endereços privados da pessoa ou organização. Permita consulta a VIEWER e alterações a OWNER/TRADER. Use versões e chaves de idempotência, mantenha no máximo um endereço principal e arquive sem apagar.
+- Mantenha endereços privados da pessoa ou organização. Permita consulta a VIEWER e alterações a OWNER/TRADER. Use versões e chaves de idempotência, mantenha no máximo um endereço principal e arquive sem apagar. O ponto de entrega no mapa é opcional e privado ([regras](modulo-transportador.md#distâncias-por-estrada-iva-e-comissão)).
 - Preencha o endereço no checkout para revisão; conserve uma cópia no pedido. Alterar ou arquivar o endereço guardado não altere pedidos existentes.
 - Facilite a recompra abrindo a oferta actual para nova confirmação de quantidade, preço, condições e endereço. Não reutilize o preço de uma compra anterior nem crie cobranças ao clicar em “Comprar novamente”.
 - Permita ao vendedor agendar uma janela de entrega futura depois do pagamento confirmado, com transportador e referência de acompanhamento. Exija versão, janela válida e autorização; notifique o comprador.
@@ -73,7 +73,7 @@ As rotas da interface usam inglês, incluindo `/offers/[id]`, `/sell`, `/demands
 | --- | --- |
 | Mercado e detalhe da oferta | Coração para guardar/remover favoritos da conta autenticada |
 | `/favorites` | Pesquisa, ofertas actuais e comparação de até quatro opções |
-| `/account/addresses` | Criar, editar, definir principal e arquivar endereços pessoais ou da empresa |
+| `/account/addresses` | Criar, editar, marcar no mapa, definir principal e arquivar endereços pessoais ou da empresa |
 | Compra e aceitação de proposta | Escolher endereço guardado, rever e conservar uma cópia no pedido |
 | `/orders` | “Comprar novamente” abre a oferta actual; logística apresenta janela, transportador, referência e cronologia |
 | `/reports` | Escolher participante e período, consultar totais e páginas de pedidos, descarregar CSV |

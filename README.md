@@ -161,6 +161,8 @@ Gerencie alterações com `git -C muvi status` e `git -C muvi-api status`. Consu
 
 A interface Muvi e o login suportam português, inglês, francês, mandarim (simplificado), árabe, hindi e turco. A escolha fica no cartão da conta em **Idioma**, também para visitantes. Para activar os idiomas num Keycloak local já existente, execute `python3 scripts/configure-keycloak-theme.py`; o script preserva contas, clientes e permissões. Português continua por omissão. Veja `muvi/README.md` para catálogos e validação.
 
+Para o comprador marcar o destino no mapa, defina `MUVI_MAP_STYLE_URL` no `.env` (por exemplo, `https://tiles.openfreemap.org/styles/liberty`). Vazio esconde o mapa. Consulte [as regras do destino](docs/modulo-transportador.md#distâncias-por-estrada-iva-e-comissão).
+
 A pesquisa do mercado e das procuras permite definir raio/distância a partir da localização actual ou de um ponto escolhido nas onze unidades provinciais. Consulte [a política de proximidade](docs/mvp-experiencia.md#pesquisa-por-raio-e-distância); distâncias são aproximadas em linha recta.
 
 Iniciar sessão a partir de uma página regressa ao mesmo percurso interno, com query e âncora, depois do login. Sem destino válido, mantém-se a entrada por omissão do papel. O regresso é validado e temporário; não altera permissões nem reenvia operações comerciais.

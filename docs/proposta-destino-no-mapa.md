@@ -1,6 +1,6 @@
 # Proposta: pino no destino e validação da distância à estrada
 
-Estado: **desenho aprovado pelo utilizador em 31/12/2026**, com os quatro valores de «Decisões confirmadas». Ainda por implementar.
+Estado: **implementada em 31/12/2026** no ramo `destino-no-mapa` dos três repositórios, com os quatro valores de «Decisões confirmadas». As regras em vigor estão em [Distâncias por estrada](modulo-transportador.md#distâncias-por-estrada-iva-e-comissão).
 
 ## Problema
 
@@ -178,3 +178,11 @@ Confirmadas pelo utilizador em 31/12/2026, com os valores propostos.
 - [OpenFreeMap](https://openfreemap.org): sem chave, uso comercial permitido, atribuição obrigatória.
 - [MapLibre GL JS](https://github.com/maplibre/maplibre-gl-js): licença BSD-3.
 - Dados © contribuidores do OpenStreetMap (ODbL).
+
+## Validação (31/12/2026)
+
+- **API.** `./mvnw verify` em H2: 487 testes, sem falhas, 36 omitidos por exigirem PostgreSQL. Em PostgreSQL, numa base nova com a V97: 470 passaram à primeira; 15 falharam por esgotar as ligações da base e passaram ao repetir as três classes em separado; os 2 restantes (`DemoDataTest`, `ShowcaseDataTest`) usam sempre H2 e passaram no `verify`.
+- **Frontend.** `pnpm check`, 90 testes unitários e `pnpm build:webpack` sem erros. O MapLibre fica num ficheiro próprio, carregado só ao abrir o mapa.
+- **E2E, com o build de produção.** 192 percursos: 181 passaram com quatro em paralelo e mais 7 ao repetir em série. Falharam 3, que falham da mesma forma com o frontend anterior neste ambiente: `offer-conversations` (dois tamanhos) e o percurso principal de `offer-detail`, nas avaliações. Um foi omitido (`account-recovery`).
+- **Serviços reais (OSRM e OpenFreeMap).** Destino no mar (`-22, 36`) e Inhaca (`-26.03, 32.93`): só levantamento, com a explicação. Boane com pino (`-26.045, 32.328`): 34 km, contra 15 km pela referência da Matola. Mapa revisto a 1280 e 390 px, nos temas claro e escuro, e em árabe. Antes de abrir o mapa, o navegador não contacta o OpenFreeMap.
+- **Não coberto.** Email/SMS reais, MinIO, o servidor de mensagens em tempo real e telemóveis físicos.
