@@ -95,6 +95,7 @@ services:
     image: ${MUVI_API_IMAGE:?Defina a imagem imutável da API}
     environment:
       MUVI_ROUTING_URL: http://osrm:5000
+      MUVI_ROUTING_MAX_OFFSET_M: ${MUVI_ROUTING_MAX_OFFSET_M:-2000}
       MUVI_CHAT_RELAY_URL: http://chat:8091
       MUVI_CHAT_RELAY_TOKEN: ${MUVI_CHAT_RELAY_TOKEN}
       SPRING_PROFILES_ACTIVE: production,observability

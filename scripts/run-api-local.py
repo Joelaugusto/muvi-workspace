@@ -45,8 +45,9 @@ env.update({
 env["MUVI_COMMISSION_RATE"] = values.get("MUVI_COMMISSION_RATE", "0")
 # Links in order e-mails point to the local web app unless .env says otherwise.
 env["MUVI_APP_ORIGIN"] = values.get("MUVI_APP_ORIGIN", "http://localhost:3000")
-if values.get("MUVI_ROUTING_URL"):
-    env["MUVI_ROUTING_URL"] = values["MUVI_ROUTING_URL"]
+for key in ("MUVI_ROUTING_URL", "MUVI_ROUTING_MAX_OFFSET_M"):
+    if values.get(key):
+        env[key] = values[key]
 # O arranque local respeita os mesmos parâmetros de integração do Compose.
 # Os canais continuam desligados quando as variáveis não estiverem definidas.
 integration_prefixes = (
