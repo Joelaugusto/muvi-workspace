@@ -35,7 +35,7 @@ A evolução mantém o monólito modular, Clean Architecture, DDD, JPA, TDD, aut
 - Preserve mensagens e eventos do pedido; permita anexos privados aos participantes e ao operador.
 - Reutilize chaves de idempotência nos envios e rejeite a mesma chave com conteúdo diferente.
 - Registe actor e justificação nas reactivações de tarefas; não reactive tarefas já concluídas.
-- Mantenha os canais financeiros simulados e a autorização explícita após recepção.
+- Mantenha os canais financeiros simulados e a autorização após a recepção, do comprador ou automática pelos prazos documentados.
 
 ## Percursos disponíveis
 
