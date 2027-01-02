@@ -38,6 +38,10 @@ Testes unitários do provider:
 docker run --rm -v "$PWD/infra/keycloak/providers/muvi-email":/src -w /src maven:3.9.11-eclipse-temurin-25 mvn -B test
 ```
 
+## Línguas
+
+Cada `login/messages/messages_*.properties` tem todos os textos do tema. O Keycloak não traz hindi, por isso `messages_hi` inclui também os ecrãs de verificação, palavra-passe, erros, saída e ligação de contas. Códigos de uso único, chaves de acesso e dispositivos, que o Muvi não activa, continuam por traduzir em hindi e aparecem em português. Use o apóstrofo tipográfico (`’`): o Keycloak apaga o simples. `python3 -m unittest tests.test_keycloak_theme` confirma que nenhum texto do tema falta ou ficou em português noutra língua.
+
 ## Verificação
 
 ```sh

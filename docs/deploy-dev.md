@@ -28,6 +28,15 @@ docker compose --env-file .env.dev -f compose.dev.yaml up -d --no-build muvi-api
 
 `.env.dev` tem as credenciais do ambiente, incluindo a palavra-passe inicial do administrador `muvi-admin` do Keycloak. O primeiro gestor é configurado no realm `muvi` após o registo e a verificação de email. Para actualizar a aplicação, transfira a nova versão das fontes e repita a construção e o arranque. As bases, os volumes e o realm existente persistem.
 
+## Tema e línguas do login
+
+O login usa o tema `muvi` em português, inglês, francês, árabe, hindi, turco e chinês simplificado. O Keycloak corre com outro utilizador: se não conseguir ler `infra/keycloak/themes`, mostra o tema genérico sem avisar. `provision-dev.py` dá essa permissão de leitura. Depois de copiar uma versão nova do tema, repita-a e recrie o serviço, porque os temas ficam em cache.
+
+```sh
+chmod -R u=rwX,go=rX infra/keycloak/themes
+docker compose up -d --no-build --no-deps --force-recreate muvi-auth
+```
+
 ## API HTTPS para um frontend externo
 
 Defina `MUVI_API_DOMAIN` em `.env.dev` com um domínio próprio que aponte para o Traefik. Instale `compose.dev.api.yaml` junto do ficheiro base e ligue-o como `compose.override.yaml` para que `docker compose` o use por omissão.

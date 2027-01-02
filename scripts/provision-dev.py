@@ -83,6 +83,12 @@ def provision_broker(settings):
     subprocess.run([*RABBIT, "set_permissions", "-p", "muvi-dev", "muvi_dev", ".*", ".*", ".*"], check=True)
 
 
+def share_theme(folder):
+    """Keycloak runs as another user and silently shows its default theme when it cannot read this one."""
+    for path in (folder, *folder.rglob("*")):
+        path.chmod(0o755 if path.is_dir() else 0o644)
+
+
 def prepare_realm(settings):
     target = ROOT / "var" / "deploy" / "muvi-realm.json"
     target.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
@@ -166,6 +172,7 @@ def main():
     provision_databases(settings)
     provision_broker(settings)
     prepare_realm(settings)
+    share_theme(ROOT / "infra" / "keycloak" / "themes")
     print("Bases, vhost e configuração privada do Muvi preparados.")
 
 
